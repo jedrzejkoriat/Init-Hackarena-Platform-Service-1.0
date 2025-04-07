@@ -5,13 +5,13 @@ namespace InIT_backend_02.HackArena.Data
     public record Member(
         [property: BsonId]
         [property: BsonRepresentation(MongoDB.Bson.BsonType.ObjectId)]
-        string Id,
+        string? Id,
 
         [property: BsonElement("name")]
-        string Name,
+        string? Name,
 
         [property: BsonElement("lastName")]
-        string LastName,
+        string? LastName,
 
         [property: BsonElement("email")]
         string Email,

@@ -12,16 +12,6 @@ namespace InIT_backend_02.HackArena
         {
             var builder = WebApplication.CreateSlimBuilder(args);
 
-
-/*            var configuration = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory())
-                .AddJsonFile("appsettings.json")
-                .Build();
-
-            var mongoDbClient = new MongoDbClient(configuration.GetSection("MongoDB").Get<MongoDbSettings>());
-            var database = mongoDbClient.GetDatabase();
-            var collection = database.GetCollection<BsonDocument>("Teams");*/
-
             var app = builder.Build();
 
             app.Run();

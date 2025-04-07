@@ -6,10 +6,10 @@ namespace InIT_backend_02.HackArena.Data.Configuration
     {
         private readonly IMongoDatabase database;
 
-        public MongoDbClient(MongoDbSettings settings)
+        public MongoDbClient(string connectionString, string databaseName)
         {
-            var client = new MongoClient(settings.ConnectionString);
-            this.database = client.GetDatabase(settings.DatabaseName);
+            var client = new MongoClient(connectionString);
+            this.database = client.GetDatabase(databaseName);
         }
 
         public IMongoDatabase GetDatabase() => this.database;
