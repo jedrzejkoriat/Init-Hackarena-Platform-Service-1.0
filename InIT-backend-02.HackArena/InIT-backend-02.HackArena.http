@@ -1,0 +1,11 @@
+@InIT_backend_02.HackArena_HostAddress = http://localhost:5276
+
+GET {{InIT_backend_02.HackArena_HostAddress}}/todos/
+Accept: application/json
+
+###
+
+GET {{InIT_backend_02.HackArena_HostAddress}}/todos/1
+Accept: application/json
+
+###
