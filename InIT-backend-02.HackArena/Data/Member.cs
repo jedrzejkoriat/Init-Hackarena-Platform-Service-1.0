@@ -10,19 +10,16 @@ namespace InIT_backend_02.HackArena.Data
         [property: BsonElement("name")]
         string? Name,
 
-        [property: BsonElement("lastName")]
+        [property: BsonElement("last_name")]
         string? LastName,
 
         [property: BsonElement("email")]
         string Email,
 
-        [property: BsonElement("isLeader")]
+        [property: BsonElement("is_leader")]
         bool IsLeader,
 
         [property: BsonElement("status")]
-        string Status,
-
-        [property: BsonElement("invitations")]
-        List<Invitation> Invitations
+        string Status
     );
 }

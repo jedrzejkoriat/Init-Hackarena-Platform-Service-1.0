@@ -10,7 +10,7 @@ namespace InIT_backend_02.HackArena.Data
         [property: BsonElement("name")]
         string Name,
 
-        [property: BsonElement("isVerified")]
+        [property: BsonElement("is_verified")]
         bool IsVerified,
 
         [property: BsonElement("members")]
