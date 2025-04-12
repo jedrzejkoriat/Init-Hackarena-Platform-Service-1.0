@@ -17,10 +17,17 @@ namespace InIT_backend_02.HackArena
 
             var app = builder.Build();
 
-            ITeamRepository teamRepository = new TeamRepository("", "");
+            ITeamRepository teamRepository = new TeamRepository();
 
-            // GET: /teams/{id}
-            app.MapGet("/teams/{id:string}", async (string id) =>
+			// GET: /teams
+			app.MapGet("/teams", async () =>
+			{
+				var teams = await teamRepository.GetTeamsAsync();
+				return teams is not null ? Results.Ok(teams) : Results.NotFound();
+			});
+
+			// GET: /teams/{id}
+			app.MapGet("/teams/{id:string}", async (string id) =>
             {
                 var team = await teamRepository.GetTeamAsync(id);
                 return team is not null ? Results.Ok(team) : Results.NotFound();
