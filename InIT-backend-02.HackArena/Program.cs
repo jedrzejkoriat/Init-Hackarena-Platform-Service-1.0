@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using InIT_backend_02.HackArena.Configuration;
 using InIT_backend_02.HackArena.Contracts;
 using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Data.Configuration;
@@ -15,40 +16,47 @@ namespace InIT_backend_02.HackArena
         {
             var builder = WebApplication.CreateSlimBuilder(args);
 
+            builder.Services.ConfigureHttpJsonOptions(options =>
+            {
+                options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default);
+            });
+
             var app = builder.Build();
 
             ITeamRepository teamRepository = new TeamRepository();
 
-			// GET: /teams
-			app.MapGet("/teams", async () =>
+            var teamsApi = app.MapGroup("/teams");
+
+            // GET: /teams
+            teamsApi.MapGet("/", async () =>
 			{
 				var teams = await teamRepository.GetTeamsAsync();
 				return teams is not null ? Results.Ok(teams) : Results.NotFound();
 			});
 
-			// GET: /teams/{id}
-			app.MapGet("/teams/{id:string}", async (string id) =>
+            // GET: /teams/{id}
+            teamsApi.MapGet("/{id}", async (string id) =>
             {
                 var team = await teamRepository.GetTeamAsync(id);
                 return team is not null ? Results.Ok(team) : Results.NotFound();
             });
 
             // PUT: /teams/{id}
-            app.MapPut("/teams/{id:string}", async (Team updatedTeam) =>
+            teamsApi.MapPut("/{id}", async (Team updatedTeam) =>
             {
                 var success = await teamRepository.UpdateTeamAsync(updatedTeam);
                 return success ? Results.NoContent() : Results.NotFound();
             });
 
             // POST: /teams
-            app.MapPost("/teams", async (Team team) =>
+            teamsApi.MapPost("/", async (Team team) =>
             {
                 await teamRepository.CreateTeamAsync(team);
-                return Results.Created($"/teams/{team.Id}", team);
+                return Results.Created($"/{team.Id}", team);
             });
 
             // DELETE: /teams/{id}
-            app.MapDelete("/teams/{id:string}", async (string id) =>
+            app.MapDelete("/{id}", async (string id) =>
             {
                 var success = await teamRepository.DeleteTeamAsync(id);
                 return success ? Results.NoContent() : Results.NotFound();
