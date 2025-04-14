@@ -18,6 +18,8 @@ namespace InIT_backend_02.HackArena.Repositories
             this.collection = this.database.GetCollection<BsonDocument>("Teams");
         }
 
+        // =============================== GET TEAMS ==================================
+
         // Gets all teams in the collection
         public async Task<List<Team>> GetTeamsAsync()
         {
@@ -25,6 +27,8 @@ namespace InIT_backend_02.HackArena.Repositories
             var teams = bsonList.Select(bson => BsonSerializer.Deserialize<Team>(bson)).ToList();
             return teams;
         }
+
+        // =============================== GET TEAM ==================================
 
         // Gets a team by id
         public async Task<Team> GetTeamAsync(string id)
@@ -34,6 +38,8 @@ namespace InIT_backend_02.HackArena.Repositories
             var team = BsonSerializer.Deserialize<Team>(bson);
             return team;
         }
+
+        // =============================== CREATE TEAM ==================================
 
         // Creates team with one user status set as accepted and is_leader set to true
         public async Task CreateTeamAsync(Team team)
@@ -53,6 +59,8 @@ namespace InIT_backend_02.HackArena.Repositories
 
             await this.collection.InsertOneAsync(bson);
         }
+
+        // =============================== ACCEPT INVITATION ==================================
 
         // Accepts invitation - updates the user status in team to accepted
         public Task<bool> AcceptInvitationAsync(string id, string userId)
@@ -74,6 +82,8 @@ namespace InIT_backend_02.HackArena.Repositories
             return Task.FromResult(false);
         }
 
+        // =============================== DECLINE INVITATION ==================================
+
         // Decline invitation - deletes the user from the team
         public Task<bool> DeclineInvitationAsync(string id, string userId)
         {
@@ -93,6 +103,8 @@ namespace InIT_backend_02.HackArena.Repositories
             // If the user was not found - return false
             return Task.FromResult(false);
         }
+
+        // =============================== ADD USER ==================================
 
         // Adds user to the team
         public Task<bool> AddUserAsync(string id, string email)
@@ -126,8 +138,12 @@ namespace InIT_backend_02.HackArena.Repositories
             // If the user was not found - return false
         }
 
+
+
+        // ============================== Probably private methods below ==============================
+
         // Updates a team
-        public async Task<bool> UpdateTeamAsync(Team team)
+        private async Task<bool> UpdateTeamAsync(Team team)
         {
             var bson = team.ToBsonDocument();
             var filter = Builders<BsonDocument>.Filter.Eq("_id", team.Id);
@@ -136,7 +152,7 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // Deletes a team by id
-        public async Task<bool> DeleteTeamAsync(string id)
+        private async Task<bool> DeleteTeamAsync(string id)
         {
             var filter = Builders<BsonDocument>.Filter.Eq("_id", ObjectId.Parse(id));
             var result = await this.collection.DeleteOneAsync(filter);
