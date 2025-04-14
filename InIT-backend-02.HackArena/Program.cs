@@ -31,26 +31,19 @@ namespace InIT_backend_02.HackArena
             var teamsApi = app.MapGroup("/teams");
 
             // ============================= ENDPOINTS =============================
-            
-            // GET: /teams
-            teamsApi.MapGet("/", async () =>
-            {
-                var teams = await teamRepository.GetTeamsAsync();
-                return teams is not null ? Results.Ok(teams) : Results.NotFound();
-            });
-
-            // GET: /teams/{id}
-            teamsApi.MapGet("/{id}", async (string id) =>
-            {
-                var team = await teamRepository.GetTeamAsync(id);
-                return team is not null ? Results.Ok(team) : Results.NotFound();
-            });
 
             // POST: /teams
             teamsApi.MapPost("/", async (Team team) =>
             {
                 await teamRepository.CreateTeamAsync(team);
                 return Results.Created($"/{team.Id}", team);
+            });
+
+            // PATCH: /teams/{id}/members/{userId}/add-user
+            teamsApi.MapPatch("/{id}/members/{userId}/add-user", async (string id, string userId) =>
+            {
+                var success = await teamRepository.AddUserAsync(id, userId);
+                return success ? Results.NoContent() : Results.NotFound();
             });
 
             // PATCH: /teams/{id}/members/{id}/accept-invite
@@ -64,13 +57,6 @@ namespace InIT_backend_02.HackArena
             teamsApi.MapPatch("/{id}/members/{userId}/decline-invite", async (string id, string userId) =>
             {
                 var success = await teamRepository.DeclineInvitationAsync(id, userId);
-                return success ? Results.NoContent() : Results.NotFound();
-            });
-
-            // PATCH: /teams/{id}/members/{userId}/add-user
-            teamsApi.MapPatch("/{id}/members/{userId}/add-user", async (string id, string userId) =>
-            {
-                var success = await teamRepository.AddUserAsync(id, userId);
                 return success ? Results.NoContent() : Results.NotFound();
             });
 

@@ -27,6 +27,6 @@ namespace InIT_backend_02.HackArena.Data
         public bool IsLeader { get; set; }
 
         [BsonElement("status")]
-        public string Status { get; set; } = "invited"; // domyślny status
+        public string Status { get; set; } = "invited";
     }
 }

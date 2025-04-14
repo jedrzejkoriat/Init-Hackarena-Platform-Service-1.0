@@ -7,19 +7,20 @@ namespace InIT_backend_02.HackArena.Data
     [JsonSourceGenerationOptions(WriteIndented = true)]
     [JsonSerializable(typeof(Team))]
     [JsonSerializable(typeof(List<Team>))]
-    public record Team(
-        [property: BsonId]
-        [property: BsonRepresentation(MongoDB.Bson.BsonType.ObjectId)]
-        [property: BsonElement("_id")]
-        ObjectId? Id,
+    public class Team
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public ObjectId? Id { get; set; }
 
-        [property: BsonElement("name")]
-        string Name,
+        [BsonElement("name")]
+        public string Name { get; set; }
 
-        [property: BsonElement("is_verified")]
-        bool IsVerified,
+        [BsonElement("is_verified")]
+        public bool IsVerified { get; set; }
 
-        [property: BsonElement("members")]
-        List<Member> Members
-    );
+        [BsonElement("members")]
+        public List<Member> Members { get; set; }
+    }
 }

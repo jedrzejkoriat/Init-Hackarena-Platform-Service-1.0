@@ -18,46 +18,28 @@ namespace InIT_backend_02.HackArena.Repositories
             this.collection = this.database.GetCollection<BsonDocument>("Teams");
         }
 
-        // =============================== GET TEAMS ==================================
-
-        // Gets all teams in the collection
-        public async Task<List<Team>> GetTeamsAsync()
-        {
-            var bsonList = await this.collection.Find(new BsonDocument()).ToListAsync();
-            var teams = bsonList.Select(bson => BsonSerializer.Deserialize<Team>(bson)).ToList();
-            return teams;
-        }
-
-        // =============================== GET TEAM ==================================
-
-        // Gets a team by id
-        public async Task<Team> GetTeamAsync(string id)
-        {
-            var filter = Builders<BsonDocument>.Filter.Eq("_id", ObjectId.Parse(id));
-            var bson = await this.collection.Find(filter).FirstOrDefaultAsync();
-            var team = BsonSerializer.Deserialize<Team>(bson);
-            return team;
-        }
-
         // =============================== CREATE TEAM ==================================
 
         // Creates team with one user status set as accepted and is_leader set to true
-        public async Task CreateTeamAsync(Team team)
+        public async Task CreateTeamAsync(Team newTeam)
         {
-            team.Members[0].IsLeader = true;
-            team.Members[0].Status = "accepted";
+            newTeam.Members[0].IsLeader = true;
+            newTeam.Members[0].Status = "accepted";
 
-            for (int i = 1; i < team.Members.Count; i++)
+            for (int i = 1; i < newTeam.Members.Count; i++)
             {
-                // TODO: Check if user is already in team as accepted - then send error/delete from previous team
-                team.Members[i].IsLeader = false;
-                team.Members[i].Status = "invited";
+                newTeam.Members[i].IsLeader = false;
+                newTeam.Members[i].Status = "invited";
+                if (!await ExsistsInDatabase(newTeam.Members[i].Email))
+                {
+                    // TODO: Send request to send invitation in register service
+                }
             }
 
-            team = team with { Id = ObjectId.GenerateNewId() };
-            var bson = team.ToBsonDocument();
+            // Generate a new ObjectId for the team
+            newTeam.Id = ObjectId.GenerateNewId();
 
-            await this.collection.InsertOneAsync(bson);
+            await this.collection.InsertOneAsync(newTeam.ToBsonDocument());
         }
 
         // =============================== ACCEPT INVITATION ==================================
@@ -138,11 +120,9 @@ namespace InIT_backend_02.HackArena.Repositories
             // If the user was not found - return false
         }
 
-
-
         // ============================== Probably private methods below ==============================
 
-        // Updates a team
+        // Updates a team TODO
         private async Task<bool> UpdateTeamAsync(Team team)
         {
             var bson = team.ToBsonDocument();
@@ -151,12 +131,40 @@ namespace InIT_backend_02.HackArena.Repositories
             return result.IsAcknowledged && result.ModifiedCount > 0;
         }
 
-        // Deletes a team by id
-        private async Task<bool> DeleteTeamAsync(string id)
+        // Gets all teams in the collection
+        private async Task<List<Team>> GetTeamsAsync()
+        {
+            var bsonList = await this.collection.Find(new BsonDocument()).ToListAsync();
+            var teams = bsonList.Select(bson => BsonSerializer.Deserialize<Team>(bson)).ToList();
+            return teams;
+        }
+
+        // Checks if the user is already in the database
+        private async Task<bool> ExsistsInDatabase(string email)
+        {
+            var otherTeams = await GetTeamsAsync();
+            bool success = false;
+
+            for (int j = 0; j < otherTeams.Count; j++)
+            {
+                for (int k = 0; k < otherTeams[j].Members.Count; k++)
+                {
+                    if (otherTeams[j].Members[k].Email == email)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        // Gets a team by id
+        public async Task<Team> GetTeamAsync(string id)
         {
             var filter = Builders<BsonDocument>.Filter.Eq("_id", ObjectId.Parse(id));
-            var result = await this.collection.DeleteOneAsync(filter);
-            return result.IsAcknowledged && result.DeletedCount > 0;
+            var bson = await this.collection.Find(filter).FirstOrDefaultAsync();
+            var team = BsonSerializer.Deserialize<Team>(bson);
+            return team;
         }
     }
 }
