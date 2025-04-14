@@ -14,19 +14,13 @@ namespace InIT_backend_02.HackArena.Data
         [BsonElement("_id")]
         public ObjectId? Id { get; set; }
 
-        [BsonElement("name")]
-        public string? Name { get; set; }
-
-        [BsonElement("last_name")]
-        public string? LastName { get; set; }
-
         [BsonElement("email")]
-        public string Email { get; set; } = string.Empty;
+        public string Email { get; set; }
 
         [BsonElement("is_leader")]
         public bool IsLeader { get; set; }
 
         [BsonElement("status")]
-        public string Status { get; set; } = "invited";
+        public string Status { get; set; }
     }
 }
