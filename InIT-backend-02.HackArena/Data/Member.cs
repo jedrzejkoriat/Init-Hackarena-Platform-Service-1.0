@@ -7,25 +7,26 @@ namespace InIT_backend_02.HackArena.Data
     [JsonSourceGenerationOptions(WriteIndented = true)]
     [JsonSerializable(typeof(Member))]
     [JsonSerializable(typeof(List<Member>))]
-    public record Member(
-        [property: BsonId]
-        [property: BsonRepresentation(MongoDB.Bson.BsonType.ObjectId)]
-        [property: BsonElement("_id")]
-        ObjectId? Id,
+    public class Member
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public ObjectId? Id { get; set; }
 
-        [property: BsonElement("name")]
-        string? Name,
+        [BsonElement("name")]
+        public string? Name { get; set; }
 
-        [property: BsonElement("last_name")]
-        string? LastName,
+        [BsonElement("last_name")]
+        public string? LastName { get; set; }
 
-        [property: BsonElement("email")]
-        string Email,
+        [BsonElement("email")]
+        public string Email { get; set; } = string.Empty;
 
-        [property: BsonElement("is_leader")]
-        bool IsLeader,
+        [BsonElement("is_leader")]
+        public bool IsLeader { get; set; }
 
-        [property: BsonElement("status")]
-        string Status
-    );
+        [BsonElement("status")]
+        public string Status { get; set; } = "invited"; // domyślny status
+    }
 }

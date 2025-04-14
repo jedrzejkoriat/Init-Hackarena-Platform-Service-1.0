@@ -14,6 +14,7 @@ namespace InIT_backend_02.HackArena
     {
         public static async Task Main(string[] args)
         {
+            // Building app
             var builder = WebApplication.CreateSlimBuilder(args);
 
             builder.Services.ConfigureHttpJsonOptions(options =>
@@ -23,29 +24,26 @@ namespace InIT_backend_02.HackArena
 
             var app = builder.Build();
 
+            // Initialize team repository
             ITeamRepository teamRepository = new TeamRepository();
 
+            // Initialize teams API map group
             var teamsApi = app.MapGroup("/teams");
 
+            // ============================= ENDPOINTS =============================
+            
             // GET: /teams
             teamsApi.MapGet("/", async () =>
-			{
-				var teams = await teamRepository.GetTeamsAsync();
-				return teams is not null ? Results.Ok(teams) : Results.NotFound();
-			});
+            {
+                var teams = await teamRepository.GetTeamsAsync();
+                return teams is not null ? Results.Ok(teams) : Results.NotFound();
+            });
 
             // GET: /teams/{id}
             teamsApi.MapGet("/{id}", async (string id) =>
             {
                 var team = await teamRepository.GetTeamAsync(id);
                 return team is not null ? Results.Ok(team) : Results.NotFound();
-            });
-
-            // PUT: /teams/{id}
-            teamsApi.MapPut("/{id}", async (Team updatedTeam) =>
-            {
-                var success = await teamRepository.UpdateTeamAsync(updatedTeam);
-                return success ? Results.NoContent() : Results.NotFound();
             });
 
             // POST: /teams
@@ -55,13 +53,26 @@ namespace InIT_backend_02.HackArena
                 return Results.Created($"/{team.Id}", team);
             });
 
-            // DELETE: /teams/{id}
-            app.MapDelete("/{id}", async (string id) =>
+            // PATCH: /teams/{id}/members/{id}/accept-invite
+            teamsApi.MapPatch("/{id}/members/{userId}/accept-invite", async (string id, string userId) =>
             {
-                var success = await teamRepository.DeleteTeamAsync(id);
+                var success = await teamRepository.AcceptInvitationAsync(id, userId);
                 return success ? Results.NoContent() : Results.NotFound();
             });
 
+            // PATCH: /teams/{id}/members/{userId}/decline-invite
+            teamsApi.MapPatch("/{id}/members/{userId}/decline-invite", async (string id, string userId) =>
+            {
+                var success = await teamRepository.DeclineInvitationAsync(id, userId);
+                return success ? Results.NoContent() : Results.NotFound();
+            });
+
+            // PATCH: /teams/{id}/members/{userId}/add-user
+            teamsApi.MapPatch("/{id}/members/{userId}/add-user", async (string id, string userId) =>
+            {
+                var success = await teamRepository.AddUserAsync(id, userId);
+                return success ? Results.NoContent() : Results.NotFound();
+            });
 
             app.Run();
         }
