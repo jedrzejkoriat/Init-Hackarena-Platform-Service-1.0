@@ -6,7 +6,8 @@ namespace InIT_backend_02.HackArena.Data.Configuration
     public class MongoDbClient
     {
         private readonly IMongoDatabase database;
-        private readonly IMongoCollection<BsonDocument> collection;
+        private readonly IMongoCollection<BsonDocument> teamsCollection;
+        private readonly IMongoCollection<BsonDocument> usersCollection;
 
 		public MongoDbClient()
         {
@@ -20,10 +21,11 @@ namespace InIT_backend_02.HackArena.Data.Configuration
 
             var client = new MongoClient(connectionString);
             this.database = client.GetDatabase("HA25-Backend");
-            this.collection = this.database.GetCollection<BsonDocument>("Teams");
-		}
+            this.teamsCollection = this.database.GetCollection<BsonDocument>("Teams");
+            this.usersCollection = this.database.GetCollection<BsonDocument>("Users");
+        }
 
-        public IMongoDatabase GetDatabase() => this.database;
-        public IMongoCollection<BsonDocument> GetCollection() => this.collection;
-	}
+        public IMongoCollection<BsonDocument> GetTeamsCollection() => this.teamsCollection;
+        public IMongoCollection<BsonDocument> GetUsersCollection() => this.usersCollection;
+    }
 }

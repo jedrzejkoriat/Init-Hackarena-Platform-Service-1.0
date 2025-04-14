@@ -9,13 +9,13 @@ namespace InIT_backend_02.HackArena.Repositories
 {
     public class TeamRepository : ITeamRepository
     {
-        private readonly IMongoCollection<BsonDocument> collection;
-        private readonly IMongoDatabase database;
+        private readonly IMongoCollection<BsonDocument> teamsCollection;
+        private readonly IUserRepository userRepository;
         public TeamRepository()
         {
             var mongoDbClient = new MongoDbClient();
-            this.database = mongoDbClient.GetDatabase();
-            this.collection = this.database.GetCollection<BsonDocument>("Teams");
+            this.teamsCollection = mongoDbClient.GetTeamsCollection();
+            this.userRepository = new UserRepository();
         }
 
         // =============================== CREATE TEAM ==================================
@@ -33,13 +33,14 @@ namespace InIT_backend_02.HackArena.Repositories
                 if (!await ExsistsInDatabase(newTeam.Members[i].Email))
                 {
                     // TODO: Send request to send invitation in register service
+                    // TODO: Create user in User collection
                 }
             }
 
             // Generate a new ObjectId for the team
             newTeam.Id = ObjectId.GenerateNewId();
 
-            await this.collection.InsertOneAsync(newTeam.ToBsonDocument());
+            await this.teamsCollection.InsertOneAsync(newTeam.ToBsonDocument());
         }
 
         // =============================== ACCEPT INVITATION ==================================
@@ -120,21 +121,21 @@ namespace InIT_backend_02.HackArena.Repositories
             // If the user was not found - return false
         }
 
-        // ============================== Probably private methods below ==============================
+        // ============================== PRIVATE METHODS BELOW ==============================
 
         // Updates a team TODO
         private async Task<bool> UpdateTeamAsync(Team team)
         {
             var bson = team.ToBsonDocument();
             var filter = Builders<BsonDocument>.Filter.Eq("_id", team.Id);
-            var result = await this.collection.ReplaceOneAsync(filter, bson);
+            var result = await this.teamsCollection.ReplaceOneAsync(filter, bson);
             return result.IsAcknowledged && result.ModifiedCount > 0;
         }
 
         // Gets all teams in the collection
         private async Task<List<Team>> GetTeamsAsync()
         {
-            var bsonList = await this.collection.Find(new BsonDocument()).ToListAsync();
+            var bsonList = await this.teamsCollection.Find(new BsonDocument()).ToListAsync();
             var teams = bsonList.Select(bson => BsonSerializer.Deserialize<Team>(bson)).ToList();
             return teams;
         }
@@ -162,7 +163,7 @@ namespace InIT_backend_02.HackArena.Repositories
         public async Task<Team> GetTeamAsync(string id)
         {
             var filter = Builders<BsonDocument>.Filter.Eq("_id", ObjectId.Parse(id));
-            var bson = await this.collection.Find(filter).FirstOrDefaultAsync();
+            var bson = await this.teamsCollection.Find(filter).FirstOrDefaultAsync();
             var team = BsonSerializer.Deserialize<Team>(bson);
             return team;
         }
