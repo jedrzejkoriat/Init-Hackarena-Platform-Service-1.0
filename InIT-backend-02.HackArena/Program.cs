@@ -24,8 +24,12 @@ namespace InIT_backend_02.HackArena
 
             var app = builder.Build();
 
-            // Initialize team repository
-            ITeamRepository teamRepository = new TeamRepository();
+            // Initialize mongoDbClient
+            MongoDbClient mongoDbClient = new MongoDbClient();
+
+            // Initialize teamRepository and userRepository through manual dependency injection
+            IUserRepository userRepository = new UserRepository(mongoDbClient.GetUsersCollection());
+            ITeamRepository teamRepository = new TeamRepository(mongoDbClient.GetTeamsCollection(), userRepository);
 
             // Initialize teams API map group
             var teamsApi = app.MapGroup("/teams");

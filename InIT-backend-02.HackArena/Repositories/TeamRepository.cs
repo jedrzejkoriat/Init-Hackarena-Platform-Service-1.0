@@ -4,6 +4,7 @@ using InIT_backend_02.HackArena.Data.Configuration;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
+using System.Runtime.InteropServices.Marshalling;
 
 namespace InIT_backend_02.HackArena.Repositories
 {
@@ -11,11 +12,10 @@ namespace InIT_backend_02.HackArena.Repositories
     {
         private readonly IMongoCollection<BsonDocument> teamsCollection;
         private readonly IUserRepository userRepository;
-        public TeamRepository()
+        public TeamRepository(IMongoCollection<BsonDocument> teamsCollection, IUserRepository userRepository)
         {
-            MongoDbClient mongoDbClient = new MongoDbClient();
-            this.teamsCollection = mongoDbClient.GetTeamsCollection();
-            this.userRepository = new UserRepository();
+            this.teamsCollection = teamsCollection;
+            this.userRepository = userRepository;
         }
 
         // =============================== CREATE TEAM ==================================
@@ -81,29 +81,36 @@ namespace InIT_backend_02.HackArena.Repositories
             }
         }
 
-        // =============================== DECLINE INVITATION ==================================
+        // =============================== DELETE USER FROM THE TEAM/DECLINE INVITATION ==================================
 
         public async Task DeclineInvitationAsync(string teamId, string userId)
         {
             User user = await userRepository.GetUserAsync(userId);
-            for (int i = 0; i < user.Invitations.Count; i++)
+            if (user.CurrentTeamId == ObjectId.Parse(teamId))
             {
-                if (user.Invitations[i] == ObjectId.Parse(teamId))
+                user.CurrentTeamId = null;
+            }
+            else
+            {
+                for (int i = 0; i < user.Invitations.Count; i++)
                 {
-                    // Removes the invitation from the list
-                    user.Invitations.RemoveAt(i);
-                    await userRepository.UpdateUserAsync(user);
+                    if (user.Invitations[i] == ObjectId.Parse(teamId))
+                    {
+                        // Removes the invitation from the list
+                        user.Invitations.RemoveAt(i);
+                    }
                 }
             }
+            await userRepository.UpdateUserAsync(user);
 
             Team team = await GetTeamAsync(teamId);
             for (int i = 0; i < team.Members.Count; i++)
             {
                 if (team.Members[i].Id == ObjectId.Parse(userId))
                 {
-                    // Removes the member from the list
                     team.Members.RemoveAt(i);
                     await UpdateTeamAsync(team);
+                    break;
                 }
             }
         }

@@ -11,10 +11,9 @@ namespace InIT_backend_02.HackArena.Repositories
     {
         private readonly IMongoCollection<BsonDocument> userCollection;
 
-        public UserRepository()
+        public UserRepository(IMongoCollection<BsonDocument> userCollection)
         {
-            MongoDbClient mongoDbClient = new MongoDbClient();
-            this.userCollection = mongoDbClient.GetUsersCollection();
+            this.userCollection = userCollection;
         }
 
         public async Task<User?> GetUserAsync(string id)
