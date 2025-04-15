@@ -138,6 +138,27 @@ namespace InIT_backend_02.HackArena.Repositories
 
             await UpdateTeamAsync(team);
         }
+        // ============================== DELETE TEAM ==============================
+        public async Task DeleteTeamAsync(string teamId)
+        {
+            Team team = await GetTeamAsync(teamId);
+            for (int i = 0; i < team.Members.Count; i++)
+            {
+                User? user = await userRepository.GetUserAsync(team.Members[i].Id.ToString());
+                for (int j = 0; j < user.Invitations.Count; j++)
+                {
+                    if (user.Invitations[j] == ObjectId.Parse(teamId))
+                    {
+                        user.Invitations.RemoveAt(j);
+                        await userRepository.UpdateUserAsync(user);
+                        break;
+                    }
+                }
+            }
+
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", team.Id);
+            await this.teamsCollection.DeleteOneAsync(filter);
+        }
 
         // ============================== PRIVATE METHODS BELOW ==============================
 
