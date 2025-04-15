@@ -4,10 +4,11 @@ namespace InIT_backend_02.HackArena.Contracts
 {
     public interface ITeamRepository
     {
-        public Task CreateTeamAsync(Team team);
+        Task CreateTeamAsync(Team team);
         Task AcceptInvitationAsync(string teamId, string userId);
         Task DeclineInvitationAsync(string teamId, string userId);
         Task AddUserToTeamAsync(string teamId, string userId);
         Task DeleteTeamAsync(string teamId);
+        Task ChangeTeamLeaderAsync(string teamId, string newLeaderId);
     }
 }

@@ -160,6 +160,28 @@ namespace InIT_backend_02.HackArena.Repositories
             await this.teamsCollection.DeleteOneAsync(filter);
         }
 
+        // ============================== CHANGE LEADER ==============================
+        public async Task ChangeTeamLeaderAsync(string teamId, string newLeaderId)
+        {
+            Team team = await GetTeamAsync(teamId);
+
+            for (int i = 1; i < team.Members.Count; i++)
+            {
+                if (team.Members[i].Id == ObjectId.Parse(newLeaderId))
+                {
+                    Member holder = team.Members[i];
+                    team.Members[i] = team.Members[0];
+                    team.Members[0] = holder;
+
+                    team.Members[i].IsLeader = false;
+                    team.Members[0].IsLeader = true;
+                    break;
+                }
+            }
+
+            await UpdateTeamAsync(team);
+        }
+
         // ============================== PRIVATE METHODS BELOW ==============================
 
         // Updates a team
