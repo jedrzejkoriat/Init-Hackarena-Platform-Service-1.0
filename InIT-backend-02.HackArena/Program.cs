@@ -36,8 +36,8 @@ namespace InIT_backend_02.HackArena
 
             // ============================= ENDPOINTS =============================
 
-            /*// POST: /teams
-            teamsApi.MapPost("/", async (Team team) =>
+            // POST: /teams
+/*            teamsApi.MapPost("/", async (Team team) =>
             {
                 await teamRepository.CreateTeamAsync(team);
                 return Results.Created($"/{team.Id}", team);
@@ -60,7 +60,7 @@ namespace InIT_backend_02.HackArena
             // PATCH: /teams/{id}/members/{userId}/decline-invite
             teamsApi.MapPatch("/{id}/members/{userId}/decline-invite", async (string id, string userId) =>
             {
-                var success = await teamRepository.DeclineInvitationAsync(id, userId);
+                var success = await teamRepository.DeleteUserFromTeamAsync(id, userId);
                 return success ? Results.NoContent() : Results.NotFound();
             });*/
 

@@ -83,7 +83,7 @@ namespace InIT_backend_02.HackArena.Repositories
 
         // =============================== DELETE USER FROM THE TEAM/DECLINE INVITATION ==================================
 
-        public async Task DeclineInvitationAsync(string teamId, string userId)
+        public async Task DeleteUserFromTeamAsync(string teamId, string userId)
         {
             User user = await userRepository.GetUserAsync(userId);
             if (user.CurrentTeamId == ObjectId.Parse(teamId))
@@ -96,7 +96,6 @@ namespace InIT_backend_02.HackArena.Repositories
                 {
                     if (user.Invitations[i] == ObjectId.Parse(teamId))
                     {
-                        // Removes the invitation from the list
                         user.Invitations.RemoveAt(i);
                     }
                 }
