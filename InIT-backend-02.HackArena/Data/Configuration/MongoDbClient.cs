@@ -19,7 +19,7 @@ namespace InIT_backend_02.HackArena.Data.Configuration
 
             string connectionString = configuration.GetConnectionString("DefaultConnection");
 
-            var client = new MongoClient(connectionString);
+            MongoClient client = new MongoClient(connectionString);
             this.database = client.GetDatabase("HA25-Backend");
             this.teamsCollection = this.database.GetCollection<BsonDocument>("Teams");
             this.usersCollection = this.database.GetCollection<BsonDocument>("Users");

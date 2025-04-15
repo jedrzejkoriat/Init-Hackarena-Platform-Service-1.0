@@ -32,7 +32,7 @@ namespace InIT_backend_02.HackArena
 
             // ============================= ENDPOINTS =============================
 
-            // POST: /teams
+            /*// POST: /teams
             teamsApi.MapPost("/", async (Team team) =>
             {
                 await teamRepository.CreateTeamAsync(team);
@@ -42,7 +42,7 @@ namespace InIT_backend_02.HackArena
             // PATCH: /teams/{id}/members/{userId}/add-user
             teamsApi.MapPatch("/{id}/members/{userId}/add-user", async (string id, string userId) =>
             {
-                var success = await teamRepository.AddUserAsync(id, userId);
+                var success = await teamRepository.AddUserToTeamAsync(id, userId);
                 return success ? Results.NoContent() : Results.NotFound();
             });
 
@@ -58,7 +58,7 @@ namespace InIT_backend_02.HackArena
             {
                 var success = await teamRepository.DeclineInvitationAsync(id, userId);
                 return success ? Results.NoContent() : Results.NotFound();
-            });
+            });*/
 
             app.Run();
         }

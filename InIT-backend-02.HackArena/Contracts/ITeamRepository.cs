@@ -5,8 +5,8 @@ namespace InIT_backend_02.HackArena.Contracts
     public interface ITeamRepository
     {
         public Task CreateTeamAsync(Team team);
-        Task<bool> AcceptInvitationAsync(string id, string userId);
-        Task<bool> DeclineInvitationAsync(string id, string userId);
-        Task<bool> AddUserAsync(string id, string userId);
+        Task AcceptInvitationAsync(string teamId, string userId);
+        Task DeclineInvitationAsync(string teamId, string userId);
+        Task AddUserToTeamAsync(string teamId, string userId);
     }
 }

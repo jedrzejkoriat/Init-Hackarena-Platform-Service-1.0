@@ -13,163 +13,148 @@ namespace InIT_backend_02.HackArena.Repositories
         private readonly IUserRepository userRepository;
         public TeamRepository()
         {
-            var mongoDbClient = new MongoDbClient();
+            MongoDbClient mongoDbClient = new MongoDbClient();
             this.teamsCollection = mongoDbClient.GetTeamsCollection();
             this.userRepository = new UserRepository();
         }
 
         // =============================== CREATE TEAM ==================================
 
-        // Creates team with one user status set as accepted and is_leader set to true
         public async Task CreateTeamAsync(Team newTeam)
         {
-            newTeam.Members[0].IsLeader = true;
-            newTeam.Members[0].Status = "accepted";
-
             newTeam.Id = ObjectId.GenerateNewId();
 
-            for (int i = 1; i < newTeam.Members.Count; i++)
+            for (int i = 0; i < newTeam.Members.Count; i++)
             {
-                newTeam.Members[i].IsLeader = false;
-                newTeam.Members[i].Status = "invited";
-                User? user = await userRepository.UserExsistsAsync(newTeam.Members[i].Email);
-
-                if (user != null)
+                if (i == 0)
                 {
-                    newTeam.Members[i].Id = user.Id;
-                    await userRepository.AppendInvitationToUser(user, newTeam.Id.Value);
+                    // Sets the first user as leader and accepted
+                    newTeam.Members[0].IsLeader = true;
+                    newTeam.Members[0].Status = "accepted";
+                }
+                else
+                {
+                    // Sets other users as not leaders and invited
+                    newTeam.Members[i].IsLeader = false;
+                    newTeam.Members[i].Status = "invited";
                 }
 
-            }
+                User? user = await userRepository.UserExsistsAsync(newTeam.Members[i].Email);
+                if (user == null)
+                {
+                    // If user was not found it creates new user
+                    user = await userRepository.CreateUserAsync(newTeam.Id.Value, newTeam.Members[i].Email);
+                }
 
-            // Generate a new ObjectId for the team
+                newTeam.Members[i].Id = user.Id;
+                await userRepository.AppendInvitationToUserAsync(newTeam.Id.Value, user);
+            }
 
             await this.teamsCollection.InsertOneAsync(newTeam.ToBsonDocument());
         }
 
         // =============================== ACCEPT INVITATION ==================================
 
-        // Accepts invitation - updates the user status in team to accepted
-        public Task<bool> AcceptInvitationAsync(string id, string userId)
+        public async Task AcceptInvitationAsync(string teamId, string userId)
         {
-            var team = GetTeamAsync(id);
-
-            // Loops through the members of the team and searches for the user through id
-            for (int i = 0; i < team.Result.Members.Count; i++)
+            User user = await userRepository.GetUserAsync(userId);
+            for (int i = 0; i < user.Invitations.Count; i++)
             {
-                // Updates the user status to accepted if found
-                if (team.Result.Members[i].Id == ObjectId.Parse(userId))
+                if (user.Invitations[i] == ObjectId.Parse(teamId))
                 {
-                    team.Result.Members[i].Status = "accepted";
-                    return UpdateTeamAsync(team.Result);
+                    // Removes the invitation from the list and adds the accepted team as current team
+                    user.Invitations.RemoveAt(i);
+                    user.CurrentTeamId = ObjectId.Parse(teamId);
+                    await userRepository.UpdateUserAsync(user);
                 }
             }
 
-            // If the user was not found - return false
-            return Task.FromResult(false);
+            Team team = await GetTeamAsync(teamId);
+            for (int i = 0; i < team.Members.Count; i++)
+            {
+                if (team.Members[i].Id == ObjectId.Parse(userId))
+                {
+                    // Sets the status as accepted in the team entity
+                    team.Members[i].Status = "accepted";
+                    await UpdateTeamAsync(team);
+                }
+            }
         }
 
         // =============================== DECLINE INVITATION ==================================
 
-        // Decline invitation - deletes the user from the team
-        public Task<bool> DeclineInvitationAsync(string id, string userId)
+        public async Task DeclineInvitationAsync(string teamId, string userId)
         {
-            var team = GetTeamAsync(id);
-
-            // Loops through the members of the team and searches for the user through id
-            for (int i = 0; i < team.Result.Members.Count; i++)
+            User user = await userRepository.GetUserAsync(userId);
+            for (int i = 0; i < user.Invitations.Count; i++)
             {
-                // Deletes the user from team if found
-                if (team.Result.Members[i].Id == ObjectId.Parse(userId))
+                if (user.Invitations[i] == ObjectId.Parse(teamId))
                 {
-                    team.Result.Members.RemoveAt(i);
-                    return UpdateTeamAsync(team.Result);
+                    // Removes the invitation from the list
+                    user.Invitations.RemoveAt(i);
+                    await userRepository.UpdateUserAsync(user);
                 }
             }
 
-            // If the user was not found - return false
-            return Task.FromResult(false);
+            Team team = await GetTeamAsync(teamId);
+            for (int i = 0; i < team.Members.Count; i++)
+            {
+                if (team.Members[i].Id == ObjectId.Parse(userId))
+                {
+                    // Removes the member from the list
+                    team.Members.RemoveAt(i);
+                    await UpdateTeamAsync(team);
+                }
+            }
         }
 
         // =============================== ADD USER ==================================
 
         // Adds user to the team
-        public Task<bool> AddUserAsync(string id, string email)
+        public async Task AddUserToTeamAsync(string teamId, string email)
         {
-            var team = GetTeamAsync(id);
-
-            // Checks if user can be added to the team
-            if (team.Result.Members.Count >= 2)
+            User? user = await userRepository.UserExsistsAsync(email);
+            if (user == null)
             {
-                return Task.FromResult(false);
+                // If user was not found it creates new user
+                user = await userRepository.CreateUserAsync(ObjectId.Parse(teamId), email);
             }
 
-            // Checks if user is already in the team
-            for (int i = 0; i < team.Result.Members.Count; i++)
+            Team team = await GetTeamAsync(teamId);
+            team.Members.Add(new Member
             {
-                if (team.Result.Members[i].Email == email)
-                {
-                    return Task.FromResult(false);
-                }
-            }
-
-            // Adds the user if not found before
-            team.Result.Members.Add(new Member
-            {
-                Email = email,
+                Id = user.Id,
+                Email = user.Email,
                 IsLeader = false,
                 Status = "invited"
             });
-            return UpdateTeamAsync(team.Result);
 
-            // If the user was not found - return false
+            await UpdateTeamAsync(team);
         }
 
         // ============================== PRIVATE METHODS BELOW ==============================
 
-        // Updates a team TODO
-        private async Task<bool> UpdateTeamAsync(Team team)
+        // Updates a team
+        private async Task UpdateTeamAsync(Team team)
         {
-            var bson = team.ToBsonDocument();
-            var filter = Builders<BsonDocument>.Filter.Eq("_id", team.Id);
-            var result = await this.teamsCollection.ReplaceOneAsync(filter, bson);
-            return result.IsAcknowledged && result.ModifiedCount > 0;
+            BsonDocument bson = team.ToBsonDocument();
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", team.Id);
+            await this.teamsCollection.ReplaceOneAsync(filter, bson);
         }
 
         // Gets all teams in the collection
         private async Task<List<Team>> GetTeamsAsync()
         {
-            var bsonList = await this.teamsCollection.Find(new BsonDocument()).ToListAsync();
-            var teams = bsonList.Select(bson => BsonSerializer.Deserialize<Team>(bson)).ToList();
-            return teams;
-        }
-
-        // Checks if the user is already in the database
-        private async Task<bool> ExsistsInDatabase(string email)
-        {
-            var otherTeams = await GetTeamsAsync();
-            bool success = false;
-
-            for (int j = 0; j < otherTeams.Count; j++)
-            {
-                for (int k = 0; k < otherTeams[j].Members.Count; k++)
-                {
-                    if (otherTeams[j].Members[k].Email == email)
-                    {
-                        return true;
-                    }
-                }
-            }
-            return false;
+            List<BsonDocument> bsonList = await this.teamsCollection.Find(new BsonDocument()).ToListAsync();
+            return bsonList.Select(bson => BsonSerializer.Deserialize<Team>(bson)).ToList();
         }
 
         // Gets a team by id
-        public async Task<Team> GetTeamAsync(string id)
+        private async Task<Team> GetTeamAsync(string id)
         {
-            var filter = Builders<BsonDocument>.Filter.Eq("_id", ObjectId.Parse(id));
-            var bson = await this.teamsCollection.Find(filter).FirstOrDefaultAsync();
-            var team = BsonSerializer.Deserialize<Team>(bson);
-            return team;
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", ObjectId.Parse(id));
+            BsonDocument bson = await this.teamsCollection.Find(filter).FirstOrDefaultAsync();
+            return BsonSerializer.Deserialize<Team>(bson);
         }
     }
 }

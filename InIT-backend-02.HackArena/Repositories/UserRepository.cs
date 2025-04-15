@@ -13,14 +13,14 @@ namespace InIT_backend_02.HackArena.Repositories
 
         public UserRepository()
         {
-            var mongoDbClient = new MongoDbClient();
+            MongoDbClient mongoDbClient = new MongoDbClient();
             this.userCollection = mongoDbClient.GetUsersCollection();
         }
 
         public async Task<User?> GetUserAsync(string id)
         {
-            var filter = Builders<BsonDocument>.Filter.Eq("_id", ObjectId.Parse(id));
-            var bson = await this.userCollection.Find(filter).FirstOrDefaultAsync();
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", ObjectId.Parse(id));
+            BsonDocument bson = await this.userCollection.Find(filter).FirstOrDefaultAsync();
 
             if (bson != null)
             {
@@ -31,8 +31,8 @@ namespace InIT_backend_02.HackArena.Repositories
 
         public async Task<User?> UserExsistsAsync(string email)
         {
-            var filter = Builders<BsonDocument>.Filter.Eq("email", email);
-            var bson = await this.userCollection.Find(filter).FirstOrDefaultAsync();
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("email", email);
+            BsonDocument bson = await this.userCollection.Find(filter).FirstOrDefaultAsync();
 
             if (bson != null)
             {
@@ -41,7 +41,7 @@ namespace InIT_backend_02.HackArena.Repositories
             return null;
         }
 
-        public async Task CreateUserAsync(ObjectId teamId, string email)
+        public async Task<User> CreateUserAsync(ObjectId teamId, string email)
         {
             User newUser = new User
             {
@@ -50,17 +50,22 @@ namespace InIT_backend_02.HackArena.Repositories
             };
 
             // Get response with ObjectId from register service
-            // user.Id = GetResponseFromRegister()
+            // TODO: user.Id = GetResponseFromRegister()
 
             await this.userCollection.InsertOneAsync(newUser.ToBsonDocument());
+            return newUser;
         }
 
-        public async Task AppendInvitationToUser(User user, ObjectId teamId)
+        public async Task AppendInvitationToUserAsync(ObjectId teamId, User user)
         {
             user.Invitations.Add(teamId);
+            await UpdateUserAsync(user);
+        }
 
-            var bson = user.ToBsonDocument();
-            var filter = Builders<BsonDocument>.Filter.Eq("_id", user.Id);
+        public async Task UpdateUserAsync(User user)
+        {
+            BsonDocument bson = user.ToBsonDocument();
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", user.Id);
             await this.userCollection.ReplaceOneAsync(filter, bson);
         }
     }
