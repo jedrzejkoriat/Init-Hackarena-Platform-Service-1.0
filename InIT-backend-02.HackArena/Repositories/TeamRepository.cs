@@ -58,6 +58,13 @@ namespace InIT_backend_02.HackArena.Repositories
         public async Task AcceptInvitationAsync(string teamId, string userId)
         {
             User user = await userRepository.GetUserAsync(userId);
+
+            // Remove user from previous team
+            if (user.CurrentTeamId != null)
+            {
+                await DeclineInvitationAsync(user.CurrentTeamId.ToString(), userId);
+            }
+
             for (int i = 0; i < user.Invitations.Count; i++)
             {
                 if (user.Invitations[i] == ObjectId.Parse(teamId))
