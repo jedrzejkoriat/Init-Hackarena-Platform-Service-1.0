@@ -26,19 +26,23 @@ namespace InIT_backend_02.HackArena.Repositories
             newTeam.Members[0].IsLeader = true;
             newTeam.Members[0].Status = "accepted";
 
+            newTeam.Id = ObjectId.GenerateNewId();
+
             for (int i = 1; i < newTeam.Members.Count; i++)
             {
                 newTeam.Members[i].IsLeader = false;
                 newTeam.Members[i].Status = "invited";
-                if (!await ExsistsInDatabase(newTeam.Members[i].Email))
+                User? user = await userRepository.UserExsistsAsync(newTeam.Members[i].Email);
+
+                if (user != null)
                 {
-                    // TODO: Send request to send invitation in register service
-                    // TODO: Create user in User collection
+                    newTeam.Members[i].Id = user.Id;
+                    await userRepository.AppendInvitationToUser(user, newTeam.Id.Value);
                 }
+
             }
 
             // Generate a new ObjectId for the team
-            newTeam.Id = ObjectId.GenerateNewId();
 
             await this.teamsCollection.InsertOneAsync(newTeam.ToBsonDocument());
         }
