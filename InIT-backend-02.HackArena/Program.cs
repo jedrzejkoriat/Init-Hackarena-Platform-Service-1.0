@@ -97,6 +97,7 @@ namespace InIT_backend_02.HackArena
                 -cookies
                 -security
                 -endpoints
+                -responses
 
          */
     }

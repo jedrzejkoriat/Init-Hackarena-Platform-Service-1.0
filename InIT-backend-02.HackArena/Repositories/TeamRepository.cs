@@ -85,16 +85,7 @@ namespace InIT_backend_02.HackArena.Repositories
             Team team = await GetTeamAsync(teamId);
             for (int i = 0; i < team.Members.Count; i++)
             {
-                User? user = await userRepository.GetUserAsync(team.Members[i].Id);
-                for (int j = 0; j < user.InvitationIds.Count; j++)
-                {
-                    if (user.InvitationIds[j] == ObjectId.Parse(teamId))
-                    {
-                        user.InvitationIds.RemoveAt(j);
-                        await userRepository.UpdateUserAsync(user);
-                        break;
-                    }
-                }
+                await userRepository.RemoveTeamFromUserAsync(team.Members[i].Id, team.Id);
             }
 
             FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", team.Id);
@@ -156,6 +147,7 @@ namespace InIT_backend_02.HackArena.Repositories
             return BsonSerializer.Deserialize<Team>(bson);
         }
 
+        // Creates new member
         private Member CreateNewMember(bool isLeader)
         {
             Member member = new Member
@@ -168,6 +160,7 @@ namespace InIT_backend_02.HackArena.Repositories
             return member;
         }
 
+        // Accepts or deletes invited user from the team member array
         private async Task AcceptOrDeleteInvitedUser(bool accepting, string teamId, string userId)
         {
 
@@ -176,14 +169,9 @@ namespace InIT_backend_02.HackArena.Repositories
             {
                 if (team.Members[i].Id == ObjectId.Parse(userId))
                 {
-                    if (accepting)
-                    {
-                        team.Members[i].Status = "accepted";
-                    }
-                    else
-                    {
-                        team.Members.RemoveAt(i);
-                    }
+                    if (accepting) team.Members[i].Status = "accepted";
+                    else team.Members.RemoveAt(i);
+
                     await UpdateTeamAsync(team);
                     break;
                 }

@@ -54,6 +54,7 @@ namespace InIT_backend_02.HackArena.Repositories
             await UpdateUserAsync(user);
         }
 
+        // Sets team as current team for user and removes the team from the invitation list
         public async Task<bool> SetTeamAsCurrentAsync(ObjectId userId, ObjectId teamId)
         {
             bool wasInTeam = false;
@@ -62,8 +63,8 @@ namespace InIT_backend_02.HackArena.Repositories
             // Remove user from previous team
             if (user.CurrentTeamId != null)
             {
+                user.CurrentTeamId = null;
                 wasInTeam = true;
-                //await DeleteUserFromTeamAsync(user.CurrentTeamId.ToString(), userId);
             }
 
             for (int i = 0; i < user.InvitationIds.Count; i++)
@@ -72,14 +73,17 @@ namespace InIT_backend_02.HackArena.Repositories
                 {
                     // Removes the invitation from the list and adds the accepted team as current team
                     user.InvitationIds.RemoveAt(i);
-                    user.CurrentTeamId = teamId;
-                    await UpdateUserAsync(user);
+                    break;
                 }
             }
+
+            user.CurrentTeamId = teamId;
+            await UpdateUserAsync(user);
 
             return wasInTeam;
         }
 
+        // Removes team from user (from current team or invitation list)
         public async Task RemoveTeamFromUserAsync(ObjectId userId, ObjectId teamId)
         {
             User user = await GetUserAsync(userId);
@@ -94,6 +98,7 @@ namespace InIT_backend_02.HackArena.Repositories
                     if (user.InvitationIds[i] == teamId)
                     {
                         user.InvitationIds.RemoveAt(i);
+                        break;
                     }
                 }
             }
