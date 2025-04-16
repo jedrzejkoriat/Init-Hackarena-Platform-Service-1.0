@@ -91,6 +91,13 @@ namespace InIT_backend_02.HackArena
             PATCH: /teams/{id}/members/{userId}/change-leader
             PATCH: /teams/{id}/members/{userId}/remove-user
             DELETE: /teams/{id}
+
+            TODO:
+                -logger
+                -cookies
+                -security
+                -endpoints
+
          */
     }
 }
