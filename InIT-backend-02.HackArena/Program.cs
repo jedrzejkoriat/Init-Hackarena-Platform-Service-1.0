@@ -1,6 +1,7 @@
 using InIT_backend_02.HackArena.Configuration;
 using InIT_backend_02.HackArena.Contracts;
 using InIT_backend_02.HackArena.Data.Configuration;
+using InIT_backend_02.HackArena.Models;
 using InIT_backend_02.HackArena.Repositories;
 using OpenTelemetry.Extensions.Hosting;
 using OpenTelemetry.Logs;
@@ -41,70 +42,59 @@ namespace InIT_backend_02.HackArena
             // Initialize mongoDbClient
             MongoDbClient mongoDbClient = new MongoDbClient();
 
-            // Initialize teamRepository and userRepository through manual dependency injection
-            IUserRepository userRepository = new UserRepository(mongoDbClient.GetUsersCollection());
-            ITeamRepository teamRepository = new TeamRepository(mongoDbClient.GetTeamsCollection());
-
             // Initialize hackArenaRepository
-            IHackArenaRepository hackArenaRepository = new HackArenaRepository(userRepository, teamRepository);
+            IHackArenaRepository hackArenaRepository = new HackArenaRepository(
+                new UserRepository(mongoDbClient.GetUsersCollection()),
+                new TeamRepository(mongoDbClient.GetTeamsCollection()));
 
             // Initialize teams API map group
             var teamsApi = app.MapGroup("/teams");
 
             // ============================= ENDPOINTS =============================
 
-            // POST: /teams
-/*            teamsApi.MapPost("/", async (Team team) =>
+            // GET: /teams
+            teamsApi.MapGet("/", async () =>
             {
-                await teamRepository.CreateTeamAsync(team);
-                return Results.Created($"/{team.Id}", team);
+                var teams = await hackArenaRepository.GetTeamsAsync();
+                return Results.Ok(teams);
             });
 
-            // PATCH: /teams/{id}/members/{userId}/add-user
-            teamsApi.MapPatch("/{id}/members/{userId}/add-user", async (string id, string userId) =>
+            // GET: /teams/{id}
+            teamsApi.MapGet("/{id}", async (string id) =>
             {
-                var success = await teamRepository.AddUserToTeamAsync(id, userId);
-                return success ? Results.NoContent() : Results.NotFound();
+                var team = await hackArenaRepository.GetTeamAsync(id);
+                if (team == null)
+                {
+                    return Results.NotFound();
+                }
+                return Results.Ok(team);
             });
-
-            // PATCH: /teams/{id}/members/{id}/accept-invite
-            teamsApi.MapPatch("/{id}/members/{userId}/accept-invite", async (string id, string userId) =>
-            {
-                var success = await teamRepository.AcceptInvitationAsync(id, userId);
-                return success ? Results.NoContent() : Results.NotFound();
-            });
-
-            // PATCH: /teams/{id}/members/{userId}/decline-invite
-            teamsApi.MapPatch("/{id}/members/{userId}/decline-invite", async (string id, string userId) =>
-            {
-                var success = await teamRepository.DeleteUserFromTeamAsync(id, userId);
-                return success ? Results.NoContent() : Results.NotFound();
-            });*/
-
             app.Run();
         }
 
         /* 
-            GET: /teams
-            GET: /teams/{id}
-            POST: /teams 						+ JSON
-            PATCH: /teams/{id}/members/{userId}/add-user
-            PATCH: /teams/{id}/members/{id}/accept-invite
+            GET: /teams                                         RESULT: +JSON
+            GET /users/{userId}/teams                           RESULT: +JSON
+            GET /users/{userId}/teams/active                    RESULT: +JSON
+
+            POST: /teams + JSON                                 RESULT: +JSON
+
+            PATCH: /teams/{id}/members/{userId}/accept-invite
             PATCH: /teams/{id}/members/{userId}/decline-invite
+            PATCH: /teams/{id}/members/{userId}/leave-team
+            PATCH: /teams/{id}/members/{userId}/add-user
             PATCH: /teams/{id}/members/{userId}/change-leader
             PATCH: /teams/{id}/members/{userId}/remove-user
+
             DELETE: /teams/{id}
 
             TODO:
-                -logger
                 -cookies
                 -security
                 -endpoints
                 -responses
 
-
-            BUGS:
-                - OBJECTID is improperly created while creating the team
+                -logging    
          */
     }
 }
