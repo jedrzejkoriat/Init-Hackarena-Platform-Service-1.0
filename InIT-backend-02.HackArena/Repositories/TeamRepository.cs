@@ -1,14 +1,9 @@
 ﻿using InIT_backend_02.HackArena.Contracts;
 using InIT_backend_02.HackArena.Data;
-using InIT_backend_02.HackArena.Data.Configuration;
-using InIT_backend_02.HackArena.Configuration;
+using InIT_backend_02.HackArena.Models;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
-using System.Runtime.InteropServices.Marshalling;
-using InIT_backend_02.HackArena.Models;
-using System.Diagnostics.CodeAnalysis;
-using System.Net.NetworkInformation;
 
 namespace InIT_backend_02.HackArena.Repositories
 {
@@ -21,10 +16,24 @@ namespace InIT_backend_02.HackArena.Repositories
             this.teamsCollection = teamsCollection;
             this.userRepository = userRepository;
         }
+        
+        // =============================== GET TEAM ==================================
+        private async Task<List<Team>> GetTeamsAsync()
+        {
+            List<BsonDocument> bsonList = await this.teamsCollection.Find(new BsonDocument()).ToListAsync();
+            return bsonList.Select(bson => BsonSerializer.Deserialize<Team>(bson)).ToList();
+        }
+
+        // =============================== GET ALL TEAMS ==================================
+        public async Task<Team> GetTeamAsync(string id)
+        {
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", ObjectId.Parse(id));
+            BsonDocument bson = await this.teamsCollection.Find(filter).FirstOrDefaultAsync();
+            return BsonSerializer.Deserialize<Team>(bson);
+        }
 
         // =============================== CREATE TEAM ==================================
-
-        public async Task CreateTeamAsync(CreateTeamModel createTeamModel, string leaderEmail)
+        public async Task CreateTeamEntityAsync(CreateTeamModel createTeamModel, string leaderEmail)
         {
             // Create new object of type Team
             Team newTeam = new Team { Id = ObjectId.GenerateNewId(), Name = createTeamModel.TeamName, Members = new List<Member>() };
@@ -40,42 +49,40 @@ namespace InIT_backend_02.HackArena.Repositories
 
             for (int i = 0; i < newTeam.Members.Count; i++)
             {
-                // Append invitations to users
-                await userRepository.AppendInvitationToUserAsync(newTeam.Members[i].Id, newTeam.Id);
+                // Append invitations to users - get or create user in the HA25 database and append invitation to the invitations list
+                await userRepository.AppendTeamInvitationToUserObjectAsync(newTeam.Members[i].Id, newTeam.Id);
             }
 
+            // Add team to database
             await this.teamsCollection.InsertOneAsync(newTeam.ToBsonDocument());
         }
 
         // =============================== ACCEPT INVITATION ==================================
-
-        public async Task AcceptInvitationAsync(string teamId, string userId)
+        public async Task AcceptInvitation(string teamId, string userId)
         {
-            if (await userRepository.SetTeamAsCurrentAsync(ObjectId.Parse(userId), ObjectId.Parse(teamId)))
+            ObjectId? previousTeamId = await userRepository.SetTeamAsCurrentInUserEntityAsync(ObjectId.Parse(userId), ObjectId.Parse(teamId));
+            if (previousTeamId != null)
             {
-                await DeleteUserFromTeamAsync(teamId, userId);
+                await DeleteUserFromTeamObjectAsync(previousTeamId.Value.ToString(), userId);
             }
 
             await AcceptOrDeleteInvitedUser(true, teamId, userId);
         }
 
         // =============================== DELETE USER FROM THE TEAM/DECLINE INVITATION ==================================
-
-        public async Task DeleteUserFromTeamAsync(string teamId, string userId)
+        public async Task DeleteUserFromTeamObjectAsync(string teamId, string userId)
         {
-            await userRepository.RemoveTeamFromUserAsync(ObjectId.Parse(userId), ObjectId.Parse(teamId));
+            await userRepository.DeleteTeamFromUserEntityAsync(ObjectId.Parse(userId), ObjectId.Parse(teamId));
             await AcceptOrDeleteInvitedUser(false, teamId, userId);
         }
 
         // =============================== ADD USER ==================================
-
-        // Adds user to the team
         public async Task AddUserToTeamAsync(string teamId, string email)
         {
             Team team = await GetTeamAsync(teamId);
             team.Members.Add(CreateNewMember(false));
 
-            await userRepository.AppendInvitationToUserAsync(team.Members[team.Members.Count - 1].Id, ObjectId.Parse(teamId));
+            await userRepository.AppendTeamInvitationToUserObjectAsync(team.Members[team.Members.Count - 1].Id, ObjectId.Parse(teamId));
             await UpdateTeamAsync(team);
         }
 
@@ -85,7 +92,7 @@ namespace InIT_backend_02.HackArena.Repositories
             Team team = await GetTeamAsync(teamId);
             for (int i = 0; i < team.Members.Count; i++)
             {
-                await userRepository.RemoveTeamFromUserAsync(team.Members[i].Id, team.Id);
+                await userRepository.DeleteTeamFromUserEntityAsync(team.Members[i].Id, team.Id);
             }
 
             FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", team.Id);
@@ -96,35 +103,26 @@ namespace InIT_backend_02.HackArena.Repositories
         public async Task ChangeTeamLeaderAsync(string teamId, string newLeaderId)
         {
             Team team = await GetTeamAsync(teamId);
-            bool success = false;
 
             for (int i = 0; i < team.Members.Count; i++)
             {
                 if (team.Members[i].IsLeader)
                 {
                     team.Members[i].IsLeader = false;
-                    success = true;
-                    break;
+                }
+                else if (team.Members[i].Id == ObjectId.Parse(newLeaderId))
+                {
+                    team.Members[i].IsLeader = true;
                 }
             }
 
-            if (success)
-            {
-                for (int i = 0; i < team.Members.Count; i++)
-                {
-                    if (team.Members[i].Id == ObjectId.Parse(newLeaderId))
-                    {
-                        team.Members[i].IsLeader = true;
-                        await UpdateTeamAsync(team);
-                        break;
-                    }
-                }
-            }
+            await UpdateTeamAsync(team);
         }
 
         // ============================== PRIVATE METHODS BELOW ==============================
 
-        // Updates a team
+
+        // ============================== UPDATE TEAM ==============================
         private async Task UpdateTeamAsync(Team team)
         {
             BsonDocument bson = team.ToBsonDocument();
@@ -132,22 +130,7 @@ namespace InIT_backend_02.HackArena.Repositories
             await this.teamsCollection.ReplaceOneAsync(filter, bson);
         }
 
-        // Gets all teams in the collection
-        private async Task<List<Team>> GetTeamsAsync()
-        {
-            List<BsonDocument> bsonList = await this.teamsCollection.Find(new BsonDocument()).ToListAsync();
-            return bsonList.Select(bson => BsonSerializer.Deserialize<Team>(bson)).ToList();
-        }
-
-        // Gets a team by id
-        private async Task<Team> GetTeamAsync(string id)
-        {
-            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", ObjectId.Parse(id));
-            BsonDocument bson = await this.teamsCollection.Find(filter).FirstOrDefaultAsync();
-            return BsonSerializer.Deserialize<Team>(bson);
-        }
-
-        // Creates new member
+        // ============================== CREATE NEW MEMBER ==============================
         private Member CreateNewMember(bool isLeader)
         {
             Member member = new Member
@@ -156,11 +139,10 @@ namespace InIT_backend_02.HackArena.Repositories
                 IsLeader = isLeader,
                 Status = isLeader ? "accepted" : "invited"
             };
-
             return member;
         }
 
-        // Accepts or deletes invited user from the team member array
+        // ============================== ACCEPT OR DELETE INVITED USER ==============================
         private async Task AcceptOrDeleteInvitedUser(bool accepting, string teamId, string userId)
         {
 
@@ -169,8 +151,14 @@ namespace InIT_backend_02.HackArena.Repositories
             {
                 if (team.Members[i].Id == ObjectId.Parse(userId))
                 {
-                    if (accepting) team.Members[i].Status = "accepted";
-                    else team.Members.RemoveAt(i);
+                    if (accepting)
+                    {
+                        team.Members[i].Status = "accepted";
+                    }
+                    else
+                    {
+                        team.Members.RemoveAt(i);
+                    }
 
                     await UpdateTeamAsync(team);
                     break;

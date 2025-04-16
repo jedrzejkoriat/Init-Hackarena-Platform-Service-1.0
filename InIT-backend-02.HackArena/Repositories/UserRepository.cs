@@ -18,14 +18,14 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // Check if user exsists in HA25 database
-        public async Task<bool> UserExsistsAsync(ObjectId userId)
+        public async Task<bool> UserEntityExsistsAsync(ObjectId userId)
         {
             var filter = Builders<BsonDocument>.Filter.Eq("_id", userId);
             return await userCollection.Find(filter).AnyAsync();
         }
 
         // Get user from HA25 database
-        public async Task<User> GetUserAsync(ObjectId userId)
+        public async Task<User> GetUserEntityAsync(ObjectId userId)
         {
             FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", userId);
             BsonDocument bson = await this.userCollection.Find(filter).FirstOrDefaultAsync();
@@ -39,12 +39,12 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // Gets user if exsists or creates new user in the database and appends invitation from team
-        public async Task AppendInvitationToUserAsync(ObjectId userId, ObjectId teamId)
+        public async Task AppendTeamInvitationToUserObjectAsync(ObjectId userId, ObjectId teamId)
         {
             User user;
-            if (await UserExsistsAsync(userId))
+            if (await UserEntityExsistsAsync(userId))
             {
-                user = await GetUserAsync(userId);
+                user = await GetUserEntityAsync(userId);
             }
             else
             {
@@ -55,16 +55,16 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // Sets team as current team for user and removes the team from the invitation list
-        public async Task<bool> SetTeamAsCurrentAsync(ObjectId userId, ObjectId teamId)
+        public async Task<ObjectId?> SetTeamAsCurrentInUserEntityAsync(ObjectId userId, ObjectId teamId)
         {
-            bool wasInTeam = false;
-            User user = await GetUserAsync(userId);
+            User user = await GetUserEntityAsync(userId);
+            ObjectId? previousTeamId = null;
 
             // Remove user from previous team
             if (user.CurrentTeamId != null)
             {
+                previousTeamId = user.CurrentTeamId;
                 user.CurrentTeamId = null;
-                wasInTeam = true;
             }
 
             for (int i = 0; i < user.InvitationIds.Count; i++)
@@ -80,13 +80,13 @@ namespace InIT_backend_02.HackArena.Repositories
             user.CurrentTeamId = teamId;
             await UpdateUserAsync(user);
 
-            return wasInTeam;
+            return previousTeamId;
         }
 
         // Removes team from user (from current team or invitation list)
-        public async Task RemoveTeamFromUserAsync(ObjectId userId, ObjectId teamId)
+        public async Task DeleteTeamFromUserEntityAsync(ObjectId userId, ObjectId teamId)
         {
-            User user = await GetUserAsync(userId);
+            User user = await GetUserEntityAsync(userId);
             if (user.CurrentTeamId == teamId)
             {
                 user.CurrentTeamId = null;
@@ -106,7 +106,7 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // Updates user in database
-        public async Task UpdateUserAsync(User user)
+        private async Task UpdateUserAsync(User user)
         {
             BsonDocument bson = user.ToBsonDocument();
             FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", user.Id);
