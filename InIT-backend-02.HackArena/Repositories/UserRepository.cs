@@ -31,24 +31,26 @@ namespace InIT_backend_02.HackArena.Repositories
             return null;
         }
 
-        public async Task<User?> UserExsistsAsync(string email)
+        public async Task<User?> UserExsistsAsync(ObjectId id)
         {
-            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("email", email);
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", id);
             BsonDocument bson = await this.userCollection.Find(filter).FirstOrDefaultAsync();
 
             if (bson != null)
             {
                 return BsonSerializer.Deserialize<User>(bson);
             }
+
             return null;
         }
 
-        public async Task<User> CreateUserAsync(ObjectId teamId, string email)
+        public async Task<User> CreateUserAsync(ObjectId userId, ObjectId newTeamId)
         {
             User newUser = new User
             {
-                Email = email,
-                Invitations = new List<ObjectId> { teamId }
+                Id = userId,
+                CurrentTeamId = null,
+                InvitationIds = new List<ObjectId>()
             };
 
             // Get response with ObjectId from register service
@@ -61,7 +63,7 @@ namespace InIT_backend_02.HackArena.Repositories
 
         public async Task AppendInvitationToUserAsync(ObjectId teamId, User user)
         {
-            user.Invitations.Add(teamId);
+            user.InvitationIds.Add(teamId);
             await UpdateUserAsync(user);
         }
 

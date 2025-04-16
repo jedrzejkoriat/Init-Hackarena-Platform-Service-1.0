@@ -12,13 +12,10 @@ namespace InIT_backend_02.HackArena.Data
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         [BsonElement("_id")]
-        public ObjectId? Id { get; set; }
+        public ObjectId Id { get; set; }
 
         [BsonElement("name")]
         public string Name { get; set; }
-
-        [BsonElement("is_verified")]
-        public bool IsVerified { get; set; }
 
         [BsonElement("members")]
         public List<Member> Members { get; set; }

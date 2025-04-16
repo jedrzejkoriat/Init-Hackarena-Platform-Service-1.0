@@ -12,10 +12,7 @@ namespace InIT_backend_02.HackArena.Data
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         [BsonElement("_id")]
-        public ObjectId? Id { get; set; }
-
-        [BsonElement("email")]
-        public string Email { get; set; }
+        public ObjectId Id { get; set; }
 
         [BsonElement("is_leader")]
         public bool IsLeader { get; set; }
