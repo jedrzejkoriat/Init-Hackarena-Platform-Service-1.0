@@ -99,6 +99,9 @@ namespace InIT_backend_02.HackArena
                 -endpoints
                 -responses
 
+
+            BUGS:
+                - OBJECTID is improperly created while creating the team
          */
     }
 }

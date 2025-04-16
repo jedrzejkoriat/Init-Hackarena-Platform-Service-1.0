@@ -50,6 +50,7 @@ namespace InIT_backend_02.HackArena.Repositories
             {
                 user = await CreateUserAsync(userId);
             }
+
             user.InvitationIds.Add(teamId);
             await UpdateUserAsync(user);
         }
@@ -57,7 +58,16 @@ namespace InIT_backend_02.HackArena.Repositories
         // Sets team as current team for user and removes the team from the invitation list
         public async Task<ObjectId?> SetTeamAsCurrentInUserEntityAsync(ObjectId userId, ObjectId teamId)
         {
-            User user = await GetUserEntityAsync(userId);
+            User user;
+            if (await UserEntityExsistsAsync(userId))
+            {
+                user = await GetUserEntityAsync(userId);
+            }
+            else
+            {
+                user = await CreateUserAsync(userId);
+            }
+
             ObjectId? previousTeamId = null;
 
             // Remove user from previous team
