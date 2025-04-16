@@ -12,7 +12,7 @@ namespace InIT_backend_02.HackArena.Repositories
     {
         private readonly IMongoCollection<BsonDocument> userCollection;
 
-        public UserRepository(IMongoCollection<BsonDocument> userCollection, ILogger logger)
+        public UserRepository(IMongoCollection<BsonDocument> userCollection)
         {
             this.userCollection = userCollection;
         }

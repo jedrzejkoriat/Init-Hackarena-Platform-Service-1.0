@@ -6,7 +6,7 @@ using MongoDB.Driver;
 
 namespace InIT_backend_02.HackArena.Repositories
 {
-    public class HackArenaRepository
+    public class HackArenaRepository : IHackArenaRepository
     {
         private readonly IUserRepository userRepository;
         private readonly ITeamRepository teamRepository;
@@ -35,7 +35,7 @@ namespace InIT_backend_02.HackArena.Repositories
             }
         }
 
-        // =============================== ACCEPT INVITATION ==================================
+        // =============================== ACCEPT INVITE =================================
         public async Task AcceptInviteAsync(string teamId, string userId)
         {
             ObjectId? previousTeamId = await userRepository.SetTeamAsCurrentInUserEntityAsync(ObjectId.Parse(userId), ObjectId.Parse(teamId));
@@ -46,7 +46,7 @@ namespace InIT_backend_02.HackArena.Repositories
             await teamRepository.AcceptOrDeleteInvitedUser(true, teamId, userId);
         }
 
-        // =============================== DELETE USER FROM THE TEAM/DECLINE INVITATION/LEAVE TEAM ==================================
+        // =============================== DECLINE INVITE / LEAVE TEAM / DELETE USER ==================================
         public async Task DeleteUserFromTeamAsync(string teamId, string userId)
         {
             await userRepository.DeleteTeamFromUserEntityAsync(ObjectId.Parse(userId), ObjectId.Parse(teamId));
@@ -68,7 +68,24 @@ namespace InIT_backend_02.HackArena.Repositories
             {
                 await userRepository.DeleteTeamFromUserEntityAsync(memberIds[i], ObjectId.Parse(teamId));
             }
+        }
 
+        // ============================== CHANGE LEADER ==============================
+        public async Task ChangeLeaderAsync(string teamId, string newLeaderId)
+        {
+            await teamRepository.ChangeTeamLeaderAsync(teamId, newLeaderId);
+        }
+
+        // ============================== GET TEAM ==============================
+        public async Task<Team> GetTeamAsync(string teamId)
+        {
+            return await teamRepository.GetTeamAsync(teamId);
+        }
+
+        // =============================== GET ALL TEAMS ==================================
+        public async Task<List<Team>> GetTeamsAsync()
+        {
+            return await teamRepository.GetTeamsAsync();
         }
     }
 }

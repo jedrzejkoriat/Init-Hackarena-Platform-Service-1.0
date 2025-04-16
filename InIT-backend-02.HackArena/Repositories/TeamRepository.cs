@@ -10,11 +10,9 @@ namespace InIT_backend_02.HackArena.Repositories
     public class TeamRepository : ITeamRepository
     {
         private readonly IMongoCollection<BsonDocument> teamsCollection;
-        private readonly IUserRepository userRepository;
-        public TeamRepository(IMongoCollection<BsonDocument> teamsCollection, IUserRepository userRepository, ILogger logger)
+        public TeamRepository(IMongoCollection<BsonDocument> teamsCollection)
         {
             this.teamsCollection = teamsCollection;
-            this.userRepository = userRepository;
         }
 
         // =============================== CREATE TEAM ==================================
@@ -56,14 +54,14 @@ namespace InIT_backend_02.HackArena.Repositories
             await UpdateTeamAsync(team);
         }
 
-        // =============================== GET TEAM ==================================
-        private async Task<List<Team>> GetTeamsAsync()
+        // =============================== GET ALL TEAMS ==================================
+        public async Task<List<Team>> GetTeamsAsync()
         {
             List<BsonDocument> bsonList = await this.teamsCollection.Find(new BsonDocument()).ToListAsync();
             return bsonList.Select(bson => BsonSerializer.Deserialize<Team>(bson)).ToList();
         }
 
-        // =============================== GET ALL TEAMS ==================================
+        // =============================== GET TEAM ==================================
         public async Task<Team> GetTeamAsync(string id)
         {
             FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", ObjectId.Parse(id));

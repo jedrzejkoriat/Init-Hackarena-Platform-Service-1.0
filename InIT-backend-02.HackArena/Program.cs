@@ -42,8 +42,11 @@ namespace InIT_backend_02.HackArena
             MongoDbClient mongoDbClient = new MongoDbClient();
 
             // Initialize teamRepository and userRepository through manual dependency injection
-            IUserRepository userRepository = new UserRepository(mongoDbClient.GetUsersCollection(), logger);
-            ITeamRepository teamRepository = new TeamRepository(mongoDbClient.GetTeamsCollection(), userRepository, logger);
+            IUserRepository userRepository = new UserRepository(mongoDbClient.GetUsersCollection());
+            ITeamRepository teamRepository = new TeamRepository(mongoDbClient.GetTeamsCollection());
+
+            // Initialize hackArenaRepository
+            IHackArenaRepository hackArenaRepository = new HackArenaRepository(userRepository, teamRepository);
 
             // Initialize teams API map group
             var teamsApi = app.MapGroup("/teams");

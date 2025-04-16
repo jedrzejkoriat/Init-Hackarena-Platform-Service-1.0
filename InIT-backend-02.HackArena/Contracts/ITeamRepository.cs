@@ -11,5 +11,7 @@ namespace InIT_backend_02.HackArena.Contracts
         Task AcceptOrDeleteInvitedUser(bool accepting, string teamId, string userId);
         Task<ObjectId> AddNewUserToTeamEntityAsync(string teamId, string email);
         Task<List<ObjectId>> DeleteTeamEntityAsync(string teamId);
+        Task<List<Team>> GetTeamsAsync();
+        Task<Team> GetTeamAsync(string teamId);
     }
 }
