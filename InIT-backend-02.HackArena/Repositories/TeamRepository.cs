@@ -1,6 +1,7 @@
 ﻿using InIT_backend_02.HackArena.Contracts;
 using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Data.Configuration;
+using InIT_backend_02.HackArena.Configuration;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
@@ -12,10 +13,12 @@ namespace InIT_backend_02.HackArena.Repositories
     {
         private readonly IMongoCollection<BsonDocument> teamsCollection;
         private readonly IUserRepository userRepository;
-        public TeamRepository(IMongoCollection<BsonDocument> teamsCollection, IUserRepository userRepository)
+        private readonly ILogger logger;
+        public TeamRepository(IMongoCollection<BsonDocument> teamsCollection, IUserRepository userRepository, ILogger logger)
         {
             this.teamsCollection = teamsCollection;
             this.userRepository = userRepository;
+            this.logger = logger;
         }
 
         // =============================== CREATE TEAM ==================================
@@ -23,7 +26,6 @@ namespace InIT_backend_02.HackArena.Repositories
         public async Task CreateTeamAsync(Team newTeam)
         {
             newTeam.Id = ObjectId.GenerateNewId();
-
             for (int i = 0; i < newTeam.Members.Count; i++)
             {
                 if (i == 0)
@@ -62,7 +64,7 @@ namespace InIT_backend_02.HackArena.Repositories
             // Remove user from previous team
             if (user.CurrentTeamId != null)
             {
-                await DeclineInvitationAsync(user.CurrentTeamId.ToString(), userId);
+                await DeleteUserFromTeamAsync(user.CurrentTeamId.ToString(), userId);
             }
 
             for (int i = 0; i < user.Invitations.Count; i++)

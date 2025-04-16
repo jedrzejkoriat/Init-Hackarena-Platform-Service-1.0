@@ -1,12 +1,10 @@
-using System.Text.Json.Serialization;
-using System.Threading.Tasks;
 using InIT_backend_02.HackArena.Configuration;
 using InIT_backend_02.HackArena.Contracts;
-using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Data.Configuration;
 using InIT_backend_02.HackArena.Repositories;
-using MongoDB.Bson;
-using MongoDB.Driver;
+using OpenTelemetry.Extensions.Hosting;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Resources;
 
 namespace InIT_backend_02.HackArena
 {
@@ -22,14 +20,30 @@ namespace InIT_backend_02.HackArena
                 options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default);
             });
 
+            var loggerFactory = LoggerFactory.Create(builder =>
+            {
+                builder
+                .SetMinimumLevel(LogLevel.Information)
+                .AddConsole()
+                .AddOpenTelemetry();
+            });
+
+            builder.Logging.ClearProviders();
+            builder.Services.AddOpenTelemetry()
+                .ConfigureResource(r => r.AddService(builder.Environment.ApplicationName))
+                .WithLogging(logging => logging
+                .AddConsoleExporter());
+
+            ILogger logger = loggerFactory.CreateLogger<object>();
+
             var app = builder.Build();
 
             // Initialize mongoDbClient
             MongoDbClient mongoDbClient = new MongoDbClient();
 
             // Initialize teamRepository and userRepository through manual dependency injection
-            IUserRepository userRepository = new UserRepository(mongoDbClient.GetUsersCollection());
-            ITeamRepository teamRepository = new TeamRepository(mongoDbClient.GetTeamsCollection(), userRepository);
+            IUserRepository userRepository = new UserRepository(mongoDbClient.GetUsersCollection(), logger);
+            ITeamRepository teamRepository = new TeamRepository(mongoDbClient.GetTeamsCollection(), userRepository, logger);
 
             // Initialize teams API map group
             var teamsApi = app.MapGroup("/teams");
@@ -66,5 +80,17 @@ namespace InIT_backend_02.HackArena
 
             app.Run();
         }
+
+        /* 
+            GET: /teams
+            GET: /teams/{id}
+            POST: /teams 						+ JSON
+            PATCH: /teams/{id}/members/{userId}/add-user
+            PATCH: /teams/{id}/members/{id}/accept-invite
+            PATCH: /teams/{id}/members/{userId}/decline-invite
+            PATCH: /teams/{id}/members/{userId}/change-leader
+            PATCH: /teams/{id}/members/{userId}/remove-user
+            DELETE: /teams/{id}
+         */
     }
 }
