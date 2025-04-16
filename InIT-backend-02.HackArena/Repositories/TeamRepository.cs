@@ -56,14 +56,14 @@ namespace InIT_backend_02.HackArena.Repositories
 
             for (int i = 0; i < newTeam.Members.Count; i++)
             {
-                User? user = await userRepository.UserExsistsAsync(newTeam.Members[i].Id);
-                if (user == null)
+                if (await userRepository.UserExsistsAsync(newTeam.Members[i].Id))
                 {
-                    user = await userRepository.CreateUserAsync(newTeam.Members[i].Id, newTeam.Id);
+                    User user = await userRepository.GetUserAsync(newTeam.Members[i].Id);
                     await userRepository.AppendInvitationToUserAsync(newTeam.Id, user);
                 }
                 else
                 {
+                    User user = await userRepository.CreateUserAsync(newTeam.Members[i].Id, newTeam.Id);
                     await userRepository.AppendInvitationToUserAsync(newTeam.Id, user);
                 }
             }
@@ -75,7 +75,7 @@ namespace InIT_backend_02.HackArena.Repositories
 
         public async Task AcceptInvitationAsync(string teamId, string userId)
         {
-            User user = await userRepository.GetUserAsync(userId);
+            User user = await userRepository.GetUserAsync(ObjectId.Parse(userId));
 
             // Remove user from previous team
             if (user.CurrentTeamId != null)
@@ -110,7 +110,7 @@ namespace InIT_backend_02.HackArena.Repositories
 
         public async Task DeleteUserFromTeamAsync(string teamId, string userId)
         {
-            User user = await userRepository.GetUserAsync(userId);
+            User user = await userRepository.GetUserAsync(ObjectId.Parse(userId));
             if (user.CurrentTeamId == ObjectId.Parse(teamId))
             {
                 user.CurrentTeamId = null;
@@ -145,8 +145,13 @@ namespace InIT_backend_02.HackArena.Repositories
         public async Task AddUserToTeamAsync(string teamId, string email)
         {
             ObjectId userId = ObjectId.GenerateNewId(); // TODO: (GetResponseWithObjectId from register service) ObjectId userId = await GetUserFromRegisterService(email);
-            User? user = await userRepository.UserExsistsAsync(userId);
-            if (user == null)
+            User user;
+            
+            if (!await userRepository.UserExsistsAsync(userId))
+            {
+                user = await userRepository.GetUserAsync(userId);
+            }
+            else
             {
                 user = await userRepository.CreateUserAsync(userId, ObjectId.Parse(teamId));
             }
@@ -167,7 +172,7 @@ namespace InIT_backend_02.HackArena.Repositories
             Team team = await GetTeamAsync(teamId);
             for (int i = 0; i < team.Members.Count; i++)
             {
-                User? user = await userRepository.GetUserAsync(team.Members[i].Id.ToString());
+                User? user = await userRepository.GetUserAsync(team.Members[i].Id);
                 for (int j = 0; j < user.InvitationIds.Count; j++)
                 {
                     if (user.InvitationIds[j] == ObjectId.Parse(teamId))
@@ -187,22 +192,30 @@ namespace InIT_backend_02.HackArena.Repositories
         public async Task ChangeTeamLeaderAsync(string teamId, string newLeaderId)
         {
             Team team = await GetTeamAsync(teamId);
+            bool success = false;
 
-            for (int i = 1; i < team.Members.Count; i++)
+            for (int i = 0; i < team.Members.Count; i++)
             {
-                if (team.Members[i].Id == ObjectId.Parse(newLeaderId))
+                if (team.Members[i].IsLeader)
                 {
-                    Member holder = team.Members[i];
-                    team.Members[i] = team.Members[0];
-                    team.Members[0] = holder;
-
                     team.Members[i].IsLeader = false;
-                    team.Members[0].IsLeader = true;
+                    success = true;
                     break;
                 }
             }
 
-            await UpdateTeamAsync(team);
+            if (success)
+            {
+                for (int i = 0; i < team.Members.Count; i++)
+                {
+                    if (team.Members[i].Id == ObjectId.Parse(newLeaderId))
+                    {
+                        team.Members[i].IsLeader = true;
+                        await UpdateTeamAsync(team);
+                        break;
+                    }
+                }
+            }
         }
 
         // ============================== PRIVATE METHODS BELOW ==============================

@@ -19,9 +19,15 @@ namespace InIT_backend_02.HackArena.Repositories
             this.logger = logger;
         }
 
-        public async Task<User?> GetUserAsync(string id)
+        public async Task<bool> UserExsistsAsync(ObjectId userId)
         {
-            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", ObjectId.Parse(id));
+            var filter = Builders<BsonDocument>.Filter.Eq("_id", userId);
+            return await userCollection.Find(filter).AnyAsync();
+        }
+
+        public async Task<User> GetUserAsync(ObjectId userId)
+        {
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", userId);
             BsonDocument bson = await this.userCollection.Find(filter).FirstOrDefaultAsync();
 
             if (bson != null)
@@ -31,30 +37,14 @@ namespace InIT_backend_02.HackArena.Repositories
             return null;
         }
 
-        public async Task<User?> UserExsistsAsync(ObjectId id)
-        {
-            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", id);
-            BsonDocument bson = await this.userCollection.Find(filter).FirstOrDefaultAsync();
-
-            if (bson != null)
-            {
-                return BsonSerializer.Deserialize<User>(bson);
-            }
-
-            return null;
-        }
-
-        public async Task<User> CreateUserAsync(ObjectId userId, ObjectId newTeamId)
+        public async Task<User> CreateUserAsync(ObjectId userId, ObjectId teamId)
         {
             User newUser = new User
             {
                 Id = userId,
                 CurrentTeamId = null,
-                InvitationIds = new List<ObjectId>()
+                InvitationIds = new List<ObjectId> { teamId }
             };
-
-            // Get response with ObjectId from register service
-            // TODO: user.Id = GetResponseFromRegister()
 
             await this.userCollection.InsertOneAsync(newUser.ToBsonDocument());
 
