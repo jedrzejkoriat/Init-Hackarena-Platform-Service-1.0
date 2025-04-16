@@ -43,27 +43,27 @@ namespace InIT_backend_02.HackArena.Repositories
             {
                 await DeleteUserFromTeamAsync(previousTeamId.Value.ToString(), userId);
             }
-            await teamRepository.AcceptOrDeleteInvitedUser(true, teamId, userId);
+            await teamRepository.AcceptOrDeleteInvitedUser(true, ObjectId.Parse(teamId), ObjectId.Parse(userId));
         }
 
         // =============================== DECLINE INVITE / LEAVE TEAM / DELETE USER ==================================
         public async Task DeleteUserFromTeamAsync(string teamId, string userId)
         {
             await userRepository.DeleteTeamFromUserEntityAsync(ObjectId.Parse(userId), ObjectId.Parse(teamId));
-            await teamRepository.AcceptOrDeleteInvitedUser(false, teamId, userId);
+            await teamRepository.AcceptOrDeleteInvitedUser(false, ObjectId.Parse(teamId), ObjectId.Parse(userId));
         }
 
         // =============================== ADD USER ==================================
         public async Task AddUserAsync(string teamId, string email)
         {
-            ObjectId newUserId = await teamRepository.AddNewUserToTeamEntityAsync(teamId, email);
+            ObjectId newUserId = await teamRepository.AddNewUserToTeamEntityAsync(ObjectId.Parse(teamId), email);
             await userRepository.AppendTeamInvitationToUserObjectAsync(newUserId, ObjectId.Parse(teamId));
         }
 
         // ============================== DELETE TEAM ==============================
         public async Task DeleteTeamAsync(string teamId)
         {
-            List<ObjectId> memberIds = await teamRepository.DeleteTeamEntityAsync(teamId);
+            List<ObjectId> memberIds = await teamRepository.DeleteTeamEntityAsync(ObjectId.Parse(teamId));
             for (int i = 0; i < memberIds.Count; i++)
             {
                 await userRepository.DeleteTeamFromUserEntityAsync(memberIds[i], ObjectId.Parse(teamId));
@@ -73,13 +73,13 @@ namespace InIT_backend_02.HackArena.Repositories
         // ============================== CHANGE LEADER ==============================
         public async Task ChangeLeaderAsync(string teamId, string newLeaderId)
         {
-            await teamRepository.ChangeTeamLeaderAsync(teamId, newLeaderId);
+            await teamRepository.ChangeTeamLeaderAsync(ObjectId.Parse(teamId), ObjectId.Parse(newLeaderId));
         }
 
         // ============================== GET TEAM ==============================
         public async Task<Team> GetTeamAsync(string teamId)
         {
-            return await teamRepository.GetTeamAsync(teamId);
+            return await teamRepository.GetTeamAsync(ObjectId.Parse(teamId));
         }
 
         // =============================== GET ALL TEAMS ==================================

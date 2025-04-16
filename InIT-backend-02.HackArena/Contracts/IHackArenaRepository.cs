@@ -1,4 +1,5 @@
 ﻿using System.Threading.Tasks;
+using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Models;
 
 namespace InIT_backend_02.HackArena.Contracts
@@ -11,5 +12,7 @@ namespace InIT_backend_02.HackArena.Contracts
         Task AddUserAsync(string teamId, string email);
         Task DeleteTeamAsync(string teamId);
         Task ChangeLeaderAsync(string teamId, string newLeaderId);
+        Task<Team> GetTeamAsync(string teamId);
+        Task<List<Team>> GetTeamsAsync();
     }
 }
