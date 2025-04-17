@@ -17,14 +17,14 @@ namespace InIT_backend_02.HackArena.Services
         }
 
         // =============================== CREATE TEAM ==================================
-        public async Task CreateTeamAsync(CreateTeamModel createTeamModel, string requesterEmail, ObjectId requesterId)
+        public async Task CreateTeamAsync(CreateTeamModel createTeamModel, string leaderEmail, ObjectId requesterId)
         {
             if (await UserInTeamAsync(requesterId))
             {
                 throw new Exception("User trying to create the team is already in another team.");
             }
 
-            (List<ObjectId> memberIds, ObjectId newTeamId) = await teamRepository.CreateTeamAsync(createTeamModel, requesterEmail);
+            (List<ObjectId> memberIds, ObjectId newTeamId) = await teamRepository.CreateTeamAsync(createTeamModel, leaderEmail);
 
             for (int i = 0; i < memberIds.Count; i++)
             {

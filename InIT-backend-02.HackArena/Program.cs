@@ -61,12 +61,17 @@ namespace InIT_backend_02.HackArena
                     return Results.Unauthorized();
                 }
 
-                var leaderId = tokenValidator.UserId;
-                var leaderEmail = tokenValidator.Email;
+                var requesterId = tokenValidator.UserId;
+                var requesterEmail = tokenValidator.Email;
+
+                if (string.IsNullOrEmpty(createTeamModel.TeamName))
+                {
+                    return Results.BadRequest("Team name is required.");
+                }
 
                 try
                 {
-                    await hackArenaRepository.CreateTeamAsync(createTeamModel, leaderEmail, ObjectId.Parse(leaderId));
+                    await hackArenaRepository.CreateTeamAsync(createTeamModel, requesterEmail, ObjectId.Parse(requesterId));
                 } 
                 catch (Exception ex)
                 {
@@ -281,7 +286,6 @@ namespace InIT_backend_02.HackArena
             /* 
              * TODO:
              * -OBJECTID FROM REGISTERDB
-             * -ADD USER GET EMAIL FROM BODY
              * -LOGGER
              * -EVENTS DB
              * -GET ENDPOINTS:
