@@ -12,6 +12,7 @@ using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using System.Text;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using InIT_backend_02.HackArena.Services;
 
 namespace InIT_backend_02.HackArena
 {
@@ -32,59 +33,255 @@ namespace InIT_backend_02.HackArena
 
             // ============================= SERVICES =============================
 
-            JwtTokenValidator tokenValidator = new JwtTokenValidator();
+            JwtTokenValidationService tokenValidator = new JwtTokenValidationService();
 
             MongoDbClient mongoDbClient = new MongoDbClient();
 
-            IHackArenaRepository hackArenaRepository = new HackArenaRepository(
+            IHackArenaService hackArenaRepository = new HackArenaService(
                 new UserRepository(mongoDbClient.GetUsersCollection()),
                 new TeamRepository(mongoDbClient.GetTeamsCollection()));
 
 
             // ============================= ENDPOINTS =============================
 
-            var teamsApi = app.MapGroup("/teams");
+            var api = app.MapGroup("");
 
-            // GET: /teams/{id}
-            teamsApi.MapGet("/{id}", async (string teamId, HttpContext context) =>
+            // POST: /teams + body {JSON} 
+            api.MapPost("/teams", async (HttpContext context, CreateTeamModel createTeamModel) =>
             {
                 var token = context.Request.Cookies["token"];
-
                 if (string.IsNullOrEmpty(token))
                 {
                     return Results.Unauthorized();
                 }
 
-                // Walidacja tokenu
                 if (!tokenValidator.ValidateToken(token))
                 {
                     return Results.Unauthorized();
                 }
 
-                var userId = tokenValidator.UserId;
-                var email = tokenValidator.Email;
+                var leaderId = tokenValidator.UserId;
+                var leaderEmail = tokenValidator.Email;
 
-                var team = await hackArenaRepository.GetTeamAsync(teamId);
-                if (team == null)
+                try
                 {
-                    return Results.NotFound();
+                    await hackArenaRepository.CreateTeamAsync(createTeamModel, leaderEmail, leaderId);
+                } 
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message);
                 }
-                return Results.Ok(team);
+
+                return Results.Ok("Team created.");
             });
+
+            // PATCH: /teams/{id}/members/{userId}/accept-invite
+            api.MapPatch("/teams/{teamId}/members/{userId}/accept-invite", async (HttpContext context, string teamId, string userId) =>
+            {
+                var token = context.Request.Cookies["token"];
+                if (string.IsNullOrEmpty(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (!tokenValidator.ValidateToken(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var requesterId = tokenValidator.UserId;
+
+                try
+                {
+                    await hackArenaRepository.AcceptInviteAsync(teamId, userId, requesterId);
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message);
+                }
+
+                return Results.Ok("Invitation accepted.");
+            });
+
+            // PATCH: /teams/{id}/members/{userId}/decline-invite
+            api.MapPatch("/teams/{teamId}/members/{userId}/decline-invite", async (HttpContext context, string teamId, string userId) =>
+            {
+                var token = context.Request.Cookies["token"];
+                if (string.IsNullOrEmpty(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (!tokenValidator.ValidateToken(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var requesterId = tokenValidator.UserId;
+
+                try
+                {
+                    await hackArenaRepository.DeclineTeamAsync(teamId, userId, requesterId);
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message);
+                }
+
+                return Results.Ok("Invitation declined.");
+            });
+
+
+            // PATCH: /teams/{id}/members/{userId}/leave-team
+            api.MapPatch("/teams/{teamId}/members/{userId}/leave-team", async (HttpContext context, string teamId, string userId) =>
+            {
+                var token = context.Request.Cookies["token"];
+                if (string.IsNullOrEmpty(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (!tokenValidator.ValidateToken(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var requesterId = tokenValidator.UserId;
+
+                try
+                {
+                    await hackArenaRepository.DeclineTeamAsync(teamId, userId, requesterId);
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message);
+                }
+
+                return Results.Ok("Team left.");
+            });
+
+
+            // PATCH: /teams/{id}/members/{userId}/remove-user
+            api.MapPatch("/teams/{teamId}/members/{userId}/remove-user", async (HttpContext context, string teamId, string userId) =>
+            {
+                var token = context.Request.Cookies["token"];
+                if (string.IsNullOrEmpty(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (!tokenValidator.ValidateToken(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var requesterId = tokenValidator.UserId;
+
+                try
+                {
+                    await hackArenaRepository.RemoveUserFromTeamAsync(teamId, userId, requesterId);
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message);
+                }
+
+                return Results.Ok("User removed.");
+            });
+
+            // PATCH: /teams/{id}/members/{userId}/add-user
+            api.MapPatch("/teams/{teamId}/members/{userId}/add-user", async (HttpContext context, string teamId, string userId) =>
+            {
+                var token = context.Request.Cookies["token"];
+                if (string.IsNullOrEmpty(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (!tokenValidator.ValidateToken(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var requesterId = tokenValidator.UserId;
+
+                try
+                {
+                    await hackArenaRepository.AddUserAsync(teamId, userId, requesterId);
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message);
+                }
+
+                return Results.Ok("User added.");
+            });
+
+            // PATCH: /teams/{id}/members/{userId}/change-leader
+            api.MapPatch("/teams/{teamId}/members/{userId}/change-leader", async (HttpContext context, string teamId, string userId) =>
+            {
+                var token = context.Request.Cookies["token"];
+                if (string.IsNullOrEmpty(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (!tokenValidator.ValidateToken(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var requesterId = tokenValidator.UserId;
+
+                try
+                {
+                    await hackArenaRepository.ChangeLeaderAsync(teamId, userId, requesterId);
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message);
+                }
+
+                return Results.Ok("Team leader changed.");
+            });
+
+            // DELETE: /teams/{id}
+            api.MapDelete("/teams/{teamId}", async (HttpContext context, string teamId) =>
+            {
+                var token = context.Request.Cookies["token"];
+                if (string.IsNullOrEmpty(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (!tokenValidator.ValidateToken(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var requesterId = tokenValidator.UserId;
+
+                try
+                {
+                    await hackArenaRepository.DeleteTeamAsync(teamId, requesterId);
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message);
+                }
+
+                return Results.Ok("Team deleted.");
+            });
+
+
 
             app.Run();
 
-
-
-
-
             /* 
                 TODO:
-                    -responses 
-
-                    -cookies
-                    -token
                     -endpoints
+                    -success/fail
+                    -validation
 
                     -logging    
              */

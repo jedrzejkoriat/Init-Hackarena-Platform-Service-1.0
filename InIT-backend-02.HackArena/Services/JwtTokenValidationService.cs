@@ -2,9 +2,9 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 
-namespace InIT_backend_02.HackArena.Configuration
+namespace InIT_backend_02.HackArena.Services
 {
-    public class JwtTokenValidator
+    public class JwtTokenValidationService
     {
         public string UserId { get; set; } = null;
         public string Email { get; set; } = null;

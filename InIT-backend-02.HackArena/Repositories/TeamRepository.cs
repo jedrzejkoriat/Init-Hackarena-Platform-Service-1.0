@@ -16,7 +16,7 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // =============================== CREATE TEAM ==================================
-        public async Task<(List<ObjectId> memberIds, ObjectId teamId)> CreateTeamEntityAsync(CreateTeamModel createTeamModel, string leaderEmail)
+        public async Task<(List<ObjectId> memberIds, ObjectId teamId)> CreateTeamAsync(CreateTeamModel createTeamModel, string leaderEmail)
         {
             Team newTeam = new Team { Id = ObjectId.GenerateNewId(), Name = createTeamModel.TeamName, Members = new List<Member>() };
 
@@ -33,7 +33,7 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // ============================== CHANGE LEADER ==============================
-        public async Task ChangeTeamLeaderAsync(ObjectId teamId, ObjectId newLeaderId)
+        public async Task ChangeLeaderAsync(ObjectId teamId, ObjectId newLeaderId)
         {
             Team team = await GetTeamAsync(teamId);
 
@@ -69,24 +69,31 @@ namespace InIT_backend_02.HackArena.Repositories
             return BsonSerializer.Deserialize<Team>(bson);
         }
 
-        // ============================== ACCEPT OR DECLINE/DELETE/LEAVE INVITED USER ==============================
-        public async Task AcceptOrDeleteInvitedUser(bool isAccepting, ObjectId teamId, ObjectId userId)
+        // ============================== ACCEPT INVITED USER ==============================
+        public async Task AcceptUserAsync(ObjectId teamId, ObjectId userId)
         {
             Team team = await GetTeamAsync(teamId);
             for (int i = 0; i < team.Members.Count; i++)
             {
                 if (team.Members[i].Id == userId)
                 {
-                    if (isAccepting)
-                    {
-                        // If isAccepting variable is set to true, then the status is set as "accepted"
-                        team.Members[i].Status = "accepted";
-                    }
-                    else
-                    {
-                        // If isAccepting variable is set to false, then the member is removed from the list
-                        team.Members.RemoveAt(i);
-                    }
+                    team.Members[i].Status = "accepted";
+
+                    await UpdateTeamAsync(team);
+                    break;
+                }
+            }
+        }
+
+        // ============================== DECLINE/DELETE/LEAVE INVITED USER ==============================
+        public async Task RemoveUserAsync(ObjectId teamId, ObjectId userId)
+        {
+            Team team = await GetTeamAsync(teamId);
+            for (int i = 0; i < team.Members.Count; i++)
+            {
+                if (team.Members[i].Id == userId)
+                {
+                    team.Members.RemoveAt(i);
 
                     await UpdateTeamAsync(team);
                     break;
@@ -95,7 +102,7 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // ============================== ADD NEW USER TO TEAM ==============================
-        public async Task<ObjectId> AddNewUserToTeamEntityAsync(ObjectId teamId, string email)
+        public async Task<ObjectId> AddUserAsync(ObjectId teamId, string email)
         {
             Team team = await GetTeamAsync(teamId);
             // Create new member entity
@@ -107,7 +114,7 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // ============================== DELETE TEAM ==============================
-        public async Task<List<ObjectId>> DeleteTeamEntityAsync(ObjectId teamId)
+        public async Task<List<ObjectId>> DeleteTeamAsync(ObjectId teamId)
         {
             Team team = await GetTeamAsync(teamId);
             FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", team.Id);
