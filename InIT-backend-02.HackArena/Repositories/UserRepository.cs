@@ -24,22 +24,6 @@ namespace InIT_backend_02.HackArena.Repositories
             return await userCollection.Find(filter).AnyAsync();
         }
 
-        public async Task<bool> UserInTeamAsync(ObjectId userId)
-        {
-            if (await UserExsistsAsync(userId))
-            {
-                User user = await GetUserAsync(userId);
-
-                if (user.CurrentTeamId == null)
-                {
-                    return false;
-                }
-
-                return true;
-            }
-            return false;
-        }
-
         // Get user from HA25 database
         public async Task<User> GetUserAsync(ObjectId userId)
         {

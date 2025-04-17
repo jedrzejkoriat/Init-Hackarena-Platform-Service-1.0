@@ -17,9 +17,9 @@ namespace InIT_backend_02.HackArena.Services
         }
 
         // =============================== CREATE TEAM ==================================
-        public async Task CreateTeamAsync(CreateTeamModel createTeamModel, string requesterEmail, string requesterId)
+        public async Task CreateTeamAsync(CreateTeamModel createTeamModel, string requesterEmail, ObjectId requesterId)
         {
-            if (await userRepository.UserInTeamAsync(ObjectId.Parse(requesterId)))
+            if (await UserInTeamAsync(requesterId))
             {
                 throw new Exception("User trying to create the team is already in another team.");
             }
@@ -41,124 +41,139 @@ namespace InIT_backend_02.HackArena.Services
         }
 
         // =============================== ACCEPT INVITE =================================
-        public async Task AcceptInviteAsync(string teamId, string userId, string requesterId)
+        public async Task AcceptInviteAsync(ObjectId teamId, ObjectId userId, ObjectId requesterId)
         {
             if (userId != requesterId)
             {
                 throw new Exception("Requester ID does not match user ID.");
             }
 
-            ObjectId? previousTeamId = await userRepository.SetCurrentTeamAsync(ObjectId.Parse(userId), ObjectId.Parse(teamId));
+            ObjectId? previousTeamId = await userRepository.SetCurrentTeamAsync(userId, teamId);
             if (previousTeamId != null)
             {
-                await userRepository.RemoveTeamAsync(ObjectId.Parse(userId), ObjectId.Parse(teamId));
-                await teamRepository.RemoveUserAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId));
+                await userRepository.RemoveTeamAsync(userId, teamId);
+                await teamRepository.RemoveUserAsync(teamId, userId);
             }
-            await teamRepository.AcceptUserAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId));
+            await teamRepository.AcceptUserAsync(teamId, userId);
         }
 
         // =============================== DECLINE INVITE / LEAVE TEAM ==================================
-        public async Task DeclineTeamAsync(string teamId, string userId, string requesterId)
+        public async Task DeclineTeamAsync(ObjectId teamId, ObjectId userId, ObjectId requesterId)
         {
             if (userId != requesterId)
             {
                 throw new Exception("Requester ID does not match user ID.");
             }
 
-            Team team = await teamRepository.GetTeamAsync(ObjectId.Parse(teamId));
+            Team team = await teamRepository.GetTeamAsync(teamId);
 
             for (int i = 0; i < team.Members.Count; i++)
             {
-                if (team.Members[i].IsLeader && team.Members[i].Id == ObjectId.Parse(requesterId) && team.Members.Count > 1)
+                if (team.Members[i].IsLeader && team.Members[i].Id == requesterId && team.Members.Count > 1)
                 {
                     throw new Exception("Team leader cannot leave the team if it is not the last user.");
                 }
             }
 
-            await userRepository.RemoveTeamAsync(ObjectId.Parse(userId), ObjectId.Parse(teamId));
-            await teamRepository.RemoveUserAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId));
+            await userRepository.RemoveTeamAsync(userId, teamId);
+            await teamRepository.RemoveUserAsync(teamId, userId);
         }
 
         // =============================== DELETE USER ==================================
-        public async Task RemoveUserFromTeamAsync(string teamId, string userId, string requesterId)
+        public async Task RemoveUserFromTeamAsync(ObjectId teamId, ObjectId userId, ObjectId requesterId)
         {
-            Team team = await teamRepository.GetTeamAsync(ObjectId.Parse(teamId));
-
-            for (int i = 0; i < team.Members.Count; i++)
+            if (!await IsLeaderAsync(teamId, requesterId))
             {
-                if (team.Members[i].IsLeader && team.Members[i].Id != ObjectId.Parse(requesterId))
-                {
-                    throw new Exception("Only team leader can remove users from the team.");
-                }
+                throw new Exception("Only team leader can remove users from the team.");
             }
 
-            await userRepository.RemoveTeamAsync(ObjectId.Parse(userId), ObjectId.Parse(teamId));
-            await teamRepository.RemoveUserAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId));
+            await userRepository.RemoveTeamAsync(userId, teamId);
+            await teamRepository.RemoveUserAsync(teamId, userId);
         }
 
         // =============================== ADD USER ==================================
-        public async Task AddUserAsync(string teamId, string email, string requesterId)
+        public async Task AddUserAsync(ObjectId teamId, string email, ObjectId requesterId)
         {
-            Team team = await teamRepository.GetTeamAsync(ObjectId.Parse(teamId));
-
-            for (int i = 0; i < team.Members.Count; i++)
+            if (!await IsLeaderAsync(teamId, requesterId))
             {
-                if (team.Members[i].IsLeader && team.Members[i].Id != ObjectId.Parse(requesterId))
-                {
-                    throw new Exception("Only team leader can add users to the team.");
-                }
+                throw new Exception("Only team leader can add users to the team.");
             }
 
-            ObjectId newUserId = await teamRepository.AddUserAsync(ObjectId.Parse(teamId), email);
-            await userRepository.AppendInvitationAsync(newUserId, ObjectId.Parse(teamId));
+            ObjectId newUserId = await teamRepository.AddUserAsync(teamId, email);
+            await userRepository.AppendInvitationAsync(newUserId, teamId);
         }
 
         // ============================== DELETE TEAM ==============================
-        public async Task DeleteTeamAsync(string teamId, string requesterId)
+        public async Task DeleteTeamAsync(ObjectId teamId, ObjectId requesterId)
         {
-            Team team = await teamRepository.GetTeamAsync(ObjectId.Parse(teamId));
-
-            for (int i = 0; i < team.Members.Count; i++)
+            if (!await IsLeaderAsync(teamId, requesterId))
             {
-                if (team.Members[i].IsLeader && team.Members[i].Id != ObjectId.Parse(requesterId))
-                {
-                    throw new Exception("Only team leader can delete the team.");
-                }
+                throw new Exception("Only team leader can delete the team.");
             }
 
-            List<ObjectId> memberIds = await teamRepository.DeleteTeamAsync(ObjectId.Parse(teamId));
+            List<ObjectId> memberIds = await teamRepository.DeleteTeamAsync(teamId);
             for (int i = 0; i < memberIds.Count; i++)
             {
-                await userRepository.RemoveTeamAsync(memberIds[i], ObjectId.Parse(teamId));
+                await userRepository.RemoveTeamAsync(memberIds[i], teamId);
             }
         }
 
         // ============================== CHANGE LEADER ==============================
-        public async Task ChangeLeaderAsync(string teamId, string newLeaderId, string requesterId)
+        public async Task ChangeLeaderAsync(ObjectId teamId, ObjectId newLeaderId, ObjectId requesterId)
         {
-            Team team = await teamRepository.GetTeamAsync(ObjectId.Parse(teamId));
-
-            for (int i = 0; i < team.Members.Count; i++)
+            if (!await IsLeaderAsync(teamId, requesterId))
             {
-                if (team.Members[i].IsLeader && team.Members[i].Id != ObjectId.Parse(requesterId))
-                {
-                    throw new Exception("Only team leader can delete the team.");
-                }
+                throw new Exception("Only team leader can delete the team.");
             }
 
-            await teamRepository.ChangeLeaderAsync(ObjectId.Parse(teamId), ObjectId.Parse(newLeaderId));
+            await teamRepository.ChangeLeaderAsync(teamId, newLeaderId);
         }
 
         // ============================== GET TEAM ==============================
-        public async Task<Team> GetTeamAsync(string teamId)
+        public async Task<Team> GetTeamAsync(ObjectId teamId)
         {
-            return await teamRepository.GetTeamAsync(ObjectId.Parse(teamId));
+            return await teamRepository.GetTeamAsync(teamId);
         }
 
         // =============================== GET ALL TEAMS ==================================
         public async Task<List<Team>> GetTeamsAsync()
         {
             return await teamRepository.GetTeamsAsync();
+        }
+
+        // ============================== PRIVATE METHODS BELOW ==================================
+
+
+        // =============================== CHECK IF REQUESTER IS LEADER ==================================
+        private async Task<bool> IsLeaderAsync(ObjectId teamId, ObjectId requesterId)
+        {
+            Team team = await teamRepository.GetTeamAsync(teamId);
+
+            for (int i = 0; i < team.Members.Count; i++)
+            {
+                if (team.Members[i].IsLeader && team.Members[i].Id != requesterId)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private async Task<bool> UserInTeamAsync(ObjectId userId)
+        {
+            if (await userRepository.UserExsistsAsync(userId))
+            {
+                User user = await userRepository.GetUserAsync(userId);
+
+                if (user.CurrentTeamId == null)
+                {
+                    return false;
+                }
+
+                return true;
+            }
+            return false;
         }
     }
 }

@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using System.Text;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using InIT_backend_02.HackArena.Services;
+using MongoDB.Bson;
 
 namespace InIT_backend_02.HackArena
 {
@@ -65,7 +66,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.CreateTeamAsync(createTeamModel, leaderEmail, leaderId);
+                    await hackArenaRepository.CreateTeamAsync(createTeamModel, leaderEmail, ObjectId.Parse(leaderId));
                 } 
                 catch (Exception ex)
                 {
@@ -93,7 +94,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.AcceptInviteAsync(teamId, userId, requesterId);
+                    await hackArenaRepository.AcceptInviteAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -121,7 +122,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.DeclineTeamAsync(teamId, userId, requesterId);
+                    await hackArenaRepository.DeclineTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -150,7 +151,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.DeclineTeamAsync(teamId, userId, requesterId);
+                    await hackArenaRepository.DeclineTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -179,7 +180,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.RemoveUserFromTeamAsync(teamId, userId, requesterId);
+                    await hackArenaRepository.RemoveUserFromTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -190,7 +191,7 @@ namespace InIT_backend_02.HackArena
             });
 
             // PATCH: /teams/{id}/members/{userId}/add-user
-            api.MapPatch("/teams/{teamId}/members/{userId}/add-user", async (HttpContext context, string teamId, string userId) =>
+            api.MapPatch("/teams/{teamId}/add-user", async (HttpContext context, string teamId, string email) =>
             {
                 var token = context.Request.Cookies["token"];
                 if (string.IsNullOrEmpty(token))
@@ -207,7 +208,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.AddUserAsync(teamId, userId, requesterId);
+                    await hackArenaRepository.AddUserAsync(ObjectId.Parse(teamId), email, ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -235,7 +236,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.ChangeLeaderAsync(teamId, userId, requesterId);
+                    await hackArenaRepository.ChangeLeaderAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -263,7 +264,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.DeleteTeamAsync(teamId, requesterId);
+                    await hackArenaRepository.DeleteTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -278,12 +279,11 @@ namespace InIT_backend_02.HackArena
             app.Run();
 
             /* 
-                TODO:
-                    -endpoints
-                    -success/fail
-                    -validation
-
-                    -logging    
+             * TODO:
+             * -endpoint from REGISTER database
+             * -TODO email in add-user
+             * -logger (open telemetry)
+             * -
              */
         }
     }
