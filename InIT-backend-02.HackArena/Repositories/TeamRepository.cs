@@ -18,6 +18,11 @@ namespace InIT_backend_02.HackArena.Repositories
         // =============================== CREATE TEAM ==================================
         public async Task<(List<ObjectId> memberIds, ObjectId teamId)> CreateTeamEntityAsync(CreateTeamModel createTeamModel, string leaderEmail)
         {
+            // TODO
+            // [VALIDATION]
+            // - If leader is already accepted/has currentteam assigned then return fail
+            // - 
+
             // Create new object of type Team
             Team newTeam = new Team { Id = ObjectId.GenerateNewId(), Name = createTeamModel.TeamName, Members = new List<Member>() };
 
@@ -43,10 +48,12 @@ namespace InIT_backend_02.HackArena.Repositories
             {
                 if (team.Members[i].IsLeader)
                 {
+                    // Change current leader to isLeader = false
                     team.Members[i].IsLeader = false;
                 }
                 else if (team.Members[i].Id == newLeaderId)
                 {
+                    // Change new leader to isLeader = true
                     team.Members[i].IsLeader = true;
                 }
             }
@@ -69,20 +76,22 @@ namespace InIT_backend_02.HackArena.Repositories
             return BsonSerializer.Deserialize<Team>(bson);
         }
 
-        // ============================== ACCEPT OR DELETE INVITED USER ==============================
-        public async Task AcceptOrDeleteInvitedUser(bool accepting, ObjectId teamId, ObjectId userId)
+        // ============================== ACCEPT OR DECLINE/DELETE/LEAVE INVITED USER ==============================
+        public async Task AcceptOrDeleteInvitedUser(bool isAccepting, ObjectId teamId, ObjectId userId)
         {
             Team team = await GetTeamAsync(teamId);
             for (int i = 0; i < team.Members.Count; i++)
             {
                 if (team.Members[i].Id == userId)
                 {
-                    if (accepting)
+                    if (isAccepting)
                     {
+                        // If isAccepting variable is set to true, then the status is set as "accepted"
                         team.Members[i].Status = "accepted";
                     }
                     else
                     {
+                        // If isAccepting variable is set to false, then the member is removed from the list
                         team.Members.RemoveAt(i);
                     }
 
@@ -96,8 +105,11 @@ namespace InIT_backend_02.HackArena.Repositories
         public async Task<ObjectId> AddNewUserToTeamEntityAsync(ObjectId teamId, string email)
         {
             Team team = await GetTeamAsync(teamId);
+            // Create new member entity
             team.Members.Add(CreateNewMember(false, email));
             await UpdateTeamAsync(team);
+
+            // Return last user from the list
             return team.Members[team.Members.Count - 1].Id;
         }
 
