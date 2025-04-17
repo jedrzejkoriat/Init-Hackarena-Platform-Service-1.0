@@ -1,11 +1,17 @@
 using InIT_backend_02.HackArena.Configuration;
 using InIT_backend_02.HackArena.Contracts;
+using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Data.Configuration;
 using InIT_backend_02.HackArena.Models;
 using InIT_backend_02.HackArena.Repositories;
 using OpenTelemetry.Extensions.Hosting;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Resources;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using System.Text;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 namespace InIT_backend_02.HackArena
 {
@@ -13,7 +19,8 @@ namespace InIT_backend_02.HackArena
     {
         public static async Task Main(string[] args)
         {
-            // Building app
+            // ============================= BUILDER =============================
+
             var builder = WebApplication.CreateSlimBuilder(args);
 
             builder.Services.ConfigureHttpJsonOptions(options =>
@@ -21,80 +28,67 @@ namespace InIT_backend_02.HackArena
                 options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default);
             });
 
-            var loggerFactory = LoggerFactory.Create(builder =>
-            {
-                builder
-                .SetMinimumLevel(LogLevel.Information)
-                .AddConsole()
-                .AddOpenTelemetry();
-            });
-
-            builder.Logging.ClearProviders();
-            builder.Services.AddOpenTelemetry()
-                .ConfigureResource(r => r.AddService(builder.Environment.ApplicationName))
-                .WithLogging(logging => logging
-                .AddConsoleExporter());
-
-            ILogger logger = loggerFactory.CreateLogger<object>();
-
             var app = builder.Build();
 
-            // Initialize mongoDbClient
+            // ============================= SERVICES =============================
+
+            JwtTokenValidator tokenValidator = new JwtTokenValidator();
+
             MongoDbClient mongoDbClient = new MongoDbClient();
 
-            // Initialize hackArenaRepository
             IHackArenaRepository hackArenaRepository = new HackArenaRepository(
                 new UserRepository(mongoDbClient.GetUsersCollection()),
                 new TeamRepository(mongoDbClient.GetTeamsCollection()));
 
-            // Initialize teams API map group
-            var teamsApi = app.MapGroup("/teams");
 
             // ============================= ENDPOINTS =============================
 
-            // GET: /teams
-            teamsApi.MapGet("/", async () =>
-            {
-                var teams = await hackArenaRepository.GetTeamsAsync();
-                return Results.Ok(teams);
-            });
+            var teamsApi = app.MapGroup("/teams");
 
             // GET: /teams/{id}
-            teamsApi.MapGet("/{id}", async (string id) =>
+            teamsApi.MapGet("/{id}", async (string teamId, HttpContext context) =>
             {
-                var team = await hackArenaRepository.GetTeamAsync(id);
+                var authorizationHeader = context.Request.Headers["Autorization"].ToString();
+                if (string.IsNullOrEmpty(authorizationHeader) || !authorizationHeader.StartsWith("Bearer "))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var token = authorizationHeader.Substring("Bearer ".Length).Trim();
+
+                if (!tokenValidator.ValidateToken(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var userId = tokenValidator.UserId;
+                var email = tokenValidator.Email;
+
+                var team = await hackArenaRepository.GetTeamAsync(teamId);
                 if (team == null)
                 {
                     return Results.NotFound();
                 }
                 return Results.Ok(team);
             });
+
             app.Run();
+
+
+
+
+
+            /* 
+                TODO:
+                    -responses 
+                    -validation
+
+                    -cookies
+                    -token
+                    -endpoints
+
+                    -logging    
+             */
         }
-
-        /* 
-            GET: /teams                                         RESULT: +JSON
-            GET /users/{userId}/teams                           RESULT: +JSON
-            GET /users/{userId}/teams/active                    RESULT: +JSON
-
-            POST: /teams + JSON                                 RESULT: +JSON
-
-            PATCH: /teams/{id}/members/{userId}/accept-invite
-            PATCH: /teams/{id}/members/{userId}/decline-invite
-            PATCH: /teams/{id}/members/{userId}/leave-team
-            PATCH: /teams/{id}/members/{userId}/add-user
-            PATCH: /teams/{id}/members/{userId}/change-leader
-            PATCH: /teams/{id}/members/{userId}/remove-user
-
-            DELETE: /teams/{id}
-
-            TODO:
-                -cookies
-                -security
-                -endpoints
-                -responses
-
-                -logging    
-         */
     }
 }

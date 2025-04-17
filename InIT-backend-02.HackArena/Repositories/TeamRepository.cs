@@ -18,15 +18,8 @@ namespace InIT_backend_02.HackArena.Repositories
         // =============================== CREATE TEAM ==================================
         public async Task<(List<ObjectId> memberIds, ObjectId teamId)> CreateTeamEntityAsync(CreateTeamModel createTeamModel, string leaderEmail)
         {
-            // TODO
-            // [VALIDATION]
-            // - If leader is already accepted/has currentteam assigned then return fail
-            // - 
-
-            // Create new object of type Team
             Team newTeam = new Team { Id = ObjectId.GenerateNewId(), Name = createTeamModel.TeamName, Members = new List<Member>() };
 
-            // Add new member to the team (leader)
             newTeam.Members.Add(CreateNewMember(true, leaderEmail));
 
             for (int i = 0; i < createTeamModel.Emails.Count; i++)
