@@ -48,14 +48,14 @@ namespace InIT_backend_02.HackArena
             // GET: /teams/{id}
             teamsApi.MapGet("/{id}", async (string teamId, HttpContext context) =>
             {
-                var authorizationHeader = context.Request.Headers["Autorization"].ToString();
-                if (string.IsNullOrEmpty(authorizationHeader) || !authorizationHeader.StartsWith("Bearer "))
+                var token = context.Request.Cookies["token"];
+
+                if (string.IsNullOrEmpty(token))
                 {
                     return Results.Unauthorized();
                 }
 
-                var token = authorizationHeader.Substring("Bearer ".Length).Trim();
-
+                // Walidacja tokenu
                 if (!tokenValidator.ValidateToken(token))
                 {
                     return Results.Unauthorized();
@@ -81,7 +81,6 @@ namespace InIT_backend_02.HackArena
             /* 
                 TODO:
                     -responses 
-                    -validation
 
                     -cookies
                     -token
