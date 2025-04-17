@@ -191,7 +191,7 @@ namespace InIT_backend_02.HackArena
             });
 
             // PATCH: /teams/{id}/members/{userId}/add-user
-            api.MapPatch("/teams/{teamId}/add-user", async (HttpContext context, string teamId, string email) =>
+            api.MapPatch("/teams/{teamId}/add-user", async (HttpContext context, AddUserModel addUserModel, string teamId) =>
             {
                 var token = context.Request.Cookies["token"];
                 if (string.IsNullOrEmpty(token))
@@ -208,7 +208,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.AddUserAsync(ObjectId.Parse(teamId), email, ObjectId.Parse(requesterId));
+                    await hackArenaRepository.AddUserAsync(ObjectId.Parse(teamId), addUserModel.Email, ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -280,10 +280,63 @@ namespace InIT_backend_02.HackArena
 
             /* 
              * TODO:
-             * -endpoint from REGISTER database
-             * -TODO email in add-user
-             * -logger (open telemetry)
-             * -
+             * -OBJECTID FROM REGISTERDB
+             * -ADD USER GET EMAIL FROM BODY
+             * -LOGGER
+             * -EVENTS DB
+             * -GET ENDPOINTS:
+             * 
+             *  GET /users/{userId}/teams 
+                  RESPONSE: {
+                    teams: {
+                      _id: string,
+                      name: string,
+                      membersCount: number,
+                    }[]
+                  }
+
+                GET /users/{userId}/teams/{teamId}
+                  RESPONSE: {
+                    _id: string,
+                    name: string,
+                    members: {
+                      _id: string,
+                      firstName: string,
+                      lastName: string,
+                      email: string,
+                      isLeader: boolean,
+                      isVerified: boolean,
+                      status: string
+                    }[],
+                    events: {
+                      _id: string,
+                      name: string,
+                      thumbnail: string,
+                      date: string,
+                      isActive: boolean,
+                    }[]
+                  }
+
+                GET /users/{userId}/events
+                  RESPONSE: {
+                    incoming: {
+                      _id: string,
+                      name: {
+                        text: string,
+                        url: string
+                      },
+                      thumbnail: string
+                    }[],
+                    ended: {
+                      _id: string,
+                      name: {
+                        text: string,
+                        url: string
+                      },
+                      thumbnail: string
+                    }[],
+                  }
+             * 
              */
         }
     }
