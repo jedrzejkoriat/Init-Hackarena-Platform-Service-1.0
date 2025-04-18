@@ -27,7 +27,7 @@ namespace InIT_backend_02.HackArena.Repositories
             return entity.EventTag;
         }
 
-        public async Task<IncomingAndEndedEvents> GetUserEventsByDateAsync(List<string> eventTags)
+        public async Task<IncomingAndEndedEvents> GetIncomingAndEndedEventsAsync(List<string> eventTags)
         {
             IncomingAndEndedEvents eventsByDateModel = new IncomingAndEndedEvents ();
 

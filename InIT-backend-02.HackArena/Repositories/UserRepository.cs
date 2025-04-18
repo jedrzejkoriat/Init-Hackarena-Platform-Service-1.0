@@ -26,7 +26,6 @@ namespace InIT_backend_02.HackArena.Repositories
         {
             FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", userId);
             BsonDocument userDocument = await usersCollection.Find(filter).FirstOrDefaultAsync();
-
             return BsonSerializer.Deserialize<User>(userDocument);
         }
     }

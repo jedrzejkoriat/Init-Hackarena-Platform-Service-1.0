@@ -96,14 +96,13 @@ namespace InIT_backend_02.HackArena
             // GET: /users/{userId}/events
             api.MapGet("/users/{userId}/events", async (HttpContext context, string userId) =>
             {
-                var token = context.Request.Cookies["token"];
+/*                var token = context.Request.Cookies["token"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
                 {
                     return Results.Unauthorized();
-                }
+                }*/
 
                 IncomingAndEndedEvents events = new IncomingAndEndedEvents();
-
                 try
                 {
                     events = await hackArenaRepository.GetUserIncomingAndEndedEventsAsync(ObjectId.Parse(userId));
@@ -119,13 +118,16 @@ namespace InIT_backend_02.HackArena
             // GET: /users/{userId}/teams/{teamId}
             app.MapGet("/users/{userId}/teams/{teamId}", async (HttpContext context, string userId, string teamId) =>
             {
-                var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-                {
-                    return Results.Unauthorized();
-                }
+                /*                var token = context.Request.Cookies["token"];
+                                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                                {
+                                    return Results.Unauthorized();
+                                }
 
-                var requesterId = tokenValidator.UserId;
+                                var requesterId = tokenValidator.UserId;*/
+
+                // For testing without JWT token
+                var requesterId = context.Request.Cookies["requesterId"];
 
                 TeamWithMemberDetailsModel team = new TeamWithMemberDetailsModel();
                 try
@@ -152,6 +154,11 @@ namespace InIT_backend_02.HackArena
                 var requesterId = tokenValidator.UserId;
                 var requesterEmail = tokenValidator.Email;
 
+
+/*                // For testing without JWT token
+                var requesterId = context.Request.Cookies["requesterId"];
+                var requesterEmail = context.Request.Cookies["requesterEmail"];*/
+
                 if (string.IsNullOrEmpty(createTeamModel.TeamName))
                 {
                     return Results.BadRequest("Team name is required.");
@@ -172,13 +179,16 @@ namespace InIT_backend_02.HackArena
             // PATCH: /teams/{id}/members/{userId}/accept-invite
             api.MapPatch("/teams/{teamId}/members/{userId}/accept-invite", async (HttpContext context, string teamId, string userId) =>
             {
-                var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-                {
-                    return Results.Unauthorized();
-                }
+                /*                var token = context.Request.Cookies["token"];
+                                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                                {
+                                    return Results.Unauthorized();
+                                }
 
-                var requesterId = tokenValidator.UserId;
+                                var requesterId = tokenValidator.UserId;*/
+
+                // For testing without JWT token
+                var requesterId = context.Request.Cookies["requesterId"];
 
                 try
                 {
@@ -195,13 +205,16 @@ namespace InIT_backend_02.HackArena
             // PATCH: /teams/{id}/members/{userId}/decline-invite
             api.MapPatch("/teams/{teamId}/members/{userId}/decline-invite", async (HttpContext context, string teamId, string userId) =>
             {
-                var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-                {
-                    return Results.Unauthorized();
-                }
+                /*                var token = context.Request.Cookies["token"];
+                                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                                {
+                                    return Results.Unauthorized();
+                                }
 
-                var requesterId = tokenValidator.UserId;
+                                var requesterId = tokenValidator.UserId;*/
+
+                // For testing without JWT token
+                var requesterId = context.Request.Cookies["requesterId"];
 
                 try
                 {
@@ -219,13 +232,16 @@ namespace InIT_backend_02.HackArena
             // PATCH: /teams/{id}/members/{userId}/leave-team
             api.MapPatch("/teams/{teamId}/members/{userId}/leave-team", async (HttpContext context, string teamId, string userId) =>
             {
-                var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-                {
-                    return Results.Unauthorized();
-                }
+                /*                var token = context.Request.Cookies["token"];
+                                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                                {
+                                    return Results.Unauthorized();
+                                }
 
-                var requesterId = tokenValidator.UserId;
+                                var requesterId = tokenValidator.UserId;*/
+
+                // For testing without JWT token
+                var requesterId = context.Request.Cookies["requesterId"];
 
                 try
                 {
@@ -243,13 +259,16 @@ namespace InIT_backend_02.HackArena
             // PATCH: /teams/{id}/members/{userId}/remove-user
             api.MapPatch("/teams/{teamId}/members/{userId}/remove-user", async (HttpContext context, string teamId, string userId) =>
             {
-                var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-                {
-                    return Results.Unauthorized();
-                }
+                /*                var token = context.Request.Cookies["token"];
+                                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                                {
+                                    return Results.Unauthorized();
+                                }
 
-                var requesterId = tokenValidator.UserId;
+                                var requesterId = tokenValidator.UserId;*/
+
+                // For testing without JWT token
+                var requesterId = context.Request.Cookies["requesterId"];
 
                 try
                 {
@@ -263,16 +282,19 @@ namespace InIT_backend_02.HackArena
                 return Results.Ok("User removed.");
             });
 
-            // PATCH: /teams/{id}/members/{userId}/add-user
+            // PATCH: /teams/{id}/members/{userId}/add-user + body {JSON}
             api.MapPatch("/teams/{teamId}/add-user", async (HttpContext context, AddUserModel addUserModel, string teamId) =>
             {
-                var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-                {
-                    return Results.Unauthorized();
-                }
+                /*                var token = context.Request.Cookies["token"];
+                                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                                {
+                                    return Results.Unauthorized();
+                                }
 
-                var requesterId = tokenValidator.UserId;
+                                var requesterId = tokenValidator.UserId;*/
+
+                // For testing without JWT token
+                var requesterId = context.Request.Cookies["requesterId"];
 
                 try
                 {
@@ -289,13 +311,16 @@ namespace InIT_backend_02.HackArena
             // PATCH: /teams/{id}/members/{userId}/change-leader
             api.MapPatch("/teams/{teamId}/members/{userId}/change-leader", async (HttpContext context, string teamId, string userId) =>
             {
-                var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-                {
-                    return Results.Unauthorized();
-                }
+                /*                var token = context.Request.Cookies["token"];
+                                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                                {
+                                    return Results.Unauthorized();
+                                }
 
-                var requesterId = tokenValidator.UserId;
+                                var requesterId = tokenValidator.UserId;*/
+
+                // For testing without JWT token
+                var requesterId = context.Request.Cookies["requesterId"];
 
                 try
                 {
@@ -312,13 +337,16 @@ namespace InIT_backend_02.HackArena
             // DELETE: /teams/{id}
             api.MapDelete("/teams/{teamId}", async (HttpContext context, string teamId) =>
             {
-                var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-                {
-                    return Results.Unauthorized();
-                }
+                /*                var token = context.Request.Cookies["token"];
+                                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                                {
+                                    return Results.Unauthorized();
+                                }
 
-                var requesterId = tokenValidator.UserId;
+                                var requesterId = tokenValidator.UserId;*/
+
+                // For testing without JWT token
+                var requesterId = context.Request.Cookies["requesterId"];
 
                 try
                 {
@@ -335,12 +363,15 @@ namespace InIT_backend_02.HackArena
             // PATCH: /teams/{teamId}/events/{eventId}/assign-event
             api.MapPatch("/teams/{teamId}/events/{eventId}/assign-event", async (HttpContext context, string teamId, string eventId) =>
             {
-                var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-                {
-                    return Results.Unauthorized();
-                }
-                var requesterId = tokenValidator.UserId;
+                /*                var token = context.Request.Cookies["token"];
+                                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                                {
+                                    return Results.Unauthorized();
+                                }
+                                var requesterId = tokenValidator.UserId;*/
+
+                // For testing without JWT token
+                var requesterId = context.Request.Cookies["requesterId"];
 
                 try
                 {
@@ -358,52 +389,9 @@ namespace InIT_backend_02.HackArena
 
             /* 
              * TODO:
-             * -ENDPOINTS:
-             * 
              * -OBJECTID FROM REGISTERDB
-             * 
-                GET /users/{userId}/teams/{teamId}
-                  RESPONSE: {
-                    _id: string,
-                    name: string,
-                    members: {
-                      _id: string,
-                      firstName: string,
-                      lastName: string,
-                      email: string,
-                      isLeader: boolean,
-                      isVerified: boolean,
-                      status: string
-                    }[],
-                    events: {
-                      _id: string,
-                      name: string,
-                      thumbnail: string,
-                      date: string,
-                      isActive: boolean,
-                    }[]
-                  }
-
-                GET /users/{userId}/events
-                  RESPONSE: {
-                    incoming: {
-                      _id: string,
-                      name: {
-                        text: string,
-                        url: string
-                      },
-                      thumbnail: string
-                    }[],
-                    ended: {
-                      _id: string,
-                      name: {
-                        text: string,
-                        url: string
-                      },
-                      thumbnail: string
-                    }[],
-                  }
-             * 
+             * -LOGGER
+             * -SECRETKEY
              */
         }
     }

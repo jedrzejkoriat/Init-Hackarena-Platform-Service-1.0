@@ -141,7 +141,7 @@ namespace InIT_backend_02.HackArena.Services
         public async Task<IncomingAndEndedEvents> GetUserIncomingAndEndedEventsAsync(ObjectId userId)
         {
             List<string> eventTags = await userRepository.GetUserEventTagsAsync(userId);
-            return await eventRepository.GetUserEventsByDateAsync(eventTags);
+            return await eventRepository.GetIncomingAndEndedEventsAsync(eventTags);
         }
 
         // =============================== GET TEAM WITH USER DETAILS ==================================
@@ -194,7 +194,7 @@ namespace InIT_backend_02.HackArena.Services
                     Id = members[i].Id.ToString(),
                     FirstName = members[i].FirstName,
                     LastName = members[i].LastName,
-                    Email = members[i].Email,
+                    Email = members[i].Emails[0],
                     IsLeader = team.Members[i].IsLeader,
                     Verified = members[i].Verified,
                     Status = team.Members[i].Status
@@ -209,7 +209,7 @@ namespace InIT_backend_02.HackArena.Services
                     Name = events[i].Name.Text,
                     Thumbnail = events[i].Thumbnail,
                     Date = events[i].TimeDate.Start.ToString("dd.MM.yyyy"),
-                    IsActive = events[i].TimeDate.End < DateTime.UtcNow ? true : false
+                    IsActive =  (events[i].TimeDate.Start > DateTime.UtcNow && events[i].TimeDate.End < DateTime.UtcNow) ? true : false
                 });
             }
 

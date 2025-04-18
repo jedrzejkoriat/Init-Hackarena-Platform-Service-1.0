@@ -8,6 +8,6 @@ namespace InIT_backend_02.HackArena.Contracts
     {
         Task<string> GetEventTagAsync(ObjectId eventId);
         Task<Event> GetEventByTagAsync(string eventTag);
-        Task<IncomingAndEndedEvents> GetUserEventsByDateAsync(List<string> eventTags);
+        Task<IncomingAndEndedEvents> GetIncomingAndEndedEventsAsync(List<string> eventTags);
     }
 }

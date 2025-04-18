@@ -7,6 +7,7 @@ namespace InIT_backend_02.HackArena.Data
     [JsonSourceGenerationOptions(WriteIndented = true)]
     [JsonSerializable(typeof(User))]
     [JsonSerializable(typeof(List<User>))]
+    [BsonIgnoreExtraElements]
     public class User
     {
         [BsonId]
@@ -25,7 +26,7 @@ namespace InIT_backend_02.HackArena.Data
 
         [BsonElement("email")]
         [JsonPropertyName("email")]
-        public string Email { get; set; }
+        public List<string> Emails { get; set; }
 
         [BsonElement("verified")]
         [JsonPropertyName("verified")]
