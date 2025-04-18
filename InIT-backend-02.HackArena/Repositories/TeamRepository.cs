@@ -26,10 +26,8 @@ namespace InIT_backend_02.HackArena.Repositories
 
             for (int i = 0; i < createTeamModel.Emails.Count; i++)
             {
-                // Add new members to the team (members)
                 newTeam.Members.Add(CreateNewMember(false, createTeamModel.Emails[i]));
             }
-            // Add team to database
             await this.teamsCollection.InsertOneAsync(newTeam.ToBsonDocument());
         }
 
@@ -42,12 +40,10 @@ namespace InIT_backend_02.HackArena.Repositories
             {
                 if (team.Members[i].IsLeader)
                 {
-                    // Change current leader to isLeader = false
                     team.Members[i].IsLeader = false;
                 }
                 else if (team.Members[i].Id == newLeaderId)
                 {
-                    // Change new leader to isLeader = true
                     team.Members[i].IsLeader = true;
                 }
             }
@@ -106,7 +102,6 @@ namespace InIT_backend_02.HackArena.Repositories
         public async Task AddUserAsync(ObjectId teamId, string email)
         {
             Team team = await GetTeamAsync(teamId);
-            // Create new member entity
             team.Members.Add(CreateNewMember(false, email));
             await UpdateTeamAsync(team);
         }
@@ -119,6 +114,7 @@ namespace InIT_backend_02.HackArena.Repositories
             await this.teamsCollection.DeleteOneAsync(filter);
         }
 
+        // ============================== CHECK IF USER IS TEAM LEADER ==============================
         public async Task<bool> IsLeaderAsync(ObjectId teamId, ObjectId requesterId)
         {
             Team team = await GetTeamAsync(teamId);
@@ -154,7 +150,6 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // ============================== PRIVATE METHODS BELOW ==============================
-
 
         // ============================== UPDATE TEAM ==============================
         private async Task UpdateTeamAsync(Team team)

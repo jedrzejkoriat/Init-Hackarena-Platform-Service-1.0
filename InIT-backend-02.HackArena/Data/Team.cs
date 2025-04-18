@@ -19,5 +19,7 @@ namespace InIT_backend_02.HackArena.Data
 
         [BsonElement("members")]
         public List<Member> Members { get; set; }
+        [BsonElement("events")]
+        public List<string> Events { get; set; }
     }
 }

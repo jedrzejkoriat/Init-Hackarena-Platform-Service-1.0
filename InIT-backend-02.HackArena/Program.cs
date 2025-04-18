@@ -308,8 +308,12 @@ namespace InIT_backend_02.HackArena
              * TODO:
              * -OBJECTID FROM REGISTERDB
              * -LOGGER
-             * -EVENTS DB
-             * -GET ENDPOINTS:
+             * -EVENT TAG/EVENTS DB
+             * 
+             * -DBREFS
+             * -ENDPOINTS:
+             * 
+             * PATCH /teams/{id}/assign-for-event 
              * 
              *  GET /users/{userId}/teams 
                   RESPONSE: {

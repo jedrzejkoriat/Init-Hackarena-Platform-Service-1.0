@@ -110,7 +110,7 @@ namespace InIT_backend_02.HackArena.Services
         {
             if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
             {
-                throw new Exception("Only current leader can change team leader.");
+                throw new Exception("Only current leader can assign new team leader.");
             }
 
             await teamRepository.ChangeLeaderAsync(teamId, newLeaderId);

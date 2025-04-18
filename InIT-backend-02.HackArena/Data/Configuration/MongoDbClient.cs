@@ -5,27 +5,31 @@ namespace InIT_backend_02.HackArena.Data.Configuration
 {
     public class MongoDbClient
     {
-        private readonly IMongoDatabase database;
+        private readonly IMongoDatabase teamsDatabase;
         private readonly IMongoCollection<BsonDocument> teamsCollection;
-        private readonly IMongoCollection<BsonDocument> usersCollection;
+
+        private readonly IMongoDatabase eventsDatabase;
+        private readonly IMongoCollection<BsonDocument> eventsCollection;
 
 		public MongoDbClient()
         {
             var configuration = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory()) // zapewnia, że znajdziesz plik w aktualnym katalogu
+                .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json", optional: true) // dla dev/produkcji
+                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json", optional: true)
                 .Build();
 
             string connectionString = configuration.GetConnectionString("DefaultConnection");
 
             MongoClient client = new MongoClient(connectionString);
-            this.database = client.GetDatabase("HA25-Backend");
-            this.teamsCollection = this.database.GetCollection<BsonDocument>("Teams");
-            this.usersCollection = this.database.GetCollection<BsonDocument>("Users");
+            this.teamsDatabase = client.GetDatabase("INIT-HackArena");
+            this.teamsCollection = this.teamsDatabase.GetCollection<BsonDocument>("Teams");
+
+            this.eventsDatabase = client.GetDatabase("INIT-Events");
+            this.eventsCollection = this.eventsDatabase.GetCollection<BsonDocument>("Events");
         }
 
         public IMongoCollection<BsonDocument> GetTeamsCollection() => this.teamsCollection;
-        public IMongoCollection<BsonDocument> GetUsersCollection() => this.usersCollection;
+        public IMongoCollection<BsonDocument> GetEventsCollection() => this.eventsCollection;
     }
 }

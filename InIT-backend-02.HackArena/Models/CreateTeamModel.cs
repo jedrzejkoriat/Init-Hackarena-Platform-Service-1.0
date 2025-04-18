@@ -11,5 +11,6 @@ namespace InIT_backend_02.HackArena.Models
     {
         public string TeamName { get; set; }
         public List<string> Emails { get; set; }
+        public string? EventTag { get; set; }
     }
 }
