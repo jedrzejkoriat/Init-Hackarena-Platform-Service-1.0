@@ -42,16 +42,30 @@ namespace InIT_backend_02.HackArena.Repositories
         {
             Team team = await GetTeamAsync(teamId);
 
+            int? holder = null;
+            bool success = false;
+
             for (int i = 0; i < team.Members.Count; i++)
             {
                 if (team.Members[i].IsLeader)
                 {
-                    team.Members[i].IsLeader = false;
+                    holder = i;
                 }
                 else if (team.Members[i].Id == newLeaderId)
                 {
+                    if (team.Members[i].Status == Statuses.Invited)
+                    {
+                        throw new Exception("User is not accepted in the team.");
+                    }
+
                     team.Members[i].IsLeader = true;
+                    success = true;
                 }
+            }
+
+            if (holder != null && success)
+            {
+                team.Members[holder.Value].IsLeader = false;
             }
 
             await UpdateTeamAsync(team);
