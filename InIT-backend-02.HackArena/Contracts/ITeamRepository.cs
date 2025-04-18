@@ -18,5 +18,6 @@ namespace InIT_backend_02.HackArena.Contracts
         Task<bool> IsLeaderAsync(ObjectId teamId, ObjectId requesterId);
         Task<bool> UserInTeamAsync(ObjectId requesterId);
         Task AssignTeamToEventAsync(ObjectId teamId, string eventTag);
+        Task<bool> UserBelongsToTeam(ObjectId teamId, ObjectId userId);
     }
 }

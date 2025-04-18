@@ -12,14 +12,19 @@ namespace InIT_backend_02.HackArena.Data
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         [BsonElement("_id")]
+        [JsonPropertyName("_id")]
         public ObjectId Id { get; set; }
 
         [BsonElement("name")]
+        [JsonPropertyName("name")]
         public string Name { get; set; }
 
         [BsonElement("members")]
+        [JsonPropertyName("members")]
         public List<Member> Members { get; set; }
+
         [BsonElement("events")]
+        [JsonPropertyName("events")]
         public List<string> EventTags { get; set; }
     }
 
@@ -28,12 +33,15 @@ namespace InIT_backend_02.HackArena.Data
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         [BsonElement("_id")]
+        [JsonPropertyName("_id")]
         public ObjectId Id { get; set; }
 
         [BsonElement("is_leader")]
+        [JsonPropertyName("is_leader")]
         public bool IsLeader { get; set; }
 
         [BsonElement("status")]
+        [JsonPropertyName("status")]
         public string Status { get; set; }
     }
 }

@@ -180,6 +180,20 @@ namespace InIT_backend_02.HackArena.Repositories
             await UpdateTeamAsync(team);
         }
 
+        // =============================== GET ALL TEAMS OF USER WITH MEMBER COUNT ==================================
+        public async Task<bool> UserBelongsToTeam(ObjectId teamId, ObjectId userId)
+        {
+            Team team = await GetTeamAsync(teamId);
+            for (int i = 0; i < team.Members.Count; i++)
+            {
+                if (team.Members[i].Id == userId)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         // ============================== PRIVATE METHODS BELOW ==============================
 
         // ============================== UPDATE TEAM ==============================

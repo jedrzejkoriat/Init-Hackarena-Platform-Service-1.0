@@ -1,4 +1,5 @@
-﻿using InIT_backend_02.HackArena.Models;
+﻿using InIT_backend_02.HackArena.Data;
+using InIT_backend_02.HackArena.Models;
 using MongoDB.Bson;
 
 namespace InIT_backend_02.HackArena.Contracts
@@ -6,6 +7,7 @@ namespace InIT_backend_02.HackArena.Contracts
     public interface IEventRepository
     {
         Task<string> GetEventTagAsync(ObjectId eventId);
+        Task<Event> GetEventByTagAsync(string eventTag);
         Task<IncomingAndEndedEvents> GetUserEventsByDateAsync(List<string> eventTags);
     }
 }

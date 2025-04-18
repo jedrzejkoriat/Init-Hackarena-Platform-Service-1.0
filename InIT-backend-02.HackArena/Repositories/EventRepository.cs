@@ -70,7 +70,7 @@ namespace InIT_backend_02.HackArena.Repositories
             return new IncomingAndEndedEvents();
         }
 
-        private async Task<Event> GetEventByTagAsync(string eventTag)
+        public async Task<Event> GetEventByTagAsync(string eventTag)
         {
             FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("eventTag", eventTag);
             BsonDocument result = await this.eventsCollection.Find(filter).FirstOrDefaultAsync();

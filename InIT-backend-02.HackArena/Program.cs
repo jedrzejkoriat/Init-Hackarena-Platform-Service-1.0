@@ -106,7 +106,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    events = await hackArenaRepository.GetUserIncomingAndEndedEvents(ObjectId.Parse(userId));
+                    events = await hackArenaRepository.GetUserIncomingAndEndedEventsAsync(ObjectId.Parse(userId));
                 }
                 catch (Exception ex)
                 {
@@ -117,6 +117,28 @@ namespace InIT_backend_02.HackArena
             });
 
             // GET: /users/{userId}/teams/{teamId}
+            app.MapGet("/users/{userId}/teams/{teamId}", async (HttpContext context, string userId, string teamId) =>
+            {
+                var token = context.Request.Cookies["token"];
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var requesterId = tokenValidator.UserId;
+
+                TeamWithMemberDetailsModel team = new TeamWithMemberDetailsModel();
+                try
+                {
+                    team = await hackArenaRepository.GetTeamWithMemberDetailsAsync(ObjectId.Parse(userId), ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message);
+                }
+
+                return Results.Ok(team);
+            });
 
             // POST: /teams + body {JSON} 
             api.MapPost("/teams", async (HttpContext context, CreateTeamModel createTeamModel) =>

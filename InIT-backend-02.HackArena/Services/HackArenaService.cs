@@ -120,18 +120,6 @@ namespace InIT_backend_02.HackArena.Services
             await teamRepository.ChangeLeaderAsync(teamId, newLeaderId);
         }
 
-        // ============================== GET TEAM ==============================
-        public async Task<Team> GetTeamAsync(ObjectId teamId)
-        {
-            return await teamRepository.GetTeamAsync(teamId);
-        }
-
-        // =============================== GET ALL USER TEAMS ==================================
-        public async Task<List<Team>> GetUserTeamsAsync(ObjectId userId)
-        {
-            return await teamRepository.GetUserTeamsAsync(userId);
-        }
-
         // =============================== GET ALL USER TEAMS WITH MEMBER COUNT ==================================
         public async Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId)
         {
@@ -150,10 +138,82 @@ namespace InIT_backend_02.HackArena.Services
         }
 
         // =============================== GET USER INCOMING AND ENDED EVENTS ==================================
-        public async Task<IncomingAndEndedEvents> GetUserIncomingAndEndedEvents(ObjectId userId)
+        public async Task<IncomingAndEndedEvents> GetUserIncomingAndEndedEventsAsync(ObjectId userId)
         {
             List<string> eventTags = await userRepository.GetUserEventTagsAsync(userId);
             return await eventRepository.GetUserEventsByDateAsync(eventTags);
+        }
+
+        // =============================== GET TEAM WITH USER DETAILS ==================================
+        public async Task<TeamWithMemberDetailsModel> GetTeamWithMemberDetailsAsync(ObjectId userId, ObjectId teamId, ObjectId requesterId)
+        {
+            if (userId != requesterId)
+            {
+                throw new Exception("Requester ID does not match user ID.");
+            }
+
+            if (!await teamRepository.UserBelongsToTeam(teamId, userId))
+            {
+                throw new Exception("User does not belong to the team.");
+            }
+
+            Team team = await teamRepository.GetTeamAsync(teamId);
+
+            List<User> members = new List<User>();
+            for (int i = 0; i < team.Members.Count; i++)
+            {
+                members.Add(await userRepository.GetUserAsync(team.Members[i].Id));
+            }
+
+            List<Event> events = new List<Event>();
+            for (int i = 0; i < team.EventTags.Count; i++)
+            {
+                if (team.EventTags[i].StartsWith("ha"))
+                {
+                    events.Add(await eventRepository.GetEventByTagAsync(team.EventTags[i]));
+                }
+            }
+
+            return BuildTeamWithMemberDetailsModel(team, members, events);
+        }
+
+        private TeamWithMemberDetailsModel BuildTeamWithMemberDetailsModel(Team team, List<User> members, List<Event> events)
+        {
+            TeamWithMemberDetailsModel teamWithMemberDetailsModel = new TeamWithMemberDetailsModel
+            {
+                Id = team.Id.ToString(),
+                Name = team.Name,
+                Members = new List<MemberWithDetails>(),
+                Events = new List<EventsWithDetails>()
+            };
+
+            for (int i = 0; i < members.Count; i++)
+            {
+                teamWithMemberDetailsModel.Members.Add(new MemberWithDetails
+                {
+                    Id = members[i].Id.ToString(),
+                    FirstName = members[i].FirstName,
+                    LastName = members[i].LastName,
+                    Email = members[i].Email,
+                    IsLeader = team.Members[i].IsLeader,
+                    Verified = members[i].Verified,
+                    Status = team.Members[i].Status
+                });
+            }
+
+            for (int i = 0; i < events.Count; i++)
+            {
+                teamWithMemberDetailsModel.Events.Add(new EventsWithDetails
+                {
+                    Id = events[i].Id.ToString(),
+                    Name = events[i].Name.Text,
+                    Thumbnail = events[i].Thumbnail,
+                    Date = events[i].TimeDate.Start.ToString("dd.MM.yyyy"),
+                    IsActive = events[i].TimeDate.End < DateTime.UtcNow ? true : false
+                });
+            }
+
+            return teamWithMemberDetailsModel;
         }
     }
 }
