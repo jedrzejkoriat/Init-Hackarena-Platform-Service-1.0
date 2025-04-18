@@ -67,7 +67,7 @@ namespace InIT_backend_02.HackArena.Repositories
                 }
             }
 
-            return new IncomingAndEndedEvents();
+            return eventsByDateModel;
         }
 
         public async Task<Event> GetEventByTagAsync(string eventTag)

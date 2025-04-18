@@ -96,11 +96,11 @@ namespace InIT_backend_02.HackArena
             // GET: /users/{userId}/events
             api.MapGet("/users/{userId}/events", async (HttpContext context, string userId) =>
             {
-/*                var token = context.Request.Cookies["token"];
+                var token = context.Request.Cookies["token"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
                 {
                     return Results.Unauthorized();
-                }*/
+                }
 
                 IncomingAndEndedEvents events = new IncomingAndEndedEvents();
                 try
