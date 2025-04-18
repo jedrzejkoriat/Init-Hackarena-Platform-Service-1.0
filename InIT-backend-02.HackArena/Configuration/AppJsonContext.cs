@@ -20,6 +20,8 @@ namespace InIT_backend_02.HackArena.Configuration
     [JsonSerializable(typeof(IncomingAndEndedEvents))]
     [JsonSerializable(typeof(UserTeamsWithCountModel))]
     [JsonSerializable(typeof(List<UserTeamsWithCountModel>))]
+    [JsonSerializable(typeof(TeamWithMemberDetailsModel))]
+    [JsonSerializable(typeof(List<TeamWithMemberDetailsModel>))]
     public partial class AppJsonContext : JsonSerializerContext
     {
     }

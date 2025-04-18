@@ -24,8 +24,8 @@ namespace InIT_backend_02.HackArena.Data
         [JsonPropertyName("last_name")]
         public string LastName { get; set; }
 
-        [BsonElement("email")]
-        [JsonPropertyName("email")]
+        [BsonElement("emails")]
+        [JsonPropertyName("emails")]
         public List<string> Emails { get; set; }
 
         [BsonElement("verified")]
