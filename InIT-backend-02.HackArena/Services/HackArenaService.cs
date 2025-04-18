@@ -8,13 +8,11 @@ namespace InIT_backend_02.HackArena.Services
 {
     public class HackArenaService : IHackArenaService
     {
-        /*private readonly IUserRepository userRepository;*/
         private readonly ITeamRepository teamRepository;
         private readonly ILogger<HackArenaService> logger;
 
-        public HackArenaService(IUserRepository userRepository, ITeamRepository teamRepository, ILogger<HackArenaService> logger)
+        public HackArenaService(ITeamRepository teamRepository, ILogger<HackArenaService> logger)
         {
-            /*this.userRepository = userRepository;*/
             this.teamRepository = teamRepository;
             this.logger = logger;
         }
@@ -85,7 +83,6 @@ namespace InIT_backend_02.HackArena.Services
             {
                 throw new Exception("Only team leader can add users to the team.");
             }
-
 
             Team team = await teamRepository.GetTeamAsync(teamId);
 

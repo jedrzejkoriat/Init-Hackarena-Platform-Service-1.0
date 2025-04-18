@@ -134,6 +134,7 @@ namespace InIT_backend_02.HackArena.Repositories
             return true;
         }
 
+        // ============================== CHECK IF USER IS IN TEAM ==============================
         public async Task<bool> UserInTeamAsync(ObjectId requesterId)
         {
             List<Team> teams = await GetTeamsAsync();

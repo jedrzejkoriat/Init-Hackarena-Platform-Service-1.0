@@ -60,7 +60,6 @@ namespace InIT_backend_02.HackArena
             });
 
             IHackArenaService hackArenaRepository = new HackArenaService(
-                new UserRepository(mongoDbClient.GetUsersCollection(), loggerFactory.CreateLogger<UserRepository>()),
                 new TeamRepository(mongoDbClient.GetTeamsCollection(), loggerFactory.CreateLogger<TeamRepository>()),
                 loggerFactory.CreateLogger<HackArenaService>());
 
