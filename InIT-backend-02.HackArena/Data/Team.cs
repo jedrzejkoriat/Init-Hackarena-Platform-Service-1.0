@@ -22,4 +22,18 @@ namespace InIT_backend_02.HackArena.Data
         [BsonElement("events")]
         public List<string> Events { get; set; }
     }
+
+    public class Member
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public ObjectId Id { get; set; }
+
+        [BsonElement("is_leader")]
+        public bool IsLeader { get; set; }
+
+        [BsonElement("status")]
+        public string Status { get; set; }
+    }
 }

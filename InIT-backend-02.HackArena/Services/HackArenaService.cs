@@ -122,10 +122,10 @@ namespace InIT_backend_02.HackArena.Services
             return await teamRepository.GetTeamAsync(teamId);
         }
 
-        // =============================== GET ALL TEAMS ==================================
-        public async Task<List<Team>> GetTeamsAsync()
+        // =============================== GET ALL USER TEAMS ==================================
+        public async Task<List<Team>> GetUserTeamsAsync(ObjectId userId)
         {
-            return await teamRepository.GetTeamsAsync();
+            return await teamRepository.GetUserTeamsAsync(userId);
         }
     }
 }

@@ -68,16 +68,35 @@ namespace InIT_backend_02.HackArena
 
             var api = app.MapGroup("/");
 
-            // POST: /teams + body {JSON} 
-            api.MapPost("/teams", async (HttpContext context, CreateTeamModel createTeamModel) =>
+            // GET: /users/{userId}/teams
+            app.MapGet("/users/{userId}/teams", async (HttpContext context, string userId) =>
             {
                 var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token))
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
                 {
                     return Results.Unauthorized();
                 }
 
-                if (!tokenValidator.ValidateToken(token))
+                var requesterId = tokenValidator.UserId;
+
+                List<Team> teams = new List<Team>();
+                try
+                {
+                    teams = await hackArenaRepository.GetUserTeamsAsync(ObjectId.Parse(userId));
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message);
+                }
+
+                return Results.Ok(teams);
+            });
+
+            // POST: /teams + body {JSON} 
+            api.MapPost("/teams", async (HttpContext context, CreateTeamModel createTeamModel) =>
+            {
+                var token = context.Request.Cookies["token"];
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
                 {
                     return Results.Unauthorized();
                 }
@@ -106,12 +125,7 @@ namespace InIT_backend_02.HackArena
             api.MapPatch("/teams/{teamId}/members/{userId}/accept-invite", async (HttpContext context, string teamId, string userId) =>
             {
                 var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token))
-                {
-                    return Results.Unauthorized();
-                }
-
-                if (!tokenValidator.ValidateToken(token))
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
                 {
                     return Results.Unauthorized();
                 }
@@ -134,12 +148,7 @@ namespace InIT_backend_02.HackArena
             api.MapPatch("/teams/{teamId}/members/{userId}/decline-invite", async (HttpContext context, string teamId, string userId) =>
             {
                 var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token))
-                {
-                    return Results.Unauthorized();
-                }
-
-                if (!tokenValidator.ValidateToken(token))
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
                 {
                     return Results.Unauthorized();
                 }
@@ -163,12 +172,7 @@ namespace InIT_backend_02.HackArena
             api.MapPatch("/teams/{teamId}/members/{userId}/leave-team", async (HttpContext context, string teamId, string userId) =>
             {
                 var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token))
-                {
-                    return Results.Unauthorized();
-                }
-
-                if (!tokenValidator.ValidateToken(token))
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
                 {
                     return Results.Unauthorized();
                 }
@@ -192,12 +196,7 @@ namespace InIT_backend_02.HackArena
             api.MapPatch("/teams/{teamId}/members/{userId}/remove-user", async (HttpContext context, string teamId, string userId) =>
             {
                 var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token))
-                {
-                    return Results.Unauthorized();
-                }
-
-                if (!tokenValidator.ValidateToken(token))
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
                 {
                     return Results.Unauthorized();
                 }
@@ -220,12 +219,7 @@ namespace InIT_backend_02.HackArena
             api.MapPatch("/teams/{teamId}/add-user", async (HttpContext context, AddUserModel addUserModel, string teamId) =>
             {
                 var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token))
-                {
-                    return Results.Unauthorized();
-                }
-
-                if (!tokenValidator.ValidateToken(token))
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
                 {
                     return Results.Unauthorized();
                 }
@@ -248,12 +242,7 @@ namespace InIT_backend_02.HackArena
             api.MapPatch("/teams/{teamId}/members/{userId}/change-leader", async (HttpContext context, string teamId, string userId) =>
             {
                 var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token))
-                {
-                    return Results.Unauthorized();
-                }
-
-                if (!tokenValidator.ValidateToken(token))
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
                 {
                     return Results.Unauthorized();
                 }
@@ -276,12 +265,7 @@ namespace InIT_backend_02.HackArena
             api.MapDelete("/teams/{teamId}", async (HttpContext context, string teamId) =>
             {
                 var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token))
-                {
-                    return Results.Unauthorized();
-                }
-
-                if (!tokenValidator.ValidateToken(token))
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
                 {
                     return Results.Unauthorized();
                 }
@@ -315,15 +299,6 @@ namespace InIT_backend_02.HackArena
              * 
              * PATCH /teams/{id}/assign-for-event 
              * 
-             *  GET /users/{userId}/teams 
-                  RESPONSE: {
-                    teams: {
-                      _id: string,
-                      name: string,
-                      membersCount: number,
-                    }[]
-                  }
-
                 GET /users/{userId}/teams/{teamId}
                   RESPONSE: {
                     _id: string,

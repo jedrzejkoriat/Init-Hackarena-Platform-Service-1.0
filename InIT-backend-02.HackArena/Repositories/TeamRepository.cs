@@ -52,16 +52,18 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // =============================== GET ALL TEAMS ==================================
-        public async Task<List<Team>> GetTeamsAsync()
+        public async Task<List<Team>> GetUserTeamsAsync(ObjectId userId)
         {
-            List<BsonDocument> bsonList = await this.teamsCollection.Find(new BsonDocument()).ToListAsync();
-            return bsonList.Select(bson => BsonSerializer.Deserialize<Team>(bson)).ToList();
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.ElemMatch("members", Builders<BsonDocument>.Filter.Eq("_id", userId));
+            List<BsonDocument> teams = await this.teamsCollection.Find(filter).ToListAsync();
+            
+            return teams.Select(bson => BsonSerializer.Deserialize<Team>(bson)).ToList();
         }
 
         // =============================== GET TEAM ==================================
-        public async Task<Team> GetTeamAsync(ObjectId id)
+        public async Task<Team> GetTeamAsync(ObjectId teamId)
         {
-            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", id);
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", teamId);
             BsonDocument bson = await this.teamsCollection.Find(filter).FirstOrDefaultAsync();
             return BsonSerializer.Deserialize<Team>(bson);
         }
@@ -133,7 +135,7 @@ namespace InIT_backend_02.HackArena.Repositories
         // ============================== CHECK IF USER IS IN TEAM ==============================
         public async Task<bool> UserInTeamAsync(ObjectId requesterId)
         {
-            List<Team> teams = await GetTeamsAsync();
+            List<Team> teams = await GetUserTeamsAsync(requesterId);
 
             for (int i = 0; i < teams.Count; i++)
             {
