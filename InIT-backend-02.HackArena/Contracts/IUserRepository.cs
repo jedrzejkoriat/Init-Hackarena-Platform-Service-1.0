@@ -10,5 +10,6 @@ namespace InIT_backend_02.HackArena.Contracts
         Task<ObjectId?> SetCurrentTeamAsync(ObjectId userId, ObjectId teamId);
         Task RemoveTeamAsync(ObjectId userId, ObjectId teamId);
         Task AppendInvitationAsync(ObjectId userId, ObjectId teamId);
+        Task<bool> UserInTeamAsync(ObjectId userId);
     }
 }

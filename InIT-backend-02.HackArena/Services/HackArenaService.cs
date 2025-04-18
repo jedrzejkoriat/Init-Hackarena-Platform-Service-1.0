@@ -8,13 +8,13 @@ namespace InIT_backend_02.HackArena.Services
 {
     public class HackArenaService : IHackArenaService
     {
-        private readonly IUserRepository userRepository;
+        /*private readonly IUserRepository userRepository;*/
         private readonly ITeamRepository teamRepository;
         private readonly ILogger<HackArenaService> logger;
 
         public HackArenaService(IUserRepository userRepository, ITeamRepository teamRepository, ILogger<HackArenaService> logger)
         {
-            this.userRepository = userRepository;
+            /*this.userRepository = userRepository;*/
             this.teamRepository = teamRepository;
             this.logger = logger;
         }
@@ -22,25 +22,12 @@ namespace InIT_backend_02.HackArena.Services
         // =============================== CREATE TEAM ==================================
         public async Task CreateTeamAsync(CreateTeamModel createTeamModel, string leaderEmail, ObjectId requesterId)
         {
-            if (await UserInTeamAsync(requesterId))
+            if (await teamRepository.UserInTeamAsync(requesterId))
             {
                 throw new Exception("User trying to create the team is already in another team.");
             }
 
-            (List<ObjectId> memberIds, ObjectId newTeamId) = await teamRepository.CreateTeamAsync(createTeamModel, leaderEmail);
-
-            for (int i = 0; i < memberIds.Count; i++)
-            {
-                // Append invitations to users - get or create user in the HA25 database and append invitation to the invitations list
-                if (i == 0)
-                {
-                    await userRepository.SetCurrentTeamAsync(memberIds[i], newTeamId);
-                }
-                else
-                {
-                    await userRepository.AppendInvitationAsync(memberIds[i], newTeamId);
-                }
-            }
+            await teamRepository.CreateTeamAsync(createTeamModel, leaderEmail);
         }
 
         // =============================== ACCEPT INVITE =================================
@@ -51,12 +38,11 @@ namespace InIT_backend_02.HackArena.Services
                 throw new Exception("Requester ID does not match user ID.");
             }
 
-            ObjectId? previousTeamId = await userRepository.SetCurrentTeamAsync(userId, teamId);
-            if (previousTeamId != null)
+            if (await teamRepository.UserInTeamAsync(userId))
             {
-                await userRepository.RemoveTeamAsync(userId, teamId);
-                await teamRepository.RemoveUserAsync(teamId, userId);
+                throw new Exception("User trying to accept is already accepted in another team.");
             }
+
             await teamRepository.AcceptUserAsync(teamId, userId);
         }
 
@@ -78,55 +64,56 @@ namespace InIT_backend_02.HackArena.Services
                 }
             }
 
-            await userRepository.RemoveTeamAsync(userId, teamId);
             await teamRepository.RemoveUserAsync(teamId, userId);
         }
 
         // =============================== DELETE USER ==================================
         public async Task RemoveUserFromTeamAsync(ObjectId teamId, ObjectId userId, ObjectId requesterId)
         {
-            if (!await IsLeaderAsync(teamId, requesterId))
+            if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
             {
                 throw new Exception("Only team leader can remove users from the team.");
             }
 
-            await userRepository.RemoveTeamAsync(userId, teamId);
             await teamRepository.RemoveUserAsync(teamId, userId);
         }
 
         // =============================== ADD USER ==================================
         public async Task AddUserAsync(ObjectId teamId, string email, ObjectId requesterId)
         {
-            if (!await IsLeaderAsync(teamId, requesterId))
+            if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
             {
                 throw new Exception("Only team leader can add users to the team.");
             }
 
-            ObjectId newUserId = await teamRepository.AddUserAsync(teamId, email);
-            await userRepository.AppendInvitationAsync(newUserId, teamId);
+
+            Team team = await teamRepository.GetTeamAsync(teamId);
+
+            if (team.Members.Count > 2)
+            {
+                throw new Exception("Team is already full.");
+            }
+
+            await teamRepository.AddUserAsync(teamId, email);
         }
 
         // ============================== DELETE TEAM ==============================
         public async Task DeleteTeamAsync(ObjectId teamId, ObjectId requesterId)
         {
-            if (!await IsLeaderAsync(teamId, requesterId))
+            if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
             {
                 throw new Exception("Only team leader can delete the team.");
             }
 
-            List<ObjectId> memberIds = await teamRepository.DeleteTeamAsync(teamId);
-            for (int i = 0; i < memberIds.Count; i++)
-            {
-                await userRepository.RemoveTeamAsync(memberIds[i], teamId);
-            }
+            await teamRepository.DeleteTeamAsync(teamId);
         }
 
         // ============================== CHANGE LEADER ==============================
         public async Task ChangeLeaderAsync(ObjectId teamId, ObjectId newLeaderId, ObjectId requesterId)
         {
-            if (!await IsLeaderAsync(teamId, requesterId))
+            if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
             {
-                throw new Exception("Only team leader can delete the team.");
+                throw new Exception("Only current leader can change team leader.");
             }
 
             await teamRepository.ChangeLeaderAsync(teamId, newLeaderId);
@@ -142,41 +129,6 @@ namespace InIT_backend_02.HackArena.Services
         public async Task<List<Team>> GetTeamsAsync()
         {
             return await teamRepository.GetTeamsAsync();
-        }
-
-        // ============================== PRIVATE METHODS BELOW ==================================
-
-
-        // =============================== CHECK IF REQUESTER IS LEADER ==================================
-        private async Task<bool> IsLeaderAsync(ObjectId teamId, ObjectId requesterId)
-        {
-            Team team = await teamRepository.GetTeamAsync(teamId);
-
-            for (int i = 0; i < team.Members.Count; i++)
-            {
-                if (team.Members[i].IsLeader && team.Members[i].Id != requesterId)
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        private async Task<bool> UserInTeamAsync(ObjectId userId)
-        {
-            if (await userRepository.UserExsistsAsync(userId))
-            {
-                User user = await userRepository.GetUserAsync(userId);
-
-                if (user.CurrentTeamId == null)
-                {
-                    return false;
-                }
-
-                return true;
-            }
-            return false;
         }
     }
 }

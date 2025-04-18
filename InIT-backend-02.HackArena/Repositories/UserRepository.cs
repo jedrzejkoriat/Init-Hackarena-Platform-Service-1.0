@@ -137,5 +137,21 @@ namespace InIT_backend_02.HackArena.Repositories
 
             return newUser;
         }
+
+        public async Task<bool> UserInTeamAsync(ObjectId userId)
+        {
+            if (await UserExsistsAsync(userId))
+            {
+                User user = await GetUserAsync(userId);
+
+                if (user.CurrentTeamId == null)
+                {
+                    return false;
+                }
+
+                return true;
+            }
+            return false;
+        }
     }
 }

@@ -18,7 +18,7 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // =============================== CREATE TEAM ==================================
-        public async Task<(List<ObjectId> memberIds, ObjectId teamId)> CreateTeamAsync(CreateTeamModel createTeamModel, string leaderEmail)
+        public async Task CreateTeamAsync(CreateTeamModel createTeamModel, string leaderEmail)
         {
             Team newTeam = new Team { Id = ObjectId.GenerateNewId(), Name = createTeamModel.TeamName, Members = new List<Member>() };
 
@@ -31,7 +31,6 @@ namespace InIT_backend_02.HackArena.Repositories
             }
             // Add team to database
             await this.teamsCollection.InsertOneAsync(newTeam.ToBsonDocument());
-            return (newTeam.Members.Select(m => m.Id).ToList(), newTeam.Id);
         }
 
         // ============================== CHANGE LEADER ==============================
@@ -104,24 +103,53 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // ============================== ADD NEW USER TO TEAM ==============================
-        public async Task<ObjectId> AddUserAsync(ObjectId teamId, string email)
+        public async Task AddUserAsync(ObjectId teamId, string email)
         {
             Team team = await GetTeamAsync(teamId);
             // Create new member entity
             team.Members.Add(CreateNewMember(false, email));
             await UpdateTeamAsync(team);
-
-            // Return last user from the list
-            return team.Members[team.Members.Count - 1].Id;
         }
 
         // ============================== DELETE TEAM ==============================
-        public async Task<List<ObjectId>> DeleteTeamAsync(ObjectId teamId)
+        public async Task DeleteTeamAsync(ObjectId teamId)
         {
             Team team = await GetTeamAsync(teamId);
             FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", team.Id);
             await this.teamsCollection.DeleteOneAsync(filter);
-            return team.Members.Select(m => m.Id).ToList();
+        }
+
+        public async Task<bool> IsLeaderAsync(ObjectId teamId, ObjectId requesterId)
+        {
+            Team team = await GetTeamAsync(teamId);
+
+            for (int i = 0; i < team.Members.Count; i++)
+            {
+                if (team.Members[i].IsLeader && team.Members[i].Id != requesterId)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        public async Task<bool> UserInTeamAsync(ObjectId requesterId)
+        {
+            List<Team> teams = await GetTeamsAsync();
+
+            for (int i = 0; i < teams.Count; i++)
+            {
+                for (int j = 0; j < teams[i].Members.Count; j++)
+                {
+                    if (teams[i].Members[j].Id == requesterId && teams[i].Members[j].Status == "accepted")
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         // ============================== PRIVATE METHODS BELOW ==============================

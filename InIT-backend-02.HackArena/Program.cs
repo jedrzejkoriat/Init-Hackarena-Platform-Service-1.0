@@ -21,10 +21,10 @@ namespace InIT_backend_02.HackArena
     {
         public static async Task Main(string[] args)
         {
+
             // ============================= BUILDER =============================
 
             var builder = WebApplication.CreateSlimBuilder(args);
-            // ============================= BUILDER =============================
 
             builder.Logging
                 .ClearProviders()
@@ -249,17 +249,17 @@ namespace InIT_backend_02.HackArena
             api.MapPatch("/teams/{teamId}/members/{userId}/change-leader", async (HttpContext context, string teamId, string userId) =>
             {
                 var token = context.Request.Cookies["token"];
-                /*                if (string.IsNullOrEmpty(token))
-                                {
-                                    return Results.Unauthorized();
-                                }
+                if (string.IsNullOrEmpty(token))
+                {
+                    return Results.Unauthorized();
+                }
 
-                                if (!tokenValidator.ValidateToken(token))
-                                {
-                                    return Results.Unauthorized();
-                                }
-                */
-                var requesterId = userId;//tokenValidator.UserId;
+                if (!tokenValidator.ValidateToken(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var requesterId = tokenValidator.UserId;
 
                 try
                 {
