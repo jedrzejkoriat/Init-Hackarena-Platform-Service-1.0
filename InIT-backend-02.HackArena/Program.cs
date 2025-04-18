@@ -61,6 +61,7 @@ namespace InIT_backend_02.HackArena
 
             IHackArenaService hackArenaRepository = new HackArenaService(
                 new TeamRepository(mongoDbClient.GetTeamsCollection(), loggerFactory.CreateLogger<TeamRepository>()),
+                new EventRepository(mongoDbClient.GetEventsCollection(), loggerFactory.CreateLogger<EventRepository>()),
                 loggerFactory.CreateLogger<HackArenaService>());
 
 
@@ -79,10 +80,10 @@ namespace InIT_backend_02.HackArena
 
                 var requesterId = tokenValidator.UserId;
 
-                List<Team> teams = new List<Team>();
+                List<UserTeamsWithCount> teams = new List<UserTeamsWithCount>();
                 try
                 {
-                    teams = await hackArenaRepository.GetUserTeamsAsync(ObjectId.Parse(userId));
+                    teams = await hackArenaRepository.GetUserTeamsWithCountAsync(ObjectId.Parse(userId));
                 }
                 catch (Exception ex)
                 {

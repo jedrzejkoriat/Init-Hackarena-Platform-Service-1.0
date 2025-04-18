@@ -1,4 +1,5 @@
-﻿using InIT_backend_02.HackArena.Contracts;
+﻿using InIT_backend_02.HackArena.Configuration;
+using InIT_backend_02.HackArena.Contracts;
 using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Models;
 using MongoDB.Bson;
@@ -20,7 +21,12 @@ namespace InIT_backend_02.HackArena.Repositories
         // =============================== CREATE TEAM ==================================
         public async Task CreateTeamAsync(CreateTeamModel createTeamModel, string leaderEmail)
         {
-            Team newTeam = new Team { Id = ObjectId.GenerateNewId(), Name = createTeamModel.TeamName, Members = new List<Member>() };
+            Team newTeam = new Team { Id = ObjectId.GenerateNewId(), Name = createTeamModel.TeamName, Members = new List<Member>(), EventTags = new List<string>() };
+
+            if (createTeamModel.EventTag != null)
+            {
+                newTeam.EventTags.Add(createTeamModel.EventTag);
+            }
 
             newTeam.Members.Add(CreateNewMember(true, leaderEmail));
 
@@ -76,7 +82,7 @@ namespace InIT_backend_02.HackArena.Repositories
             {
                 if (team.Members[i].Id == userId)
                 {
-                    team.Members[i].Status = "accepted";
+                    team.Members[i].Status = Statuses.Accepted;
 
                     await UpdateTeamAsync(team);
                     break;
@@ -141,7 +147,7 @@ namespace InIT_backend_02.HackArena.Repositories
             {
                 for (int j = 0; j < teams[i].Members.Count; j++)
                 {
-                    if (teams[i].Members[j].Id == requesterId && teams[i].Members[j].Status == "accepted")
+                    if (teams[i].Members[j].Id == requesterId && teams[i].Members[j].Status == Statuses.Accepted)
                     {
                         return true;
                     }
@@ -149,6 +155,21 @@ namespace InIT_backend_02.HackArena.Repositories
             }
 
             return false;
+        }
+
+        // =============================== GET ALL TEAMS OF USER WITH MEMBER COUNT ==================================
+        public async Task<List<UserTeamsWithCount>> GetUserTeamsWithCountAsync(ObjectId userId)
+        {
+            List<Team> team = await GetUserTeamsAsync(userId);
+
+            List<UserTeamsWithCount> userTeamsWithCount = new List<UserTeamsWithCount>();
+
+            for (int i = 0; i < team.Count; i++)
+            {
+                userTeamsWithCount.Add(new UserTeamsWithCount { Id = team[i].Id.ToString(), Name = team[i].Name, MembersCount = team[i].Members.Count });
+            }
+
+            return userTeamsWithCount;
         }
 
         // ============================== PRIVATE METHODS BELOW ==============================
@@ -168,7 +189,7 @@ namespace InIT_backend_02.HackArena.Repositories
             {
                 Id = ObjectId.GenerateNewId(),// TODO: (GetResponseWithObjectId from register service) ObjectId leaderId = await GetUserFromRegisterService(leaderEmail);
                 IsLeader = isLeader,
-                Status = isLeader ? "accepted" : "invited"
+                Status = isLeader ? Statuses.Accepted : Statuses.Invited
             };
             return member;
         }

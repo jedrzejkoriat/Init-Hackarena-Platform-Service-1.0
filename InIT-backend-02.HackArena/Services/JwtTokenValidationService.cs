@@ -6,8 +6,8 @@ namespace InIT_backend_02.HackArena.Services
 {
     public class JwtTokenValidationService
     {
-        public string UserId { get; set; } = null;
-        public string Email { get; set; } = null;
+        public string? UserId { get; set; } = null;
+        public string? Email { get; set; } = null;
         public bool ValidateToken(string token)
         {
             var configuration = new ConfigurationBuilder()

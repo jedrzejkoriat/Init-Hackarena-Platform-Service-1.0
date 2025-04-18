@@ -9,11 +9,13 @@ namespace InIT_backend_02.HackArena.Services
     public class HackArenaService : IHackArenaService
     {
         private readonly ITeamRepository teamRepository;
+        private readonly IEventRepository eventRepository;
         private readonly ILogger<HackArenaService> logger;
 
-        public HackArenaService(ITeamRepository teamRepository, ILogger<HackArenaService> logger)
+        public HackArenaService(ITeamRepository teamRepository, IEventRepository eventRepository, ILogger<HackArenaService> logger)
         {
             this.teamRepository = teamRepository;
+            this.eventRepository = eventRepository;
             this.logger = logger;
         }
 
@@ -126,6 +128,12 @@ namespace InIT_backend_02.HackArena.Services
         public async Task<List<Team>> GetUserTeamsAsync(ObjectId userId)
         {
             return await teamRepository.GetUserTeamsAsync(userId);
+        }
+
+        // =============================== GET ALL USER TEAMS WITH MEMBER COUNT ==================================
+        public async Task<List<UserTeamsWithCount>> GetUserTeamsWithCountAsync(ObjectId userId)
+        {
+            return await teamRepository.GetUserTeamsWithCountAsync(userId);
         }
     }
 }

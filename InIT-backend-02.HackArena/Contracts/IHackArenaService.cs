@@ -9,6 +9,7 @@ namespace InIT_backend_02.HackArena.Contracts
     {
         Task<Team> GetTeamAsync(ObjectId teamId);
         Task<List<Team>> GetUserTeamsAsync(ObjectId userId);
+        Task<List<UserTeamsWithCount>> GetUserTeamsWithCountAsync(ObjectId userId);
         Task CreateTeamAsync(CreateTeamModel createTeamModel, string requesterEmail, ObjectId requesterId);
         Task AcceptInviteAsync(ObjectId teamId, ObjectId userId, ObjectId requesterId);
         Task DeclineTeamAsync(ObjectId teamId, ObjectId userId, ObjectId requesterId);
