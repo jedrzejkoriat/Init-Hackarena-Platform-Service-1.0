@@ -17,6 +17,11 @@ namespace InIT_backend_02.HackArena.Repositories
             this.logger = logger;
         }
 
+        public async Task<List<string>> GetUserEventTagsAsync(ObjectId userId)
+        {
+            return (await GetUserAsync(userId)).EventTags;
+        }
+
         public async Task<User> GetUserAsync(ObjectId userId)
         {
             FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", userId);

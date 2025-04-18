@@ -10,12 +10,14 @@ namespace InIT_backend_02.HackArena.Services
     {
         private readonly ITeamRepository teamRepository;
         private readonly IEventRepository eventRepository;
+        private readonly IUserRepository userRepository;
         private readonly ILogger<HackArenaService> logger;
 
         public HackArenaService(ITeamRepository teamRepository, IEventRepository eventRepository, IUserRepository userRepository, ILogger<HackArenaService> logger)
         {
             this.teamRepository = teamRepository;
             this.eventRepository = eventRepository;
+            this.userRepository = userRepository;
             this.logger = logger;
         }
 
@@ -148,11 +150,10 @@ namespace InIT_backend_02.HackArena.Services
         }
 
         // =============================== GET USER INCOMING AND ENDED EVENTS ==================================
-        public async Task<EventsByDateModel> GetUserIncomingAndEndedEvents(ObjectId userId)
+        public async Task<IncomingAndEndedEvents> GetUserIncomingAndEndedEvents(ObjectId userId)
         {
-            // DBREFS GET USER EVENTS
-
-            throw new NotImplementedException();
+            List<string> eventTags = await userRepository.GetUserEventTagsAsync(userId);
+            return await eventRepository.GetUserEventsByDateAsync(eventTags);
         }
     }
 }

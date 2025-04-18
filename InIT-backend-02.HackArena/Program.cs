@@ -14,6 +14,7 @@ using System.Text;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using InIT_backend_02.HackArena.Services;
 using MongoDB.Bson;
+using Microsoft.AspNetCore.Builder;
 
 namespace InIT_backend_02.HackArena
 {
@@ -79,8 +80,6 @@ namespace InIT_backend_02.HackArena
                     return Results.Unauthorized();
                 }
 
-                var requesterId = tokenValidator.UserId;
-
                 List<UserTeamsWithCountModel> teams = new List<UserTeamsWithCountModel>();
                 try
                 {
@@ -93,6 +92,31 @@ namespace InIT_backend_02.HackArena
 
                 return Results.Ok(teams);
             });
+
+            // GET: /users/{userId}/events
+            api.MapGet("/users/{userId}/events", async (HttpContext context, string userId) =>
+            {
+                var token = context.Request.Cookies["token"];
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                IncomingAndEndedEvents events = new IncomingAndEndedEvents();
+
+                try
+                {
+                    events = await hackArenaRepository.GetUserIncomingAndEndedEvents(ObjectId.Parse(userId));
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message);
+                }
+
+                return Results.Ok(events);
+            });
+
+            // GET: /users/{userId}/teams/{teamId}
 
             // POST: /teams + body {JSON} 
             api.MapPost("/teams", async (HttpContext context, CreateTeamModel createTeamModel) =>
@@ -314,9 +338,7 @@ namespace InIT_backend_02.HackArena
              * TODO:
              * -ENDPOINTS:
              * 
-             * -LOGGER
              * -OBJECTID FROM REGISTERDB
-             * 
              * 
                 GET /users/{userId}/teams/{teamId}
                   RESPONSE: {

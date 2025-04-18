@@ -6,6 +6,6 @@ namespace InIT_backend_02.HackArena.Contracts
     public interface IEventRepository
     {
         Task<string> GetEventTagAsync(ObjectId eventId);
-        Task<EventsByDateModel> GetUserEventsByDateAsync(List<string> eventTags);
+        Task<IncomingAndEndedEvents> GetUserEventsByDateAsync(List<string> eventTags);
     }
 }

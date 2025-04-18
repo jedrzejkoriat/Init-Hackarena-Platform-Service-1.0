@@ -18,6 +18,6 @@ namespace InIT_backend_02.HackArena.Contracts
         Task ChangeLeaderAsync(ObjectId teamId, ObjectId newLeaderId, ObjectId requesterId);
         Task DeleteTeamAsync(ObjectId teamId, ObjectId requesterId);
         Task AssignTeamToEventAsync(ObjectId teamId, ObjectId eventId, ObjectId requesterId);
-        Task<EventsByDateModel> GetUserIncomingAndEndedEvents(ObjectId userId);
+        Task<IncomingAndEndedEvents> GetUserIncomingAndEndedEvents(ObjectId userId);
     }
 }

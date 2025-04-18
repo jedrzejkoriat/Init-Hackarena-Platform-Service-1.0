@@ -6,5 +6,6 @@ namespace InIT_backend_02.HackArena.Contracts
     public interface IUserRepository
     {
         Task<User> GetUserAsync(ObjectId userId);
+        Task<List<string>> GetUserEventTagsAsync(ObjectId userId);
     }
 }

@@ -27,10 +27,54 @@ namespace InIT_backend_02.HackArena.Repositories
             return entity.EventTag;
         }
 
-        public async Task<EventsByDateModel> GetUserEventsByDateAsync(List<string> eventTags)
+        public async Task<IncomingAndEndedEvents> GetUserEventsByDateAsync(List<string> eventTags)
         {
+            IncomingAndEndedEvents eventsByDateModel = new IncomingAndEndedEvents ();
 
-            return new EventsByDateModel();
+            for (int i = 0; i < eventTags.Count; i++)
+            {
+                if (eventTags[i].StartsWith("ha"))
+                {
+                    Event result = await GetEventByTagAsync(eventTags[i]);
+
+                    if (result.TimeDate.End > DateTime.UtcNow)
+                    {
+                        eventsByDateModel.Incoming.Add(new EventsModel
+                        {
+                            Id = result.Id.ToString(),
+                            Name = new NameDataModel
+                            {
+                                Text = result.Name.Text,
+                                Url = result.Name.Url
+                            },
+                            Thumbnail = result.Thumbnail
+                        });
+                    }
+                    else
+                    {
+                        eventsByDateModel.Ended.Add(new EventsModel
+                        {
+                            Id = result.Id.ToString(),
+                            Name = new NameDataModel
+                            {
+                                Text = result.Name.Text,
+                                Url = result.Name.Url
+                            },
+                            Thumbnail = result.Thumbnail
+                        });
+                    }
+
+                }
+            }
+
+            return new IncomingAndEndedEvents();
+        }
+
+        private async Task<Event> GetEventByTagAsync(string eventTag)
+        {
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("eventTag", eventTag);
+            BsonDocument result = await this.eventsCollection.Find(filter).FirstOrDefaultAsync();
+            return BsonSerializer.Deserialize<Event>(result);
         }
 
     }
