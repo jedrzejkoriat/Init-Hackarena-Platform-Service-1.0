@@ -100,10 +100,17 @@ namespace InIT_backend_02.HackArena.Repositories
                 {
                     team.Members.RemoveAt(i);
 
+                    if (team.Members.Count == 0)
+                    {
+                        await DeleteTeamAsync(teamId);
+                        return;
+                    }
+
                     await UpdateTeamAsync(team);
                     break;
                 }
             }
+
         }
 
         // ============================== ADD NEW USER TO TEAM ==============================

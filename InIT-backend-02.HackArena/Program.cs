@@ -60,7 +60,7 @@ namespace InIT_backend_02.HackArena
                     .SetMinimumLevel(LogLevel.Information); 
             });
 
-            IHackArenaService hackArenaRepository = new HackArenaService(
+            IHackArenaService hackArenaService = new HackArenaService(
                 new TeamRepository(mongoDbClient.GetTeamsCollection(), loggerFactory.CreateLogger<TeamRepository>()),
                 new EventRepository(mongoDbClient.GetEventsCollection(), loggerFactory.CreateLogger<EventRepository>()),
                 new UserRepository(mongoDbClient.GetUsersCollection(), loggerFactory.CreateLogger<UserRepository>()),
@@ -83,7 +83,7 @@ namespace InIT_backend_02.HackArena
                 List<UserTeamsWithCountModel> teams = new List<UserTeamsWithCountModel>();
                 try
                 {
-                    teams = await hackArenaRepository.GetUserTeamsWithCountAsync(ObjectId.Parse(userId));
+                    teams = await hackArenaService.GetUserTeamsWithCountAsync(ObjectId.Parse(userId));
                 }
                 catch (Exception ex)
                 {
@@ -105,7 +105,7 @@ namespace InIT_backend_02.HackArena
                 IncomingAndEndedEvents events = new IncomingAndEndedEvents();
                 try
                 {
-                    events = await hackArenaRepository.GetUserIncomingAndEndedEventsAsync(ObjectId.Parse(userId));
+                    events = await hackArenaService.GetUserIncomingAndEndedEventsAsync(ObjectId.Parse(userId));
                 }
                 catch (Exception ex)
                 {
@@ -132,7 +132,7 @@ namespace InIT_backend_02.HackArena
                 TeamWithMemberDetailsModel team = new TeamWithMemberDetailsModel();
                 try
                 {
-                    team = await hackArenaRepository.GetTeamWithMemberDetailsAsync(ObjectId.Parse(userId), ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
+                    team = await hackArenaService.GetTeamWithMemberDetailsAsync(ObjectId.Parse(userId), ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -166,7 +166,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.CreateTeamAsync(createTeamModel, requesterEmail, ObjectId.Parse(requesterId));
+                    await hackArenaService.CreateTeamAsync(createTeamModel, requesterEmail, ObjectId.Parse(requesterId));
                 } 
                 catch (Exception ex)
                 {
@@ -192,7 +192,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.AcceptInviteAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
+                    await hackArenaService.AcceptInviteAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -218,7 +218,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.DeclineTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
+                    await hackArenaService.DeclineTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -245,7 +245,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.DeclineTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
+                    await hackArenaService.DeclineTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -272,7 +272,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.RemoveUserFromTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
+                    await hackArenaService.RemoveUserFromTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -298,7 +298,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.AddUserAsync(ObjectId.Parse(teamId), addUserModel.Email, ObjectId.Parse(requesterId));
+                    await hackArenaService.AddUserAsync(ObjectId.Parse(teamId), addUserModel.Email, ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -324,7 +324,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.ChangeLeaderAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
+                    await hackArenaService.ChangeLeaderAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -350,7 +350,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.DeleteTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
+                    await hackArenaService.DeleteTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -375,7 +375,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaRepository.AssignTeamToEventAsync(ObjectId.Parse(teamId), ObjectId.Parse(eventId), ObjectId.Parse(requesterId));
+                    await hackArenaService.AssignTeamToEventAsync(ObjectId.Parse(teamId), ObjectId.Parse(eventId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
