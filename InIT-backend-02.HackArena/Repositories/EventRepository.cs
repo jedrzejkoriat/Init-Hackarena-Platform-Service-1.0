@@ -1,4 +1,5 @@
-﻿using InIT_backend_02.HackArena.Contracts;
+﻿using AutoMapper;
+using InIT_backend_02.HackArena.Contracts;
 using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Models;
 using MongoDB.Bson;
@@ -11,11 +12,13 @@ namespace InIT_backend_02.HackArena.Repositories
     {
         private readonly IMongoCollection<BsonDocument> eventsCollection;
         private readonly ILogger<EventRepository> logger;
+        private readonly IMapper mapper;
 
-        public EventRepository(IMongoCollection<BsonDocument> eventsCollection, ILogger<EventRepository> logger)
+        public EventRepository(IMongoCollection<BsonDocument> eventsCollection, ILogger<EventRepository> logger, IMapper mapper)
         {
             this.eventsCollection = eventsCollection;
             this.logger = logger;
+            this.mapper = mapper;
         }
 
         // ========================= GET EVENT TAG ==================================
@@ -41,34 +44,17 @@ namespace InIT_backend_02.HackArena.Repositories
 
                     if (result.TimeDate.End > DateTime.UtcNow)
                     {
-                        eventsByDateModel.Incoming.Add(new EventsModel
-                        {
-                            Id = result.Id.ToString(),
-                            Name = new NameDataModel
-                            {
-                                Text = result.Name.Text,
-                                Url = result.Name.Url
-                            },
-                            Thumbnail = result.Thumbnail
-                        });
+                        EventsModel model = mapper.Map<EventsModel>(result);
+                        eventsByDateModel.Incoming.Add(model);
                     }
                     else
                     {
-                        eventsByDateModel.Ended.Add(new EventsModel
-                        {
-                            Id = result.Id.ToString(),
-                            Name = new NameDataModel
-                            {
-                                Text = result.Name.Text,
-                                Url = result.Name.Url
-                            },
-                            Thumbnail = result.Thumbnail
-                        });
+                        EventsModel model = mapper.Map<EventsModel>(result);
+                        eventsByDateModel.Ended.Add(model);
                     }
 
                 }
             }
-
             return eventsByDateModel;
         }
 

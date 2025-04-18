@@ -8,9 +8,10 @@ namespace InIT_backend_02.HackArena.Configuration
     {
         public MapperConfig()
         {
-            CreateMap<Event, EventsWithDetails>();
-            CreateMap<User, MemberWithDetails>();
-            CreateMap<Event, EventsModel>();
+            CreateMap<Event, EventsWithDetails>().ReverseMap();
+            CreateMap<User, MemberWithDetails>().ReverseMap();
+            CreateMap<Event, EventsModel>().ReverseMap();
+            CreateMap<NameData, NameDataModel>().ReverseMap();
         }
     }
 }

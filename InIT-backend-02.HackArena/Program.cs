@@ -45,8 +45,6 @@ namespace InIT_backend_02.HackArena
                 options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default);
             });
 
-            builder.Services.AddAutoMapper(typeof(MapperConfig));
-
             var app = builder.Build();
 
             app.MapDefaultEndpoints();
@@ -57,13 +55,21 @@ namespace InIT_backend_02.HackArena
 
             MongoDbClient mongoDbClient = new MongoDbClient();
 
+            var config = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<MapperConfig>();
+            });
+
+            IMapper mapper = config.CreateMapper();
+
             ILoggerFactory loggerFactory = LoggerFactory.Create(builder => { builder.AddConsole().SetMinimumLevel(LogLevel.Information); });
 
             IHackArenaService hackArenaService = new HackArenaService(
                 new TeamRepository(mongoDbClient.GetTeamsCollection(), loggerFactory.CreateLogger<TeamRepository>()),
-                new EventRepository(mongoDbClient.GetEventsCollection(), loggerFactory.CreateLogger<EventRepository>()),
+                new EventRepository(mongoDbClient.GetEventsCollection(), loggerFactory.CreateLogger<EventRepository>(), mapper),
                 new UserRepository(mongoDbClient.GetUsersCollection(), loggerFactory.CreateLogger<UserRepository>()),
-                loggerFactory.CreateLogger<HackArenaService>());
+                loggerFactory.CreateLogger<HackArenaService>(),
+                mapper);
 
             // ============================= ENDPOINTS =============================
 
@@ -116,13 +122,15 @@ namespace InIT_backend_02.HackArena
             // GET: /users/{userId}/teams/{teamId}
             app.MapGet("/users/{userId}/teams/{teamId}", async (HttpContext context, string userId, string teamId) =>
             {
-                var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-                {
-                    return Results.Unauthorized();
-                }
+                /*                var token = context.Request.Cookies["token"];
+                                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                                {
+                                    return Results.Unauthorized();
+                                }
 
-                var requesterId = tokenValidator.UserId;
+                                var requesterId = tokenValidator.UserId;*/
+
+                var requesterId = context.Request.Cookies["requesterId"];
 
                 TeamWithMemberDetailsModel team = new TeamWithMemberDetailsModel();
                 try

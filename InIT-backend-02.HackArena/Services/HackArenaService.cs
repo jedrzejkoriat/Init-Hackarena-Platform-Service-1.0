@@ -1,4 +1,5 @@
-﻿using InIT_backend_02.HackArena.Contracts;
+﻿using AutoMapper;
+using InIT_backend_02.HackArena.Contracts;
 using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Models;
 using MongoDB.Bson;
@@ -12,13 +13,15 @@ namespace InIT_backend_02.HackArena.Services
         private readonly IEventRepository eventRepository;
         private readonly IUserRepository userRepository;
         private readonly ILogger<HackArenaService> logger;
+        private readonly IMapper mapper;
 
-        public HackArenaService(ITeamRepository teamRepository, IEventRepository eventRepository, IUserRepository userRepository, ILogger<HackArenaService> logger)
+        public HackArenaService(ITeamRepository teamRepository, IEventRepository eventRepository, IUserRepository userRepository, ILogger<HackArenaService> logger, IMapper mapper)
         {
             this.teamRepository = teamRepository;
             this.eventRepository = eventRepository;
             this.userRepository = userRepository;
             this.logger = logger;
+            this.mapper = mapper;
         }
 
         // =============================== GET ALL USER TEAMS WITH MEMBER COUNT ==================================
@@ -190,28 +193,21 @@ namespace InIT_backend_02.HackArena.Services
 
             for (int i = 0; i < members.Count; i++)
             {
-                teamWithMemberDetailsModel.Members.Add(new MemberWithDetails
-                {
-                    Id = members[i].Id.ToString(),
-                    FirstName = members[i].FirstName,
-                    LastName = members[i].LastName,
-                    Email = members[i].Emails[0],
-                    IsLeader = team.Members[i].IsLeader,
-                    Verified = members[i].Verified,
-                    Status = team.Members[i].Status
-                });
+                MemberWithDetails memberWithDetails = mapper.Map<MemberWithDetails>(members[i]);
+                memberWithDetails.Email = members[i].Emails[0];
+                memberWithDetails.IsLeader = team.Members[i].IsLeader;
+                memberWithDetails.Status = team.Members[i].Status;
+
+                teamWithMemberDetailsModel.Members.Add(memberWithDetails);
             }
 
             for (int i = 0; i < events.Count; i++)
             {
-                teamWithMemberDetailsModel.Events.Add(new EventsWithDetails
-                {
-                    Id = events[i].Id.ToString(),
-                    Name = events[i].Name.Text,
-                    Thumbnail = events[i].Thumbnail,
-                    Date = events[i].TimeDate.Start.ToString("dd.MM.yyyy"),
-                    IsActive =  (events[i].TimeDate.Start > DateTime.UtcNow && events[i].TimeDate.End < DateTime.UtcNow) ? true : false
-                });
+                EventsWithDetails eventWithDetails = mapper.Map<EventsWithDetails>(events[i]);
+                eventWithDetails.Name = events[i].Name.Text;
+                eventWithDetails.Date = events[i].TimeDate.Start.ToString("dd.MM.yyyy") + "-" + events[i].TimeDate.End.ToString("dd.MM.yyyy");
+                teamWithMemberDetailsModel.Events.Add(eventWithDetails);
+
             }
 
             return teamWithMemberDetailsModel;
