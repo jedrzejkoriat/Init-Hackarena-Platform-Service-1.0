@@ -98,8 +98,8 @@ namespace InIT_backend_02.HackArena.Repositories
                 {
                     team.Members[i].Status = Statuses.Accepted;
 
-                    await UpdateTeamAsync(team);
                     break;
+                    await UpdateTeamAsync(team);
                 }
             }
         }
