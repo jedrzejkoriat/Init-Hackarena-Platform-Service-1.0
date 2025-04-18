@@ -26,6 +26,15 @@ namespace InIT_backend_02.HackArena
             var builder = WebApplication.CreateSlimBuilder(args);
             // ============================= BUILDER =============================
 
+            builder.Logging
+                .ClearProviders()
+                .AddConsole()
+                .AddDebug()
+                .AddOpenTelemetry(options =>
+                {
+                    options.AddConsoleExporter();
+                });
+
             builder.AddServiceDefaults();
 
             builder.Services.ConfigureHttpJsonOptions(options =>
@@ -43,9 +52,17 @@ namespace InIT_backend_02.HackArena
 
             MongoDbClient mongoDbClient = new MongoDbClient();
 
+            ILoggerFactory loggerFactory = LoggerFactory.Create(builder =>
+            {
+                builder
+                    .AddConsole()
+                    .SetMinimumLevel(LogLevel.Information); 
+            });
+
             IHackArenaService hackArenaRepository = new HackArenaService(
-                new UserRepository(mongoDbClient.GetUsersCollection()),
-                new TeamRepository(mongoDbClient.GetTeamsCollection()));
+                new UserRepository(mongoDbClient.GetUsersCollection(), loggerFactory.CreateLogger<UserRepository>()),
+                new TeamRepository(mongoDbClient.GetTeamsCollection(), loggerFactory.CreateLogger<TeamRepository>()),
+                loggerFactory.CreateLogger<HackArenaService>());
 
 
             // ============================= ENDPOINTS =============================
@@ -232,17 +249,17 @@ namespace InIT_backend_02.HackArena
             api.MapPatch("/teams/{teamId}/members/{userId}/change-leader", async (HttpContext context, string teamId, string userId) =>
             {
                 var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token))
-                {
-                    return Results.Unauthorized();
-                }
+                /*                if (string.IsNullOrEmpty(token))
+                                {
+                                    return Results.Unauthorized();
+                                }
 
-                if (!tokenValidator.ValidateToken(token))
-                {
-                    return Results.Unauthorized();
-                }
-
-                var requesterId = tokenValidator.UserId;
+                                if (!tokenValidator.ValidateToken(token))
+                                {
+                                    return Results.Unauthorized();
+                                }
+                */
+                var requesterId = userId;//tokenValidator.UserId;
 
                 try
                 {

@@ -10,9 +10,11 @@ namespace InIT_backend_02.HackArena.Repositories
     public class TeamRepository : ITeamRepository
     {
         private readonly IMongoCollection<BsonDocument> teamsCollection;
-        public TeamRepository(IMongoCollection<BsonDocument> teamsCollection)
+        private readonly ILogger<TeamRepository> logger;
+        public TeamRepository(IMongoCollection<BsonDocument> teamsCollection, ILogger<TeamRepository> logger)
         {
             this.teamsCollection = teamsCollection;
+            this.logger = logger;
         }
 
         // =============================== CREATE TEAM ==================================

@@ -10,10 +10,13 @@ namespace InIT_backend_02.HackArena.Services
     {
         private readonly IUserRepository userRepository;
         private readonly ITeamRepository teamRepository;
-        public HackArenaService(IUserRepository userRepository, ITeamRepository teamRepository)
+        private readonly ILogger<HackArenaService> logger;
+
+        public HackArenaService(IUserRepository userRepository, ITeamRepository teamRepository, ILogger<HackArenaService> logger)
         {
             this.userRepository = userRepository;
             this.teamRepository = teamRepository;
+            this.logger = logger;
         }
 
         // =============================== CREATE TEAM ==================================

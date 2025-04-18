@@ -11,10 +11,12 @@ namespace InIT_backend_02.HackArena.Repositories
     public class UserRepository : IUserRepository
     {
         private readonly IMongoCollection<BsonDocument> userCollection;
+        private readonly ILogger<UserRepository> logger;
 
-        public UserRepository(IMongoCollection<BsonDocument> userCollection)
+        public UserRepository(IMongoCollection<BsonDocument> userCollection, ILogger<UserRepository> logger)
         {
             this.userCollection = userCollection;
+            this.logger = logger;
         }
 
         // Check if user exsists in HA25 database
