@@ -1,0 +1,28 @@
+﻿using InIT_backend_02.HackArena.Contracts;
+using InIT_backend_02.HackArena.Data;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
+using MongoDB.Driver;
+
+namespace InIT_backend_02.HackArena.Repositories
+{
+    public class UserRepository : IUserRepository
+    {
+        private readonly IMongoCollection<BsonDocument> usersCollection;
+        private readonly ILogger<UserRepository> logger;
+
+        public UserRepository(IMongoCollection<BsonDocument> usersCollection, ILogger<UserRepository> logger)
+        {
+            this.usersCollection = usersCollection;
+            this.logger = logger;
+        }
+
+        public async Task<User> GetUserAsync(ObjectId userId)
+        {
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", userId);
+            BsonDocument userDocument = await usersCollection.Find(filter).FirstOrDefaultAsync();
+
+            return BsonSerializer.Deserialize<User>(userDocument);
+        }
+    }
+}

@@ -12,7 +12,7 @@ namespace InIT_backend_02.HackArena.Services
         private readonly IEventRepository eventRepository;
         private readonly ILogger<HackArenaService> logger;
 
-        public HackArenaService(ITeamRepository teamRepository, IEventRepository eventRepository, ILogger<HackArenaService> logger)
+        public HackArenaService(ITeamRepository teamRepository, IEventRepository eventRepository, IUserRepository userRepository, ILogger<HackArenaService> logger)
         {
             this.teamRepository = teamRepository;
             this.eventRepository = eventRepository;
@@ -131,9 +131,28 @@ namespace InIT_backend_02.HackArena.Services
         }
 
         // =============================== GET ALL USER TEAMS WITH MEMBER COUNT ==================================
-        public async Task<List<UserTeamsWithCount>> GetUserTeamsWithCountAsync(ObjectId userId)
+        public async Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId)
         {
             return await teamRepository.GetUserTeamsWithCountAsync(userId);
+        }
+
+        // =============================== ASSIGNT TEAM FOR EVENT ==================================
+        public async Task AssignTeamToEventAsync(ObjectId teamId, ObjectId eventId, ObjectId requesterId)
+        {
+            if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
+            {
+                throw new Exception("Only team leader can assign team for the event.");
+            }
+
+            await teamRepository.AssignTeamToEventAsync(teamId, await eventRepository.GetEventTagAsync(eventId));
+        }
+
+        // =============================== GET USER INCOMING AND ENDED EVENTS ==================================
+        public async Task<EventsByDateModel> GetUserIncomingAndEndedEvents(ObjectId userId)
+        {
+            // DBREFS GET USER EVENTS
+
+            throw new NotImplementedException();
         }
     }
 }

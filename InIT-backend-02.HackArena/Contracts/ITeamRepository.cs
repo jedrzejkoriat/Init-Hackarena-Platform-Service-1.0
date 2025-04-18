@@ -13,9 +13,10 @@ namespace InIT_backend_02.HackArena.Contracts
         Task AddUserAsync(ObjectId teamId, string email);
         Task DeleteTeamAsync(ObjectId teamId);
         Task<List<Team>> GetUserTeamsAsync(ObjectId userId);
-        Task<List<UserTeamsWithCount>> GetUserTeamsWithCountAsync(ObjectId userId);
+        Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId);
         Task<Team> GetTeamAsync(ObjectId teamId);
         Task<bool> IsLeaderAsync(ObjectId teamId, ObjectId requesterId);
         Task<bool> UserInTeamAsync(ObjectId requesterId);
+        Task AssignTeamToEventAsync(ObjectId teamId, string eventTag);
     }
 }

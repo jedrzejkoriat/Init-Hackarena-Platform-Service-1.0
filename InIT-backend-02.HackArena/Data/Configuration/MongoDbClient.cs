@@ -11,6 +11,9 @@ namespace InIT_backend_02.HackArena.Data.Configuration
         private readonly IMongoDatabase eventsDatabase;
         private readonly IMongoCollection<BsonDocument> eventsCollection;
 
+        private readonly IMongoDatabase usersDatabase;
+        private readonly IMongoCollection<BsonDocument> usersCollection;
+
 		public MongoDbClient()
         {
             var configuration = new ConfigurationBuilder()
@@ -27,9 +30,13 @@ namespace InIT_backend_02.HackArena.Data.Configuration
 
             this.eventsDatabase = client.GetDatabase("INIT-Events");
             this.eventsCollection = this.eventsDatabase.GetCollection<BsonDocument>("Events");
+
+            this.usersDatabase = client.GetDatabase("INIT-Register");
+            this.usersCollection = this.usersDatabase.GetCollection<BsonDocument>("Users");
         }
 
         public IMongoCollection<BsonDocument> GetTeamsCollection() => this.teamsCollection;
         public IMongoCollection<BsonDocument> GetEventsCollection() => this.eventsCollection;
+        public IMongoCollection<BsonDocument> GetUsersCollection() => this.usersCollection;
     }
 }

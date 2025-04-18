@@ -158,18 +158,26 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // =============================== GET ALL TEAMS OF USER WITH MEMBER COUNT ==================================
-        public async Task<List<UserTeamsWithCount>> GetUserTeamsWithCountAsync(ObjectId userId)
+        public async Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId)
         {
             List<Team> team = await GetUserTeamsAsync(userId);
 
-            List<UserTeamsWithCount> userTeamsWithCount = new List<UserTeamsWithCount>();
+            List<UserTeamsWithCountModel> userTeamsWithCount = new List<UserTeamsWithCountModel>();
 
             for (int i = 0; i < team.Count; i++)
             {
-                userTeamsWithCount.Add(new UserTeamsWithCount { Id = team[i].Id.ToString(), Name = team[i].Name, MembersCount = team[i].Members.Count });
+                userTeamsWithCount.Add(new UserTeamsWithCountModel { Id = team[i].Id.ToString(), Name = team[i].Name, MembersCount = team[i].Members.Count });
             }
 
             return userTeamsWithCount;
+        }
+
+        // =============================== GET ALL TEAMS OF USER WITH MEMBER COUNT ==================================
+        public async Task AssignTeamToEventAsync(ObjectId teamId, string eventTag)
+        {
+            Team team = await GetTeamAsync(teamId);
+            team.EventTags.Add(eventTag);
+            await UpdateTeamAsync(team);
         }
 
         // ============================== PRIVATE METHODS BELOW ==============================

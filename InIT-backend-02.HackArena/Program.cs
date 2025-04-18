@@ -62,6 +62,7 @@ namespace InIT_backend_02.HackArena
             IHackArenaService hackArenaRepository = new HackArenaService(
                 new TeamRepository(mongoDbClient.GetTeamsCollection(), loggerFactory.CreateLogger<TeamRepository>()),
                 new EventRepository(mongoDbClient.GetEventsCollection(), loggerFactory.CreateLogger<EventRepository>()),
+                new UserRepository(mongoDbClient.GetUsersCollection(), loggerFactory.CreateLogger<UserRepository>()),
                 loggerFactory.CreateLogger<HackArenaService>());
 
 
@@ -80,7 +81,7 @@ namespace InIT_backend_02.HackArena
 
                 var requesterId = tokenValidator.UserId;
 
-                List<UserTeamsWithCount> teams = new List<UserTeamsWithCount>();
+                List<UserTeamsWithCountModel> teams = new List<UserTeamsWithCountModel>();
                 try
                 {
                     teams = await hackArenaRepository.GetUserTeamsWithCountAsync(ObjectId.Parse(userId));
@@ -285,20 +286,37 @@ namespace InIT_backend_02.HackArena
                 return Results.Ok("Team deleted.");
             });
 
+            // PATCH: /teams/{teamId}/events/{eventId}/assign-event
+            api.MapPatch("/teams/{teamId}/events/{eventId}/assign-event", async (HttpContext context, string teamId, string eventId) =>
+            {
+                var token = context.Request.Cookies["token"];
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                {
+                    return Results.Unauthorized();
+                }
+                var requesterId = tokenValidator.UserId;
 
+                try
+                {
+                    await hackArenaRepository.AssignTeamToEventAsync(ObjectId.Parse(teamId), ObjectId.Parse(eventId), ObjectId.Parse(requesterId));
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message);
+                }
+
+                return Results.Ok("Event assigned to team.");
+            });
 
             app.Run();
 
             /* 
              * TODO:
-             * -OBJECTID FROM REGISTERDB
-             * -LOGGER
-             * -EVENT TAG/EVENTS DB
-             * 
-             * -DBREFS
              * -ENDPOINTS:
              * 
-             * PATCH /teams/{id}/assign-for-event 
+             * -LOGGER
+             * -OBJECTID FROM REGISTERDB
+             * 
              * 
                 GET /users/{userId}/teams/{teamId}
                   RESPONSE: {

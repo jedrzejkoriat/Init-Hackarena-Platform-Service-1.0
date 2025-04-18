@@ -1,0 +1,30 @@
+﻿using System.Text.Json.Serialization;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+
+namespace InIT_backend_02.HackArena.Data
+{
+    [JsonSourceGenerationOptions(WriteIndented = true)]
+    [JsonSerializable(typeof(User))]
+    [JsonSerializable(typeof(List<User>))]
+    public class User
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public ObjectId Id { get; set; }
+
+        [BsonElement("first_name")]
+        public string FirstName { get; set; }
+
+        [BsonElement("last_name")]
+        public string LastName { get; set; }
+
+        [BsonElement("email")]
+        public string Email { get; set; }
+        [BsonElement("verified")]
+        public bool Verified { get; set; }
+        [BsonElement("events")]
+        public List<string> EventTags { get; set; }
+    }
+}
