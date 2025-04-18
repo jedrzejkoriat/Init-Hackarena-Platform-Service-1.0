@@ -24,6 +24,9 @@ namespace InIT_backend_02.HackArena
             // ============================= BUILDER =============================
 
             var builder = WebApplication.CreateSlimBuilder(args);
+            // ============================= BUILDER =============================
+
+            builder.AddServiceDefaults();
 
             builder.Services.ConfigureHttpJsonOptions(options =>
             {
@@ -31,6 +34,8 @@ namespace InIT_backend_02.HackArena
             });
 
             var app = builder.Build();
+
+            app.MapDefaultEndpoints();
 
             // ============================= SERVICES =============================
 
@@ -45,7 +50,7 @@ namespace InIT_backend_02.HackArena
 
             // ============================= ENDPOINTS =============================
 
-            var api = app.MapGroup("");
+            var api = app.MapGroup("/");
 
             // POST: /teams + body {JSON} 
             api.MapPost("/teams", async (HttpContext context, CreateTeamModel createTeamModel) =>

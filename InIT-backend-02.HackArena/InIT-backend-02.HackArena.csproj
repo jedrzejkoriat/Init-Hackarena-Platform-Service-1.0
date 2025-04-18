@@ -16,4 +16,8 @@
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.11.2" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\InIT-backend-02.HackArena.ServiceDefaults\InIT-backend-02.HackArena.ServiceDefaults.csproj" />
+  </ItemGroup>
+
 </Project>
