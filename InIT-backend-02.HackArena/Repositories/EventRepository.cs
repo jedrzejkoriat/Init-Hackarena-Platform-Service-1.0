@@ -18,6 +18,7 @@ namespace InIT_backend_02.HackArena.Repositories
             this.logger = logger;
         }
 
+        // ========================= GET EVENT TAG ==================================
         public async Task<string> GetEventTagAsync(ObjectId eventId)
         {
             FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", eventId);
@@ -27,6 +28,7 @@ namespace InIT_backend_02.HackArena.Repositories
             return entity.EventTag;
         }
 
+        // ========================= GET INCOMING AND ENDED EVENTS ASSIGNED TO USER ==================================
         public async Task<IncomingAndEndedEvents> GetIncomingAndEndedEventsAsync(List<string> eventTags)
         {
             IncomingAndEndedEvents eventsByDateModel = new IncomingAndEndedEvents ();
@@ -70,6 +72,7 @@ namespace InIT_backend_02.HackArena.Repositories
             return eventsByDateModel;
         }
 
+        // ========================= GET EVENT BY TAG ==================================
         public async Task<Event> GetEventByTagAsync(string eventTag)
         {
             FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("eventTag", eventTag);

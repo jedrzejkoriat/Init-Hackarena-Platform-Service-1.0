@@ -16,8 +16,8 @@ namespace InIT_backend_02.HackArena.Contracts
         Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId);
         Task<Team> GetTeamAsync(ObjectId teamId);
         Task<bool> IsLeaderAsync(ObjectId teamId, ObjectId requesterId);
-        Task<bool> UserInTeamAsync(ObjectId requesterId);
+        Task<bool> UserAcceptedInAnyTeamAsync(ObjectId requesterId);
         Task AssignTeamToEventAsync(ObjectId teamId, string eventTag);
-        Task<bool> UserBelongsToTeam(ObjectId teamId, ObjectId userId);
+        Task<bool> UserInAnyTeamAsync(ObjectId teamId, ObjectId userId);
     }
 }

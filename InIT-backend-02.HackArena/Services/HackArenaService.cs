@@ -21,15 +21,72 @@ namespace InIT_backend_02.HackArena.Services
             this.logger = logger;
         }
 
+        // =============================== GET ALL USER TEAMS WITH MEMBER COUNT ==================================
+        public async Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId)
+        {
+            return await teamRepository.GetUserTeamsWithCountAsync(userId);
+        }
+
+        // =============================== GET USER INCOMING AND ENDED EVENTS ==================================
+        public async Task<IncomingAndEndedEvents> GetUserIncomingAndEndedEventsAsync(ObjectId userId)
+        {
+            List<string> eventTags = await userRepository.GetUserEventTagsAsync(userId);
+            return await eventRepository.GetIncomingAndEndedEventsAsync(eventTags);
+        }
+
+        // =============================== GET TEAM WITH USER DETAILS ==================================
+        public async Task<TeamWithMemberDetailsModel> GetTeamWithMemberDetailsAsync(ObjectId userId, ObjectId teamId, ObjectId requesterId)
+        {
+            if (userId != requesterId)
+            {
+                throw new Exception("Requester ID does not match user ID.");
+            }
+
+            if (!await teamRepository.UserInAnyTeamAsync(teamId, userId))
+            {
+                throw new Exception("User does not belong to the team.");
+            }
+
+            Team team = await teamRepository.GetTeamAsync(teamId);
+
+            List<User> members = new List<User>();
+            for (int i = 0; i < team.Members.Count; i++)
+            {
+                members.Add(await userRepository.GetUserAsync(team.Members[i].Id));
+            }
+
+            List<Event> events = new List<Event>();
+            for (int i = 0; i < team.EventTags.Count; i++)
+            {
+                if (team.EventTags[i].StartsWith("ha"))
+                {
+                    events.Add(await eventRepository.GetEventByTagAsync(team.EventTags[i]));
+                }
+            }
+
+            return BuildTeamWithMemberDetailsModel(team, members, events);
+        }
+
         // =============================== CREATE TEAM ==================================
         public async Task CreateTeamAsync(CreateTeamModel createTeamModel, string leaderEmail, ObjectId requesterId)
         {
-            if (await teamRepository.UserInTeamAsync(requesterId))
+            if (await teamRepository.UserAcceptedInAnyTeamAsync(requesterId))
             {
                 throw new Exception("User trying to create the team is already in another team.");
             }
 
             await teamRepository.CreateTeamAsync(createTeamModel, leaderEmail);
+        }
+
+        // ============================== DELETE TEAM ==============================
+        public async Task DeleteTeamAsync(ObjectId teamId, ObjectId requesterId)
+        {
+            if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
+            {
+                throw new Exception("Only team leader can delete the team.");
+            }
+
+            await teamRepository.DeleteTeamAsync(teamId);
         }
 
         // =============================== ACCEPT INVITE =================================
@@ -40,7 +97,7 @@ namespace InIT_backend_02.HackArena.Services
                 throw new Exception("Requester ID does not match user ID.");
             }
 
-            if (await teamRepository.UserInTeamAsync(userId))
+            if (await teamRepository.UserAcceptedInAnyTeamAsync(userId))
             {
                 throw new Exception("User trying to accept is already accepted in another team.");
             }
@@ -69,7 +126,7 @@ namespace InIT_backend_02.HackArena.Services
             await teamRepository.RemoveUserAsync(teamId, userId);
         }
 
-        // =============================== DELETE USER ==================================
+        // =============================== REMOVE USER ==================================
         public async Task RemoveUserFromTeamAsync(ObjectId teamId, ObjectId userId, ObjectId requesterId)
         {
             if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
@@ -98,17 +155,6 @@ namespace InIT_backend_02.HackArena.Services
             await teamRepository.AddUserAsync(teamId, email);
         }
 
-        // ============================== DELETE TEAM ==============================
-        public async Task DeleteTeamAsync(ObjectId teamId, ObjectId requesterId)
-        {
-            if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
-            {
-                throw new Exception("Only team leader can delete the team.");
-            }
-
-            await teamRepository.DeleteTeamAsync(teamId);
-        }
-
         // ============================== CHANGE LEADER ==============================
         public async Task ChangeLeaderAsync(ObjectId teamId, ObjectId newLeaderId, ObjectId requesterId)
         {
@@ -118,12 +164,6 @@ namespace InIT_backend_02.HackArena.Services
             }
 
             await teamRepository.ChangeLeaderAsync(teamId, newLeaderId);
-        }
-
-        // =============================== GET ALL USER TEAMS WITH MEMBER COUNT ==================================
-        public async Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId)
-        {
-            return await teamRepository.GetUserTeamsWithCountAsync(userId);
         }
 
         // =============================== ASSIGNT TEAM FOR EVENT ==================================
@@ -137,46 +177,7 @@ namespace InIT_backend_02.HackArena.Services
             await teamRepository.AssignTeamToEventAsync(teamId, await eventRepository.GetEventTagAsync(eventId));
         }
 
-        // =============================== GET USER INCOMING AND ENDED EVENTS ==================================
-        public async Task<IncomingAndEndedEvents> GetUserIncomingAndEndedEventsAsync(ObjectId userId)
-        {
-            List<string> eventTags = await userRepository.GetUserEventTagsAsync(userId);
-            return await eventRepository.GetIncomingAndEndedEventsAsync(eventTags);
-        }
-
-        // =============================== GET TEAM WITH USER DETAILS ==================================
-        public async Task<TeamWithMemberDetailsModel> GetTeamWithMemberDetailsAsync(ObjectId userId, ObjectId teamId, ObjectId requesterId)
-        {
-            if (userId != requesterId)
-            {
-                throw new Exception("Requester ID does not match user ID.");
-            }
-
-            if (!await teamRepository.UserBelongsToTeam(teamId, userId))
-            {
-                throw new Exception("User does not belong to the team.");
-            }
-
-            Team team = await teamRepository.GetTeamAsync(teamId);
-
-            List<User> members = new List<User>();
-            for (int i = 0; i < team.Members.Count; i++)
-            {
-                members.Add(await userRepository.GetUserAsync(team.Members[i].Id));
-            }
-
-            List<Event> events = new List<Event>();
-            for (int i = 0; i < team.EventTags.Count; i++)
-            {
-                if (team.EventTags[i].StartsWith("ha"))
-                {
-                    events.Add(await eventRepository.GetEventByTagAsync(team.EventTags[i]));
-                }
-            }
-
-            return BuildTeamWithMemberDetailsModel(team, members, events);
-        }
-
+        // ================================== PRIVATE METHODS BELOW ==================================
         private TeamWithMemberDetailsModel BuildTeamWithMemberDetailsModel(Team team, List<User> members, List<Event> events)
         {
             TeamWithMemberDetailsModel teamWithMemberDetailsModel = new TeamWithMemberDetailsModel

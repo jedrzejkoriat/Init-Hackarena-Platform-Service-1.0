@@ -53,19 +53,13 @@ namespace InIT_backend_02.HackArena
 
             MongoDbClient mongoDbClient = new MongoDbClient();
 
-            ILoggerFactory loggerFactory = LoggerFactory.Create(builder =>
-            {
-                builder
-                    .AddConsole()
-                    .SetMinimumLevel(LogLevel.Information); 
-            });
+            ILoggerFactory loggerFactory = LoggerFactory.Create(builder => { builder.AddConsole().SetMinimumLevel(LogLevel.Information); });
 
             IHackArenaService hackArenaService = new HackArenaService(
                 new TeamRepository(mongoDbClient.GetTeamsCollection(), loggerFactory.CreateLogger<TeamRepository>()),
                 new EventRepository(mongoDbClient.GetEventsCollection(), loggerFactory.CreateLogger<EventRepository>()),
                 new UserRepository(mongoDbClient.GetUsersCollection(), loggerFactory.CreateLogger<UserRepository>()),
                 loggerFactory.CreateLogger<HackArenaService>());
-
 
             // ============================= ENDPOINTS =============================
 
@@ -166,6 +160,29 @@ namespace InIT_backend_02.HackArena
                 }
 
                 return Results.Ok("Team created.");
+            });
+
+            // DELETE: /teams/{id}
+            api.MapDelete("/teams/{teamId}", async (HttpContext context, string teamId) =>
+            {
+                var token = context.Request.Cookies["token"];
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var requesterId = tokenValidator.UserId;
+
+                try
+                {
+                    await hackArenaService.DeleteTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message);
+                }
+
+                return Results.Ok("Team deleted.");
             });
 
             // PATCH: /teams/{id}/members/{userId}/accept-invite
@@ -308,31 +325,8 @@ namespace InIT_backend_02.HackArena
                 return Results.Ok("Team leader changed.");
             });
 
-            // DELETE: /teams/{id}
-            api.MapDelete("/teams/{teamId}", async (HttpContext context, string teamId) =>
-            {
-                var token = context.Request.Cookies["token"];
-                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-                {
-                    return Results.Unauthorized();
-                }
-
-                var requesterId = tokenValidator.UserId;
-
-                try
-                {
-                    await hackArenaService.DeleteTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
-                }
-                catch (Exception ex)
-                {
-                    return Results.Problem(ex.Message);
-                }
-
-                return Results.Ok("Team deleted.");
-            });
-
-            // PATCH: /teams/{teamId}/events/{eventId}/assign-event
-            api.MapPatch("/teams/{teamId}/events/{eventId}/assign-event", async (HttpContext context, string teamId, string eventId) =>
+            // PATCH: /teams/{teamId}/events/{eventId}/assign-to-event
+            api.MapPatch("/teams/{teamId}/events/{eventId}/assign-to-event", async (HttpContext context, string teamId, string eventId) =>
             {
                 var token = context.Request.Cookies["token"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))

@@ -18,6 +18,38 @@ namespace InIT_backend_02.HackArena.Repositories
             this.logger = logger;
         }
 
+        // =============================== GET ALL TEAMS OF USER WITH MEMBER COUNT ==================================
+        public async Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId)
+        {
+            List<Team> team = await GetUserTeamsAsync(userId);
+
+            List<UserTeamsWithCountModel> userTeamsWithCount = new List<UserTeamsWithCountModel>();
+
+            for (int i = 0; i < team.Count; i++)
+            {
+                userTeamsWithCount.Add(new UserTeamsWithCountModel { Id = team[i].Id.ToString(), Name = team[i].Name, MembersCount = team[i].Members.Count });
+            }
+
+            return userTeamsWithCount;
+        }
+
+        // =============================== GET ALL TEAMS ==================================
+        public async Task<List<Team>> GetUserTeamsAsync(ObjectId userId)
+        {
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.ElemMatch("members", Builders<BsonDocument>.Filter.Eq("_id", userId));
+            List<BsonDocument> teams = await this.teamsCollection.Find(filter).ToListAsync();
+
+            return teams.Select(bson => BsonSerializer.Deserialize<Team>(bson)).ToList();
+        }
+
+        // =============================== GET TEAM ==================================
+        public async Task<Team> GetTeamAsync(ObjectId teamId)
+        {
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", teamId);
+            BsonDocument bson = await this.teamsCollection.Find(filter).FirstOrDefaultAsync();
+            return BsonSerializer.Deserialize<Team>(bson);
+        }
+
         // =============================== CREATE TEAM ==================================
         public async Task CreateTeamAsync(CreateTeamModel createTeamModel, string leaderEmail)
         {
@@ -37,55 +69,12 @@ namespace InIT_backend_02.HackArena.Repositories
             await this.teamsCollection.InsertOneAsync(newTeam.ToBsonDocument());
         }
 
-        // ============================== CHANGE LEADER ==============================
-        public async Task ChangeLeaderAsync(ObjectId teamId, ObjectId newLeaderId)
+        // ============================== DELETE TEAM ==============================
+        public async Task DeleteTeamAsync(ObjectId teamId)
         {
             Team team = await GetTeamAsync(teamId);
-
-            int? holder = null;
-            bool success = false;
-
-            for (int i = 0; i < team.Members.Count; i++)
-            {
-                if (team.Members[i].IsLeader)
-                {
-                    holder = i;
-                }
-                else if (team.Members[i].Id == newLeaderId)
-                {
-                    if (team.Members[i].Status == Statuses.Invited)
-                    {
-                        throw new Exception("User is not accepted in the team.");
-                    }
-
-                    team.Members[i].IsLeader = true;
-                    success = true;
-                }
-            }
-
-            if (holder != null && success)
-            {
-                team.Members[holder.Value].IsLeader = false;
-            }
-
-            await UpdateTeamAsync(team);
-        }
-
-        // =============================== GET ALL TEAMS ==================================
-        public async Task<List<Team>> GetUserTeamsAsync(ObjectId userId)
-        {
-            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.ElemMatch("members", Builders<BsonDocument>.Filter.Eq("_id", userId));
-            List<BsonDocument> teams = await this.teamsCollection.Find(filter).ToListAsync();
-            
-            return teams.Select(bson => BsonSerializer.Deserialize<Team>(bson)).ToList();
-        }
-
-        // =============================== GET TEAM ==================================
-        public async Task<Team> GetTeamAsync(ObjectId teamId)
-        {
-            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", teamId);
-            BsonDocument bson = await this.teamsCollection.Find(filter).FirstOrDefaultAsync();
-            return BsonSerializer.Deserialize<Team>(bson);
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", team.Id);
+            await this.teamsCollection.DeleteOneAsync(filter);
         }
 
         // ============================== ACCEPT INVITED USER ==============================
@@ -124,7 +113,6 @@ namespace InIT_backend_02.HackArena.Repositories
                     break;
                 }
             }
-
         }
 
         // ============================== ADD NEW USER TO TEAM ==============================
@@ -135,12 +123,46 @@ namespace InIT_backend_02.HackArena.Repositories
             await UpdateTeamAsync(team);
         }
 
-        // ============================== DELETE TEAM ==============================
-        public async Task DeleteTeamAsync(ObjectId teamId)
+        // ============================== CHANGE LEADER ==============================
+        public async Task ChangeLeaderAsync(ObjectId teamId, ObjectId newLeaderId)
         {
             Team team = await GetTeamAsync(teamId);
-            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", team.Id);
-            await this.teamsCollection.DeleteOneAsync(filter);
+
+            int? holder = null;
+            bool success = false;
+
+            for (int i = 0; i < team.Members.Count; i++)
+            {
+                if (team.Members[i].IsLeader)
+                {
+                    holder = i;
+                }
+                else if (team.Members[i].Id == newLeaderId)
+                {
+                    if (team.Members[i].Status == Statuses.Invited)
+                    {
+                        throw new Exception("User is not accepted in the team.");
+                    }
+
+                    team.Members[i].IsLeader = true;
+                    success = true;
+                }
+            }
+
+            if (holder != null && success)
+            {
+                team.Members[holder.Value].IsLeader = false;
+            }
+
+            await UpdateTeamAsync(team);
+        }
+
+        // =============================== ASSIGNT TEAM TO EVENT ==================================
+        public async Task AssignTeamToEventAsync(ObjectId teamId, string eventTag)
+        {
+            Team team = await GetTeamAsync(teamId);
+            team.EventTags.Add(eventTag);
+            await UpdateTeamAsync(team);
         }
 
         // ============================== CHECK IF USER IS TEAM LEADER ==============================
@@ -155,12 +177,11 @@ namespace InIT_backend_02.HackArena.Repositories
                     return false;
                 }
             }
-
             return true;
         }
 
-        // ============================== CHECK IF USER IS IN TEAM ==============================
-        public async Task<bool> UserInTeamAsync(ObjectId requesterId)
+        // ============================== CHECK IF USER IS ACCEPTED IN ANY TEAM ==============================
+        public async Task<bool> UserAcceptedInAnyTeamAsync(ObjectId requesterId)
         {
             List<Team> teams = await GetUserTeamsAsync(requesterId);
 
@@ -178,31 +199,8 @@ namespace InIT_backend_02.HackArena.Repositories
             return false;
         }
 
-        // =============================== GET ALL TEAMS OF USER WITH MEMBER COUNT ==================================
-        public async Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId)
-        {
-            List<Team> team = await GetUserTeamsAsync(userId);
-
-            List<UserTeamsWithCountModel> userTeamsWithCount = new List<UserTeamsWithCountModel>();
-
-            for (int i = 0; i < team.Count; i++)
-            {
-                userTeamsWithCount.Add(new UserTeamsWithCountModel { Id = team[i].Id.ToString(), Name = team[i].Name, MembersCount = team[i].Members.Count });
-            }
-
-            return userTeamsWithCount;
-        }
-
-        // =============================== GET ALL TEAMS OF USER WITH MEMBER COUNT ==================================
-        public async Task AssignTeamToEventAsync(ObjectId teamId, string eventTag)
-        {
-            Team team = await GetTeamAsync(teamId);
-            team.EventTags.Add(eventTag);
-            await UpdateTeamAsync(team);
-        }
-
-        // =============================== GET ALL TEAMS OF USER WITH MEMBER COUNT ==================================
-        public async Task<bool> UserBelongsToTeam(ObjectId teamId, ObjectId userId)
+        // =============================== CHECK IF USER IS IN ANY TEAM ==================================
+        public async Task<bool> UserInAnyTeamAsync(ObjectId teamId, ObjectId userId)
         {
             Team team = await GetTeamAsync(teamId);
             for (int i = 0; i < team.Members.Count; i++)
