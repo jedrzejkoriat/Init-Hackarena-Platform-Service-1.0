@@ -15,6 +15,7 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using InIT_backend_02.HackArena.Services;
 using MongoDB.Bson;
 using Microsoft.AspNetCore.Builder;
+using AutoMapper;
 
 namespace InIT_backend_02.HackArena
 {
@@ -36,12 +37,15 @@ namespace InIT_backend_02.HackArena
                     options.AddConsoleExporter();
                 });
 
+
             builder.AddServiceDefaults();
 
             builder.Services.ConfigureHttpJsonOptions(options =>
             {
                 options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default);
             });
+
+            builder.Services.AddAutoMapper(typeof(MapperConfig));
 
             var app = builder.Build();
 
