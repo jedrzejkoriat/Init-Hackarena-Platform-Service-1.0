@@ -122,15 +122,13 @@ namespace InIT_backend_02.HackArena
             // GET: /users/{userId}/teams/{teamId}
             app.MapGet("/users/{userId}/teams/{teamId}", async (HttpContext context, string userId, string teamId) =>
             {
-                /*                var token = context.Request.Cookies["token"];
-                                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-                                {
-                                    return Results.Unauthorized();
-                                }
+                var token = context.Request.Cookies["token"];
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                {
+                    return Results.Unauthorized();
+                }
 
-                                var requesterId = tokenValidator.UserId;*/
-
-                var requesterId = context.Request.Cookies["requesterId"];
+                var requesterId = tokenValidator.UserId;
 
                 TeamWithMemberDetailsModel team = new TeamWithMemberDetailsModel();
                 try
