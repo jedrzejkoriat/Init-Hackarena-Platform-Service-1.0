@@ -79,12 +79,11 @@ namespace InIT_backend_02.HackArena
 			ILoggerFactory loggerFactory = LoggerFactory.Create(builder => { builder.AddConsole().SetMinimumLevel(LogLevel.Information); });
 
             IHackArenaService hackArenaService = new HackArenaService(
-                new TeamRepository(mongoDbClient.GetTeamsCollection(), loggerFactory.CreateLogger<TeamRepository>()),
+                new TeamRepository(mongoDbClient.GetTeamsCollection(), loggerFactory.CreateLogger<TeamRepository>(), new RegisterApiService(httpClient, registerApiUrl)),
                 new EventRepository(mongoDbClient.GetEventsCollection(), loggerFactory.CreateLogger<EventRepository>(), mapper),
                 new UserRepository(mongoDbClient.GetUsersCollection(), loggerFactory.CreateLogger<UserRepository>()),
                 loggerFactory.CreateLogger<HackArenaService>(),
-                mapper,
-                new RegisterApiService(httpClient, registerApiUrl));
+                mapper);
 
             // ============================= ENDPOINTS =============================
 
@@ -177,7 +176,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaService.CreateTeamAsync(createTeamModel, requesterEmail, ObjectId.Parse(requesterId));
+                    await hackArenaService.CreateTeamAsync(createTeamModel, requesterEmail, ObjectId.Parse(requesterId), token);
                 } 
                 catch (Exception ex)
                 {
@@ -317,7 +316,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    await hackArenaService.AddUserAsync(ObjectId.Parse(teamId), addUserModel.Email, ObjectId.Parse(requesterId));
+                    await hackArenaService.AddUserAsync(ObjectId.Parse(teamId), addUserModel.Email, ObjectId.Parse(requesterId), token);
                 }
                 catch (Exception ex)
                 {

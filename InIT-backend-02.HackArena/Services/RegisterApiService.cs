@@ -18,18 +18,18 @@ namespace InIT_backend_02.HackArena.Services
 			this.registerApiUrl = registerApiUrl;
 		}
 
-		public async Task<ObjectId> GetUserIdByEmailAsync(string email)
+		public async Task<ObjectId> GetUserIdByEmailAsync(string email, string token)
 		{
 			var request = new HttpRequestMessage(HttpMethod.Get, this.registerApiUrl + "/register/user/email/" + email);
 
-			request.Headers.Add("Cookie", "jwt"); //TODO
+			request.Headers.Add("Cookie", $"jwt={token}");
 
 			var response = await httpClient.SendAsync(request);
 			var results = await response.Content.ReadAsStringAsync();
 
-			//TODO process response
+			GetUserModel json = JsonSerializer.Deserialize<GetUserModel>(results);
 
-			return ObjectId.Parse(""); // TODO get objectId
+			return ObjectId.Parse(json.Id);
 		}
 
 		public async Task CreateNewUserAsync(string email, ObjectId teamId, string teamName)
@@ -43,7 +43,6 @@ namespace InIT_backend_02.HackArena.Services
 			var json = JsonSerializer.Serialize(model);
 
 			request.Content = new StringContent(json, Encoding.UTF8, "application/json");
-
 
 			var response = await httpClient.SendAsync(request);
 			var result = await response.Content.ReadAsStringAsync();

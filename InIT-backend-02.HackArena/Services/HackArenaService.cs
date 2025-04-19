@@ -14,21 +14,18 @@ namespace InIT_backend_02.HackArena.Services
         private readonly IUserRepository userRepository;
         private readonly ILogger<HackArenaService> logger;
         private readonly IMapper mapper;
-		private readonly IRegisterApiService registerApiService;
 
 		public HackArenaService(ITeamRepository teamRepository, 
             IEventRepository eventRepository, 
             IUserRepository userRepository, 
             ILogger<HackArenaService> logger, 
-            IMapper mapper,
-            IRegisterApiService registerApiService)
+            IMapper mapper)
         {
             this.teamRepository = teamRepository;
             this.eventRepository = eventRepository;
             this.userRepository = userRepository;
             this.logger = logger;
             this.mapper = mapper;
-			this.registerApiService = registerApiService;
 		}
 
         // =============================== GET ALL USER TEAMS WITH MEMBER COUNT ==================================
@@ -78,14 +75,14 @@ namespace InIT_backend_02.HackArena.Services
         }
 
         // =============================== CREATE TEAM ==================================
-        public async Task CreateTeamAsync(CreateTeamModel createTeamModel, string leaderEmail, ObjectId requesterId)
+        public async Task CreateTeamAsync(CreateTeamModel createTeamModel, string leaderEmail, ObjectId requesterId, string token)
         {
             if (await teamRepository.UserAcceptedInAnyTeamAsync(requesterId))
             {
                 throw new Exception("User trying to create the team is already in another team.");
             }
 
-            await teamRepository.CreateTeamAsync(createTeamModel, leaderEmail);
+            await teamRepository.CreateTeamAsync(createTeamModel, leaderEmail, token);
         }
 
         // ============================== DELETE TEAM ==============================
@@ -148,7 +145,7 @@ namespace InIT_backend_02.HackArena.Services
         }
 
         // =============================== ADD USER ==================================
-        public async Task AddUserAsync(ObjectId teamId, string email, ObjectId requesterId)
+        public async Task AddUserAsync(ObjectId teamId, string email, ObjectId requesterId, string token)
         {
             if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
             {
@@ -162,7 +159,7 @@ namespace InIT_backend_02.HackArena.Services
                 throw new Exception("Team is already full.");
             }
 
-            await teamRepository.AddUserAsync(teamId, email);
+            await teamRepository.AddUserAsync(teamId, email, token);
         }
 
         // ============================== CHANGE LEADER ==============================

@@ -8,11 +8,11 @@ namespace InIT_backend_02.HackArena.Contracts
     public interface IHackArenaService
     {
         Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId);
-        Task CreateTeamAsync(CreateTeamModel createTeamModel, string requesterEmail, ObjectId requesterId);
+        Task CreateTeamAsync(CreateTeamModel createTeamModel, string requesterEmail, ObjectId requesterId, string token);
         Task AcceptInviteAsync(ObjectId teamId, ObjectId userId, ObjectId requesterId);
         Task DeclineTeamAsync(ObjectId teamId, ObjectId userId, ObjectId requesterId);
         Task RemoveUserFromTeamAsync(ObjectId teamId, ObjectId userId, ObjectId requesterId);
-        Task AddUserAsync(ObjectId teamId, string email, ObjectId requesterId);
+        Task AddUserAsync(ObjectId teamId, string email, ObjectId requesterId, string token);
         Task ChangeLeaderAsync(ObjectId teamId, ObjectId newLeaderId, ObjectId requesterId);
         Task DeleteTeamAsync(ObjectId teamId, ObjectId requesterId);
         Task AssignTeamToEventAsync(ObjectId teamId, ObjectId eventId, ObjectId requesterId);

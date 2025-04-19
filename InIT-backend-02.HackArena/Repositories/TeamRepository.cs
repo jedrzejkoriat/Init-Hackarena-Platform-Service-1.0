@@ -12,11 +12,14 @@ namespace InIT_backend_02.HackArena.Repositories
     {
         private readonly IMongoCollection<BsonDocument> teamsCollection;
         private readonly ILogger<TeamRepository> logger;
-        public TeamRepository(IMongoCollection<BsonDocument> teamsCollection, ILogger<TeamRepository> logger)
+		private readonly IRegisterApiService registerApiService;
+
+		public TeamRepository(IMongoCollection<BsonDocument> teamsCollection, ILogger<TeamRepository> logger, IRegisterApiService registerApiService)
         {
             this.teamsCollection = teamsCollection;
             this.logger = logger;
-        }
+			this.registerApiService = registerApiService;
+		}
 
         // =============================== GET ALL TEAMS OF USER WITH MEMBER COUNT ==================================
         public async Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId)
@@ -51,7 +54,7 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // =============================== CREATE TEAM ==================================
-        public async Task CreateTeamAsync(CreateTeamModel createTeamModel, string leaderEmail)
+        public async Task CreateTeamAsync(CreateTeamModel createTeamModel, string leaderEmail, string token)
         {
             Team newTeam = new Team { Id = ObjectId.GenerateNewId(), Name = createTeamModel.TeamName, Members = new List<Member>(), EventTags = new List<string>() };
 
@@ -60,11 +63,11 @@ namespace InIT_backend_02.HackArena.Repositories
                 newTeam.EventTags.Add(createTeamModel.EventTag);
             }
 
-            newTeam.Members.Add(CreateNewMember(true, leaderEmail));
+            newTeam.Members.Add(await CreateNewMember(true, leaderEmail, token, newTeam.Id, createTeamModel.TeamName));
 
             for (int i = 0; i < createTeamModel.Emails.Count; i++)
             {
-                newTeam.Members.Add(CreateNewMember(false, createTeamModel.Emails[i]));
+                newTeam.Members.Add(await CreateNewMember(false, createTeamModel.Emails[i], token, newTeam.Id, createTeamModel.TeamName));
             }
             await this.teamsCollection.InsertOneAsync(newTeam.ToBsonDocument());
         }
@@ -116,10 +119,10 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // ============================== ADD NEW USER TO TEAM ==============================
-        public async Task AddUserAsync(ObjectId teamId, string email)
+        public async Task AddUserAsync(ObjectId teamId, string email, string token)
         {
             Team team = await GetTeamAsync(teamId);
-            team.Members.Add(CreateNewMember(false, email));
+            team.Members.Add(await CreateNewMember(false, email, token, team.Id, team.Name));
             await UpdateTeamAsync(team);
         }
 
@@ -224,11 +227,21 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // ============================== CREATE NEW MEMBER ==============================
-        private Member CreateNewMember(bool isLeader, string email)
+        private async Task<Member> CreateNewMember(bool isLeader, string email, string token, ObjectId teamId, string teamName)
         {
-            Member member = new Member
+            ObjectId? userId = await this.registerApiService.GetUserIdByEmailAsync(email, token);
+            
+            if (userId == null)
             {
-                Id = ObjectId.GenerateNewId(),// TODO: (GetResponseWithObjectId from register service) ObjectId leaderId = await GetUserFromRegisterService(leaderEmail);
+                await this.registerApiService.CreateNewUserAsync(email, teamId, teamName);
+            }
+
+            userId = await this.registerApiService.GetUserIdByEmailAsync(email, token);
+
+
+			Member member = new Member
+            {
+                Id = userId.Value,
                 IsLeader = isLeader,
                 Status = isLeader ? Statuses.Accepted : Statuses.Invited
             };

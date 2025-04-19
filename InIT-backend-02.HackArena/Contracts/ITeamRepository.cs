@@ -6,11 +6,11 @@ namespace InIT_backend_02.HackArena.Contracts
 {
     public interface ITeamRepository
     {
-        Task CreateTeamAsync(CreateTeamModel newTeam, string leaderEmail);
+        Task CreateTeamAsync(CreateTeamModel newTeam, string leaderEmail, string token);
         Task ChangeLeaderAsync(ObjectId teamId, ObjectId newLeaderId);
         Task AcceptUserAsync(ObjectId teamId, ObjectId userId);
         Task RemoveUserAsync(ObjectId teamId, ObjectId userId);
-        Task AddUserAsync(ObjectId teamId, string email);
+        Task AddUserAsync(ObjectId teamId, string email, string token);
         Task DeleteTeamAsync(ObjectId teamId);
         Task<List<Team>> GetUserTeamsAsync(ObjectId userId);
         Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId);

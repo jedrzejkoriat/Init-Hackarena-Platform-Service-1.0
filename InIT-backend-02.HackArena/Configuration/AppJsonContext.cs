@@ -24,6 +24,8 @@ namespace InIT_backend_02.HackArena.Configuration
     [JsonSerializable(typeof(List<TeamWithMemberDetailsModel>))]
 	[JsonSerializable(typeof(CreateNewUserModel))]
 	[JsonSerializable(typeof(List<CreateNewUserModel>))]
+	[JsonSerializable(typeof(GetUserModel))]
+	[JsonSerializable(typeof(List<GetUserModel>))]
 	public partial class AppJsonContext : JsonSerializerContext
     {
     }
