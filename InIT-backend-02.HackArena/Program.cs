@@ -49,11 +49,25 @@ namespace InIT_backend_02.HackArena
 
             app.MapDefaultEndpoints();
 
-            // ============================= SERVICES =============================
+			// ============================= SERVICES =============================
 
-            JwtTokenValidationService tokenValidator = new JwtTokenValidationService();
 
-            MongoDbClient mongoDbClient = new MongoDbClient();
+			var configuration = new ConfigurationBuilder()
+				.SetBasePath(Directory.GetCurrentDirectory())
+				.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+				.AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json", optional: true)
+				.Build();
+
+
+
+			string jwtSecretKey = configuration.GetSection("JwtConfig")["SecretKey"];
+			TokenValidationService tokenValidator = new TokenValidationService(jwtSecretKey);
+
+			string mongoDbConnectionString = configuration.GetConnectionString("DefaultConnection");
+			MongoDbClient mongoDbClient = new MongoDbClient(mongoDbConnectionString);
+
+            string registerApiUrl = configuration.GetSection("RegisterApiConfig")["Url"];
+            HttpClient httpClient = new HttpClient();
 
             var config = new MapperConfiguration(cfg =>
             {
@@ -62,14 +76,15 @@ namespace InIT_backend_02.HackArena
 
             IMapper mapper = config.CreateMapper();
 
-            ILoggerFactory loggerFactory = LoggerFactory.Create(builder => { builder.AddConsole().SetMinimumLevel(LogLevel.Information); });
+			ILoggerFactory loggerFactory = LoggerFactory.Create(builder => { builder.AddConsole().SetMinimumLevel(LogLevel.Information); });
 
             IHackArenaService hackArenaService = new HackArenaService(
                 new TeamRepository(mongoDbClient.GetTeamsCollection(), loggerFactory.CreateLogger<TeamRepository>()),
                 new EventRepository(mongoDbClient.GetEventsCollection(), loggerFactory.CreateLogger<EventRepository>(), mapper),
                 new UserRepository(mongoDbClient.GetUsersCollection(), loggerFactory.CreateLogger<UserRepository>()),
                 loggerFactory.CreateLogger<HackArenaService>(),
-                mapper);
+                mapper,
+                new RegisterApiService(httpClient, registerApiUrl));
 
             // ============================= ENDPOINTS =============================
 
@@ -359,12 +374,12 @@ namespace InIT_backend_02.HackArena
 
             app.Run();
 
-            /* 
+			/* 
              * TODO:
              * -OBJECTID FROM REGISTERDB
-             * -LOGGER
              * -SECRETKEY
+             * -LOGGER
              */
-        }
-    }
+		}
+	}
 }

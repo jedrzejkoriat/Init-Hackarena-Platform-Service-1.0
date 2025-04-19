@@ -14,15 +14,22 @@ namespace InIT_backend_02.HackArena.Services
         private readonly IUserRepository userRepository;
         private readonly ILogger<HackArenaService> logger;
         private readonly IMapper mapper;
+		private readonly IRegisterApiService registerApiService;
 
-        public HackArenaService(ITeamRepository teamRepository, IEventRepository eventRepository, IUserRepository userRepository, ILogger<HackArenaService> logger, IMapper mapper)
+		public HackArenaService(ITeamRepository teamRepository, 
+            IEventRepository eventRepository, 
+            IUserRepository userRepository, 
+            ILogger<HackArenaService> logger, 
+            IMapper mapper,
+            IRegisterApiService registerApiService)
         {
             this.teamRepository = teamRepository;
             this.eventRepository = eventRepository;
             this.userRepository = userRepository;
             this.logger = logger;
             this.mapper = mapper;
-        }
+			this.registerApiService = registerApiService;
+		}
 
         // =============================== GET ALL USER TEAMS WITH MEMBER COUNT ==================================
         public async Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId)

@@ -14,16 +14,8 @@ namespace InIT_backend_02.HackArena.Data.Configuration
         private readonly IMongoDatabase usersDatabase;
         private readonly IMongoCollection<BsonDocument> usersCollection;
 
-		public MongoDbClient()
+		public MongoDbClient(string connectionString)
         {
-            var configuration = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory())
-                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json", optional: true)
-                .Build();
-
-            string connectionString = configuration.GetConnectionString("DefaultConnection");
-
             MongoClient client = new MongoClient(connectionString);
             this.teamsDatabase = client.GetDatabase("INIT-HackArena");
             this.teamsCollection = this.teamsDatabase.GetCollection<BsonDocument>("Teams");

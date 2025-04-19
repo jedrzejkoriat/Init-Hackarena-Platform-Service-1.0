@@ -1,0 +1,52 @@
+﻿using InIT_backend_02.HackArena.Contracts;
+using InIT_backend_02.HackArena.Models;
+using MongoDB.Bson;
+using System.Text;
+using System.Text.Json;
+using static System.Net.WebRequestMethods;
+
+namespace InIT_backend_02.HackArena.Services
+{
+	public class RegisterApiService : IRegisterApiService
+	{
+		private readonly HttpClient httpClient;
+		private readonly string registerApiUrl;
+
+		public RegisterApiService(HttpClient httpClient, string registerApiUrl)
+		{
+			this.httpClient = httpClient;
+			this.registerApiUrl = registerApiUrl;
+		}
+
+		public async Task<ObjectId> GetUserIdByEmailAsync(string email)
+		{
+			var request = new HttpRequestMessage(HttpMethod.Get, this.registerApiUrl + "/register/user/email/" + email);
+
+			request.Headers.Add("Cookie", "jwt"); //TODO
+
+			var response = await httpClient.SendAsync(request);
+			var results = await response.Content.ReadAsStringAsync();
+
+			//TODO process response
+
+			return ObjectId.Parse(""); // TODO get objectId
+		}
+
+		public async Task CreateNewUserAsync(string email, ObjectId teamId, string teamName)
+		{
+			var request = new HttpRequestMessage(HttpMethod.Post, this.registerApiUrl + "/register/team/invitation");
+
+			request.Headers.Add("INIT-API-KEY", "ApiKey");
+
+
+			CreateNewUserModel model = new CreateNewUserModel { Email = email, TeamId = teamId.ToString(), TeamName = teamName };
+			var json = JsonSerializer.Serialize(model);
+
+			request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+
+
+			var response = await httpClient.SendAsync(request);
+			var result = await response.Content.ReadAsStringAsync();
+		}
+	}
+}

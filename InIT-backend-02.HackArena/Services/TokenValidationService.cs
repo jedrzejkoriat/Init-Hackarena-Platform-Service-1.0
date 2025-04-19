@@ -4,24 +4,22 @@ using System.Text;
 
 namespace InIT_backend_02.HackArena.Services
 {
-    public class JwtTokenValidationService
+    public class TokenValidationService
     {
-        public string? UserId { get; set; } = null;
+		private readonly string secretKey;
+		public string? UserId { get; set; } = null;
         public string? Email { get; set; } = null;
+        public TokenValidationService (string secretKey)
+        {
+			this.secretKey = secretKey;
+		}
+
         public bool ValidateToken(string token)
         {
-            var configuration = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory()) // zapewnia, że znajdziesz plik w aktualnym katalogu
-                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json", optional: true) // dla dev/produkcji
-                .Build();
-
-            string secretKey = configuration.GetSection("JwtConfig")["SecretKey"];
-
             try
             {
                 var tokenHandler = new JwtSecurityTokenHandler();
-                var key = Encoding.UTF8.GetBytes(secretKey);
+                var key = Encoding.UTF8.GetBytes(this.secretKey);
 
                 var parameters = new TokenValidationParameters
                 {
