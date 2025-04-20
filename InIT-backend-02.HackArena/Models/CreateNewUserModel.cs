@@ -2,16 +2,13 @@
 
 namespace InIT_backend_02.HackArena.Models
 {
-	[JsonSourceGenerationOptions(WriteIndented = true)]
-	[JsonSerializable(typeof(CreateNewUserModel))]
-	[JsonSerializable(typeof(List<CreateNewUserModel>))]
 	public class CreateNewUserModel
 	{
 		[JsonPropertyName("email")]
-		public string Email { get; set; }
+		public string? Email { get; set; }
 		[JsonPropertyName("teamId")]
-		public string TeamId { get; set; }
+		public string? TeamId { get; set; }
 		[JsonPropertyName("teamName")]
-		public string TeamName { get; set; }
+		public string? TeamName { get; set; }
 	}
 }

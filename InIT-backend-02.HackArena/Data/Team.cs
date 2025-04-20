@@ -4,9 +4,6 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace InIT_backend_02.HackArena.Data
 {
-    [JsonSourceGenerationOptions(WriteIndented = true)]
-    [JsonSerializable(typeof(Team))]
-    [JsonSerializable(typeof(List<Team>))]
     public class Team
     {
         [BsonId]
@@ -17,15 +14,15 @@ namespace InIT_backend_02.HackArena.Data
 
         [BsonElement("name")]
         [JsonPropertyName("name")]
-        public string Name { get; set; }
+        public string? Name { get; set; }
 
         [BsonElement("members")]
         [JsonPropertyName("members")]
-        public List<Member> Members { get; set; }
+        public List<Member> Members { get; set; } = new List<Member>();
 
         [BsonElement("events")]
         [JsonPropertyName("events")]
-        public List<string> EventTags { get; set; }
+        public List<string> EventTags { get; set; } = new List<string>();
     }
 
     public class Member
@@ -42,6 +39,6 @@ namespace InIT_backend_02.HackArena.Data
 
         [BsonElement("status")]
         [JsonPropertyName("status")]
-        public string Status { get; set; }
+        public string? Status { get; set; }
     }
 }

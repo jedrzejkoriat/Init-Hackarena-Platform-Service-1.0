@@ -5,9 +5,6 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace InIT_backend_02.HackArena.Models
 {
-    [JsonSourceGenerationOptions(WriteIndented = true)]
-    [JsonSerializable(typeof(IncomingAndEndedEvents))]
-    [JsonSerializable(typeof(List<IncomingAndEndedEvents>))]
     public class IncomingAndEndedEvents
     {
         [JsonPropertyName("incoming")]
@@ -19,18 +16,18 @@ namespace InIT_backend_02.HackArena.Models
     public class NameDataModel
     {
         [JsonPropertyName("text")]
-        public string Text { get; set; }
+        public string? Text { get; set; }
         [JsonPropertyName("url")]
-        public string Url { get; set; }
+        public string? Url { get; set; }
     }
 
     public class EventsModel
     {
         [JsonPropertyName("_id")]
-        public string Id { get; set; }
+        public string? Id { get; set; }
         [JsonPropertyName("name")]
         public NameDataModel Name { get; set; } = new NameDataModel();
         [JsonPropertyName("thumbnail")]
-        public string Thumbnail { get; set; }
+        public string? Thumbnail { get; set; }
     }
 }

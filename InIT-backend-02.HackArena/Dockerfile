@@ -13,7 +13,7 @@ RUN dotnet restore "InIT-backend-02.HackArena.csproj"
 COPY . .
 
 # Publikuj z AOT
-RUN dotnet publish "InIT-backend-02.HackArena.csproj" -c Release -p:PublishAot=true -o /app/publish
+RUN dotnet publish "InIT-backend-02.HackArena.csproj" -c Debug -o /app/publish
 
 # Etap runtime
 FROM mcr.microsoft.com/dotnet/runtime-deps:8.0

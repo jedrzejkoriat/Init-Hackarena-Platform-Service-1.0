@@ -10,9 +10,6 @@ namespace InIT_backend_02.HackArena.Data
     using System.Collections.Generic;
     using System.Text.Json.Serialization;
 
-    [JsonSourceGenerationOptions(WriteIndented = true)]
-    [JsonSerializable(typeof(Event))]
-    [JsonSerializable(typeof(List<Event>))]
     public class Event
     {
         [BsonId]
@@ -22,46 +19,46 @@ namespace InIT_backend_02.HackArena.Data
 
         [BsonElement("eventTag")]
         [JsonPropertyName("eventTag")]
-        public string EventTag { get; set; }
+        public string? EventTag { get; set; }
 
         [BsonElement("name")]
         [JsonPropertyName("name")]
-        public NameData Name { get; set; }
+        public NameData Name { get; set; } = new NameData();
 
         [BsonElement("thumbnail")]
         [JsonPropertyName("thumbnail")]
-        public string Thumbnail { get; set; }
+        public string? Thumbnail { get; set; }
 
         [BsonElement("registration")]
         [JsonPropertyName("registration")]
-        public RegistrationData Registration { get; set; }
+        public RegistrationData Registration { get; set; } = new RegistrationData();
 
         [BsonElement("description")]
         [JsonPropertyName("description")]
-        public string Description { get; set; }
+        public string? Description { get; set; }
 
         [BsonElement("color")]
         [JsonPropertyName("color")]
-        public string Color { get; set; }
+        public string? Color { get; set; }
 
         [BsonElement("eventLogo")]
         [JsonPropertyName("eventLogo")]
-        public string EventLogo { get; set; }
+        public string? EventLogo { get; set; }
 
         [BsonElement("timeDate")]
         [JsonPropertyName("timeDate")]
-        public TimeData TimeDate { get; set; }
+        public TimeData TimeDate { get; set; } = new TimeData();
     }
 
     public class NameData
     {
         [BsonElement("url")]
         [JsonPropertyName("url")]
-        public string Url { get; set; }
+        public string? Url { get; set; }
 
         [BsonElement("text")]
         [JsonPropertyName("text")]
-        public string Text { get; set; }
+        public string? Text { get; set; }
     }
 
     public class RegistrationData
@@ -72,7 +69,7 @@ namespace InIT_backend_02.HackArena.Data
 
         [BsonElement("url")]
         [JsonPropertyName("url")]
-        public string Url { get; set; }
+        public string? Url { get; set; }
     }
 
     public class TimeData
