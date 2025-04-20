@@ -4,9 +4,6 @@ using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Data.Configuration;
 using InIT_backend_02.HackArena.Models;
 using InIT_backend_02.HackArena.Repositories;
-using OpenTelemetry.Extensions.Hosting;
-using OpenTelemetry.Logs;
-using OpenTelemetry.Resources;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -28,26 +25,12 @@ namespace InIT_backend_02.HackArena
 
             var builder = WebApplication.CreateSlimBuilder(args);
 
-            builder.Logging
-                .ClearProviders()
-                .AddConsole()
-                .AddDebug()
-                .AddOpenTelemetry(options =>
-                {
-                    options.AddConsoleExporter();
-                });
-
-
-            builder.AddServiceDefaults();
-
             builder.Services.ConfigureHttpJsonOptions(options =>
             {
                 options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default);
             });
 
             var app = builder.Build();
-
-            app.MapDefaultEndpoints();
 
 			// ============================= SERVICES =============================
 

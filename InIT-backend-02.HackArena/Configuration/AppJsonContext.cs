@@ -1,6 +1,7 @@
 ﻿using System.Text.Json.Serialization;
 using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace InIT_backend_02.HackArena.Configuration
 {
@@ -26,6 +27,7 @@ namespace InIT_backend_02.HackArena.Configuration
 	[JsonSerializable(typeof(List<CreateNewUserModel>))]
 	[JsonSerializable(typeof(GetUserModel))]
 	[JsonSerializable(typeof(List<GetUserModel>))]
+	[JsonSerializable(typeof(ProblemDetails))]
 	public partial class AppJsonContext : JsonSerializerContext
     {
     }

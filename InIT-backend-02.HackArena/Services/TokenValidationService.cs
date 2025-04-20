@@ -38,7 +38,7 @@ namespace InIT_backend_02.HackArena.Services
             }
             catch (Exception)
             {
-                return false;
+                throw new Exception("User not authorized.");
             }
         }
     }

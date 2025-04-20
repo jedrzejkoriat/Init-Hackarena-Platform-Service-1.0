@@ -1,7 +1,4 @@
-﻿using OpenTelemetry.Logs;
-using OpenTelemetry.Resources;
-
-namespace InIT_backend_02.HackArena.Configuration
+﻿namespace InIT_backend_02.HackArena.Configuration
 {
     public static partial class LoggerExtensions
     {

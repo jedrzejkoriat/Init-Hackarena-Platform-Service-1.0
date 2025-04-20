@@ -7,17 +7,12 @@
     <RootNamespace>InIT_backend_02.HackArena</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
     <PublishAot>true</PublishAot>
-	  <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="AutoMapper" Version="14.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.15" />
     <PackageReference Include="MongoDB.Driver" Version="3.3.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\InIT-backend-02.HackArena.ServiceDefaults\InIT-backend-02.HackArena.ServiceDefaults.csproj" />
   </ItemGroup>
 
 </Project>
