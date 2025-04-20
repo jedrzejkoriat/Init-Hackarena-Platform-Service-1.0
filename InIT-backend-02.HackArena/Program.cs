@@ -68,6 +68,12 @@ namespace InIT_backend_02.HackArena
                 throw new Exception("INIT_REGISTER_API_URL is not set.");
             }
 
+            string apiKey = Environment.GetEnvironmentVariable("INIT_API_KEY");
+            if (apiKey.IsNullOrEmpty())
+            {
+                throw new Exception("INIT_API_KEY is not set.");
+            }
+
             var config = new MapperConfiguration(cfg =>
             {
                 cfg.AddProfile<MapperConfig>();
@@ -84,7 +90,8 @@ namespace InIT_backend_02.HackArena
                     new RegisterApiService(
                         new HttpClient(),
                         registerApiUrl,
-                        loggerFactory.CreateLogger<RegisterApiService>()
+                        loggerFactory.CreateLogger<RegisterApiService>(),
+                        apiKey
                     )
                 ),
                 new EventRepository(

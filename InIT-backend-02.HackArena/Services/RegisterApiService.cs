@@ -13,11 +13,14 @@ namespace InIT_backend_02.HackArena.Services
 		private readonly HttpClient httpClient;
 		private readonly string registerApiUrl;
 		private readonly ILogger<RegisterApiService> logger;
-		public RegisterApiService(HttpClient httpClient, string registerApiUrl, ILogger<RegisterApiService> logger)
+		private readonly string apiKey;
+
+		public RegisterApiService(HttpClient httpClient, string registerApiUrl, ILogger<RegisterApiService> logger, string apiKey)
 		{
 			this.httpClient = httpClient;
 			this.registerApiUrl = registerApiUrl;
 			this.logger = logger;
+			this.apiKey = apiKey;
 		}
 
 		public async Task<ObjectId> GetUserIdByEmailAsync(string email, string token)
@@ -38,7 +41,7 @@ namespace InIT_backend_02.HackArena.Services
 		  {
 			var request = new HttpRequestMessage(HttpMethod.Post, this.registerApiUrl + "/register/team/invitation");
 
-			request.Headers.Add("INIT-API-KEY", "ApiKey");
+			request.Headers.Add("INIT-API-KEY", this.apiKey);
 
 
 			CreateNewUserModel model = new CreateNewUserModel { Email = email, TeamId = teamId.ToString(), TeamName = teamName };
