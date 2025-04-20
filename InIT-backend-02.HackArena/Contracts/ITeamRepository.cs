@@ -19,5 +19,7 @@ namespace InIT_backend_02.HackArena.Contracts
         Task<bool> UserAcceptedInAnyTeamAsync(ObjectId requesterId);
         Task AssignTeamToEventAsync(ObjectId teamId, string eventTag);
         Task<bool> UserInAnyTeamAsync(ObjectId teamId, ObjectId userId);
-    }
+        Task CreateTeamSignedOutAsync(CreateTeamModel createTeamModel);
+
+	}
 }

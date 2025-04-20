@@ -206,29 +206,30 @@ namespace InIT_backend_02.HackArena
                 var token = context.Request.Cookies["jwt"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
                 {
-                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-                    return Results.Unauthorized();
+                    startupLogger.LogWarning("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    await hackArenaService.CreateTeamSignedOutAsync(createTeamModel);
                 }
-
-                var requesterId = tokenValidator.UserId;
-                var requesterEmail = tokenValidator.Email;
-
-                try
-                {
-                    await hackArenaService.CreateTeamAsync(createTeamModel, requesterEmail, ObjectId.Parse(requesterId), token);
-                }
-                catch (Exception ex)
-                {
-                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
-                    return Results.Problem(ex.Message);
-                }
+                else
+				{
+					var requesterId = tokenValidator.UserId;
+					var requesterEmail = tokenValidator.Email;
+					try
+					{
+						await hackArenaService.CreateTeamAsync(createTeamModel, requesterEmail, ObjectId.Parse(requesterId), token);
+					}
+					catch (Exception ex)
+					{
+						startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+						return Results.Problem(ex.Message);
+					}
+				}
 
                 startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
                 return Results.Ok("Team created.");
             });
 
-            // DELETE: /teams/{id}
-            api.MapDelete("/teams/{teamId}", async (HttpContext context, string teamId) =>
+			// DELETE: /teams/{id}
+			api.MapDelete("/teams/{teamId}", async (HttpContext context, string teamId) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 

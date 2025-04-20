@@ -83,10 +83,16 @@ namespace InIT_backend_02.HackArena.Services
             }
 
             await teamRepository.CreateTeamAsync(createTeamModel, leaderEmail, token);
-        }
+		}
 
-        // ============================== DELETE TEAM ==============================
-        public async Task DeleteTeamAsync(ObjectId teamId, ObjectId requesterId)
+		// =============================== CREATE TEAM SIGNED OUT ==================================
+		public async Task CreateTeamSignedOutAsync(CreateTeamModel createTeamModel)
+		{
+			await teamRepository.CreateTeamSignedOutAsync(createTeamModel);
+		}
+
+		// ============================== DELETE TEAM ==============================
+		public async Task DeleteTeamAsync(ObjectId teamId, ObjectId requesterId)
         {
             if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
             {
@@ -216,5 +222,5 @@ namespace InIT_backend_02.HackArena.Services
 
             return teamWithMemberDetailsModel;
         }
-    }
+	}
 }
