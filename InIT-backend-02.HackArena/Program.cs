@@ -37,7 +37,17 @@ namespace InIT_backend_02.HackArena
 				.AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json", optional: true)
 			.Build();
 
-			builder.WebHost.UseUrls("http://0.0.0.0:5000");
+			string port = configuration.GetValue<string>("port");
+
+			if (!port.IsNullOrEmpty())
+			{
+				builder.WebHost.UseUrls("http://0.0.0.0:" + port);
+			}
+			else
+			{
+				builder.WebHost.UseUrls("http://0.0.0.0:5276");
+			}	
+
 
 			builder.Logging.ClearProviders();
 			builder.Logging.AddConsole();
