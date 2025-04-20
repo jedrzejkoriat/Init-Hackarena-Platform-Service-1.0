@@ -154,7 +154,7 @@ namespace InIT_backend_02.HackArena.Services
 
             Team team = await teamRepository.GetTeamAsync(teamId);
 
-            if (team.Members.Count > 2)
+            if (team.Members.Count >= 3)
             {
                 throw new Exception("Team is already full.");
             }

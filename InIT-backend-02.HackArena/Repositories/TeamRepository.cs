@@ -61,15 +61,30 @@ namespace InIT_backend_02.HackArena.Repositories
             if (createTeamModel.EventTag != null)
             {
                 newTeam.EventTags.Add(createTeamModel.EventTag);
-            }
+            } 
 
             newTeam.Members.Add(await CreateNewMember(true, leaderEmail, token, newTeam.Id, createTeamModel.TeamName));
 
             for (int i = 0; i < createTeamModel.Emails.Count; i++)
             {
-                newTeam.Members.Add(await CreateNewMember(false, createTeamModel.Emails[i], token, newTeam.Id, createTeamModel.TeamName));
-            }
-            await this.teamsCollection.InsertOneAsync(newTeam.ToBsonDocument());
+                Member newMember = await CreateNewMember(false, createTeamModel.Emails[i], token, newTeam.Id, createTeamModel.TeamName);
+
+                if (newTeam.Members.Any(m => m.Id == newMember.Id))
+                {
+                    continue;
+                }
+                else
+				{
+					newTeam.Members.Add(newMember);
+				}
+			}
+
+			if (newTeam.Members.Count > 3)
+			{
+				throw new Exception("Team size has been exceeded.");
+			}
+
+			await this.teamsCollection.InsertOneAsync(newTeam.ToBsonDocument());
         }
 
         // ============================== DELETE TEAM ==============================
@@ -122,8 +137,22 @@ namespace InIT_backend_02.HackArena.Repositories
         public async Task AddUserAsync(ObjectId teamId, string email, string token)
         {
             Team team = await GetTeamAsync(teamId);
-            team.Members.Add(await CreateNewMember(false, email, token, team.Id, team.Name));
-            await UpdateTeamAsync(team);
+
+            Member newMember = await CreateNewMember(false, email, token, team.Id, team.Name);
+			if (team.Members.Any(m => m.Id == newMember.Id))
+			{
+                throw new Exception("This user is already added to team");
+			}
+			else
+			{
+				team.Members.Add(newMember);
+			}
+
+            if (team.Members.Count > 3)
+            {
+                throw new Exception("Team size has been exceeded.");
+            }
+			await UpdateTeamAsync(team);
         }
 
         // ============================== CHANGE LEADER ==============================
@@ -230,6 +259,8 @@ namespace InIT_backend_02.HackArena.Repositories
         private async Task<Member> CreateNewMember(bool isLeader, string email, string token, ObjectId teamId, string teamName)
         {
             ObjectId? userId = await this.registerApiService.CreateNewUserAsync(email, teamId, teamName);
+
+
 
 			Member member = new Member
             {
