@@ -25,14 +25,14 @@ namespace InIT_backend_02.HackArena.Services
                 {
                     ValidateIssuer = false,
                     ValidateAudience = false,
-                    ValidateLifetime = true,
+                    ValidateLifetime = false,
                     IssuerSigningKey = new SymmetricSecurityKey(key)
                 };
 
                 var principal = tokenHandler.ValidateToken(token, parameters, out var validatedToken);
 
-                UserId = principal.FindFirst("userId")?.Value;
-                Email = principal.FindFirst("email")?.Value;
+                UserId = principal.FindFirst("id")?.Value;
+                Email = principal.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress")?.Value;
 
                 return true;
             }

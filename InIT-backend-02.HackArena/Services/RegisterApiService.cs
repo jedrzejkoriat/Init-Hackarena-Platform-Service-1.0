@@ -1,4 +1,5 @@
-﻿using InIT_backend_02.HackArena.Contracts;
+﻿using InIT_backend_02.HackArena.Configuration;
+using InIT_backend_02.HackArena.Contracts;
 using InIT_backend_02.HackArena.Models;
 using MongoDB.Bson;
 using System.Text;
@@ -29,23 +30,27 @@ namespace InIT_backend_02.HackArena.Services
 
 			GetUserModel json = JsonSerializer.Deserialize<GetUserModel>(results);
 
-			return ObjectId.Parse(json.Id);
+			return ObjectId.Parse(json.UserId);
 		}
 
-		public async Task CreateNewUserAsync(string email, ObjectId teamId, string teamName)
-		{
+		public async Task<ObjectId> CreateNewUserAsync(string email, ObjectId teamId, string teamName)
+		  {
 			var request = new HttpRequestMessage(HttpMethod.Post, this.registerApiUrl + "/register/team/invitation");
 
 			request.Headers.Add("INIT-API-KEY", "ApiKey");
 
 
 			CreateNewUserModel model = new CreateNewUserModel { Email = email, TeamId = teamId.ToString(), TeamName = teamName };
-			var json = JsonSerializer.Serialize(model);
+			var json = JsonSerializer.Serialize(model, AppJsonContext.Default.CreateNewUserModel);
 
 			request.Content = new StringContent(json, Encoding.UTF8, "application/json");
 
 			var response = await httpClient.SendAsync(request);
 			var result = await response.Content.ReadAsStringAsync();
+
+			var userModel = JsonSerializer.Deserialize(result, AppJsonContext.Default.GetUserModel);
+
+			return ObjectId.Parse(userModel.UserId);
 		}
 	}
 }

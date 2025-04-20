@@ -7,7 +7,7 @@ namespace InIT_backend_02.HackArena.Models
 	[JsonSerializable(typeof(List<GetUserModel>))]
 	public class GetUserModel
 	{
-		[JsonPropertyName("id")]
-		public string Id { get; set; }
+		[JsonPropertyName("userId")]
+		public string UserId { get; set; }
 	}
 }

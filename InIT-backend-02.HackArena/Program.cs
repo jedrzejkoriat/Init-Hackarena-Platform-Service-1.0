@@ -375,8 +375,6 @@ namespace InIT_backend_02.HackArena
 
 			/* 
              * TODO:
-             * -OBJECTID FROM REGISTERDB
-             * -SECRETKEY
              * -LOGGER
              */
 		}
