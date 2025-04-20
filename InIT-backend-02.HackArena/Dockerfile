@@ -3,25 +3,18 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 
 WORKDIR /app
 
-# Kopiuj plik .csproj (jesteœ ju¿ w katalogu projektu)
 COPY ["InIT-backend-02.HackArena.csproj", "./"]
-
-# Przywróæ zale¿noœci
 RUN dotnet restore "InIT-backend-02.HackArena.csproj"
 
-# Skopiuj ca³¹ zawartoœæ katalogu
 COPY . .
-
-# Publikuj z AOT
 RUN dotnet publish "InIT-backend-02.HackArena.csproj" -c Debug -o /app/publish
 
 # Etap runtime
-FROM mcr.microsoft.com/dotnet/runtime-deps:8.0
-
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
 WORKDIR /app
 
 COPY --from=build /app/publish .
 
-EXPOSE 8080
+EXPOSE 80
 
-ENTRYPOINT ["./InIT-backend-02.HackArena"]
+ENTRYPOINT ["dotnet", "InIT-backend-02.HackArena.dll"]
