@@ -59,11 +59,27 @@ namespace InIT_backend_02.HackArena
 	        .GetRequiredService<ILoggerFactory>();
 
 			IHackArenaService hackArenaService = new HackArenaService(
-                new TeamRepository(mongoDbClient.GetTeamsCollection(), loggerFactory.CreateLogger<TeamRepository>(), new RegisterApiService(httpClient, registerApiUrl)),
-                new EventRepository(mongoDbClient.GetEventsCollection(), loggerFactory.CreateLogger<EventRepository>(), mapper),
-                new UserRepository(mongoDbClient.GetUsersCollection(), loggerFactory.CreateLogger<UserRepository>()),
-                loggerFactory.CreateLogger<HackArenaService>(),
-                mapper);
+				new TeamRepository(
+					mongoDbClient.GetTeamsCollection(),
+					loggerFactory.CreateLogger<TeamRepository>(),
+					new RegisterApiService(
+						httpClient,
+						registerApiUrl,
+						loggerFactory.CreateLogger<RegisterApiService>()
+					)
+				),
+				new EventRepository(
+					mongoDbClient.GetEventsCollection(),
+					loggerFactory.CreateLogger<EventRepository>(),
+					mapper
+				),
+				new UserRepository(
+					mongoDbClient.GetUsersCollection(),
+					loggerFactory.CreateLogger<UserRepository>()
+				),
+				loggerFactory.CreateLogger<HackArenaService>(),
+				mapper
+);
 
 			var startupLogger = loggerFactory.CreateLogger<Program>();
 

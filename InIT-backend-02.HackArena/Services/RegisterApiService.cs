@@ -12,11 +12,12 @@ namespace InIT_backend_02.HackArena.Services
 	{
 		private readonly HttpClient httpClient;
 		private readonly string registerApiUrl;
-
-		public RegisterApiService(HttpClient httpClient, string registerApiUrl)
+		private readonly ILogger<RegisterApiService> logger;
+		public RegisterApiService(HttpClient httpClient, string registerApiUrl, ILogger<RegisterApiService> logger)
 		{
 			this.httpClient = httpClient;
 			this.registerApiUrl = registerApiUrl;
+			this.logger = logger;
 		}
 
 		public async Task<ObjectId> GetUserIdByEmailAsync(string email, string token)
