@@ -205,10 +205,18 @@ namespace InIT_backend_02.HackArena
 
                 var token = context.Request.Cookies["jwt"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-                {
-                    startupLogger.LogWarning("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-                    await hackArenaService.CreateTeamSignedOutAsync(createTeamModel);
-                }
+				{
+					startupLogger.LogWarning("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+					try
+					{
+						await hackArenaService.CreateTeamSignedOutAsync(createTeamModel);
+					}
+					catch (Exception ex)
+					{
+						startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+						return Results.Problem(ex.Message);
+					}
+				}
                 else
 				{
 					var requesterId = tokenValidator.UserId;
