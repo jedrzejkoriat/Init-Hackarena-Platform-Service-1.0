@@ -15,6 +15,6 @@ WORKDIR /app
 
 COPY --from=build /app/publish .
 
-EXPOSE 80
+EXPOSE 5000
 
 ENTRYPOINT ["dotnet", "InIT-backend-02.HackArena.dll"]

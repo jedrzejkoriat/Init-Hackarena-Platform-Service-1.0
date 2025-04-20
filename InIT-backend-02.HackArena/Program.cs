@@ -14,6 +14,7 @@ using MongoDB.Bson;
 using Microsoft.AspNetCore.Builder;
 using AutoMapper;
 using Microsoft.Extensions.Logging;
+using System.Reflection.PortableExecutable;
 
 namespace InIT_backend_02.HackArena
 {
@@ -28,11 +29,15 @@ namespace InIT_backend_02.HackArena
                 options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default);
             });
 
+			
+
 			var configuration = new ConfigurationBuilder()
 				.SetBasePath(Directory.GetCurrentDirectory())
 				.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
 				.AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json", optional: true)
-				.Build();
+			.Build();
+
+			builder.WebHost.UseUrls("http://0.0.0.0:5000");
 
 			builder.Logging.ClearProviders();
 			builder.Logging.AddConsole();
