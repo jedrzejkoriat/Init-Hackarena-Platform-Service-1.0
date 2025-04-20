@@ -22,6 +22,8 @@ namespace InIT_backend_02.HackArena
     {
         public static async Task Main(string[] args)
         {
+            DotNetEnv.Env.Load();
+
             var builder = WebApplication.CreateSlimBuilder(args);
 
             builder.Services.ConfigureHttpJsonOptions(options =>
@@ -29,114 +31,120 @@ namespace InIT_backend_02.HackArena
                 options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default);
             });
 
-			
+            var configuration = new ConfigurationBuilder()
+                .SetBasePath(Directory.GetCurrentDirectory())
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json", optional: true)
+            .Build();
 
-			var configuration = new ConfigurationBuilder()
-				.SetBasePath(Directory.GetCurrentDirectory())
-				.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-				.AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json", optional: true)
-			.Build();
+            string port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
+            builder.WebHost.UseKestrel(options =>
+            {
+                options.ListenAnyIP(int.Parse(port));
+            });
 
-			string port = configuration.GetValue<string>("port");
-
-			if (!port.IsNullOrEmpty())
-			{
-				builder.WebHost.UseUrls("http://0.0.0.0:" + port);
-			}
-			else
-			{
-				builder.WebHost.UseUrls("http://0.0.0.0:5276");
-			}	
+            builder.Logging.ClearProviders();
+            builder.Logging.AddConsole();
+            builder.Logging.SetMinimumLevel(LogLevel.Information);
 
 
-			builder.Logging.ClearProviders();
-			builder.Logging.AddConsole();
-			builder.Logging.SetMinimumLevel(LogLevel.Information);
+            string jwtSecretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
+            if (jwtSecretKey.IsNullOrEmpty())
+            {
+                throw new Exception("JWT_SECRET_KEY is not set.");
+            }
+            TokenValidationService tokenValidator = new TokenValidationService(jwtSecretKey);
 
-			string jwtSecretKey = configuration.GetSection("JwtConfig")["SecretKey"];
-			TokenValidationService tokenValidator = new TokenValidationService(jwtSecretKey);
+            string mongoDbConnectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING");
+            if (mongoDbConnectionString.IsNullOrEmpty())
+            {
+                throw new Exception("DB_CONNECTION_STRING is not set.");
+            }
+            MongoDbClient mongoDbClient = new MongoDbClient(mongoDbConnectionString);
 
-			string mongoDbConnectionString = configuration.GetConnectionString("DefaultConnection");
-			MongoDbClient mongoDbClient = new MongoDbClient(mongoDbConnectionString);
-
-            string registerApiUrl = configuration.GetSection("RegisterApiConfig")["Url"];
+            string registerApiUrl = Environment.GetEnvironmentVariable("INIT_REGISTER_API_URL");
+            if (registerApiUrl.IsNullOrEmpty())
+            {
+                throw new Exception("INIT_REGISTER_API_URL is not set.");
+            }
 
             var config = new MapperConfiguration(cfg =>
             {
                 cfg.AddProfile<MapperConfig>();
             });
 
-			ILoggerFactory loggerFactory = builder.Services
-	        .BuildServiceProvider()
-	        .GetRequiredService<ILoggerFactory>();
+            ILoggerFactory loggerFactory = builder.Services
+            .BuildServiceProvider()
+            .GetRequiredService<ILoggerFactory>();
 
-			IHackArenaService hackArenaService = new HackArenaService(
-				new TeamRepository(
-					mongoDbClient.GetTeamsCollection(),
-					loggerFactory.CreateLogger<TeamRepository>(),
-					new RegisterApiService(
-						new HttpClient(),
-						registerApiUrl,
-						loggerFactory.CreateLogger<RegisterApiService>()
-					)
-				),
-				new EventRepository(
-					mongoDbClient.GetEventsCollection(),
-					loggerFactory.CreateLogger<EventRepository>(),
-					config.CreateMapper()
-				),
-				new UserRepository(
-					mongoDbClient.GetUsersCollection(),
-					loggerFactory.CreateLogger<UserRepository>()
-				),
-				loggerFactory.CreateLogger<HackArenaService>(),
-				config.CreateMapper()
+            IHackArenaService hackArenaService = new HackArenaService(
+                new TeamRepository(
+                    mongoDbClient.GetTeamsCollection(),
+                    loggerFactory.CreateLogger<TeamRepository>(),
+                    new RegisterApiService(
+                        new HttpClient(),
+                        registerApiUrl,
+                        loggerFactory.CreateLogger<RegisterApiService>()
+                    )
+                ),
+                new EventRepository(
+                    mongoDbClient.GetEventsCollection(),
+                    loggerFactory.CreateLogger<EventRepository>(),
+                    config.CreateMapper()
+                ),
+                new UserRepository(
+                    mongoDbClient.GetUsersCollection(),
+                    loggerFactory.CreateLogger<UserRepository>()
+                ),
+                loggerFactory.CreateLogger<HackArenaService>(),
+                config.CreateMapper()
 );
 
-			var startupLogger = loggerFactory.CreateLogger<Program>();
 
-			var app = builder.Build();
-			// ============================= ENDPOINTS =============================
+            var startupLogger = loggerFactory.CreateLogger<Program>();
 
-			var api = app.MapGroup("/");
+            var app = builder.Build();
+            // ============================= ENDPOINTS =============================
 
-			// GET: /users/{userId}/teams
-			app.MapGet("/users/{userId}/teams", async (HttpContext context, string userId) =>
-			{
-				startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+            var api = app.MapGroup("/");
 
-				var token = context.Request.Cookies["jwt"];
-				if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-				{
-					startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Unauthorized();
-				}
+            // GET: /users/{userId}/teams
+            app.MapGet("/users/{userId}/teams", async (HttpContext context, string userId) =>
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
-				List<UserTeamsWithCountModel> teams = new List<UserTeamsWithCountModel>();
-				try
-				{
-					teams = await hackArenaService.GetUserTeamsWithCountAsync(ObjectId.Parse(userId));
-				}
-				catch (Exception ex)
-				{
-					startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Problem(ex.Message);
-				}
-
-				startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-				return Results.Ok(teams);
-			});
-
-			// GET: /users/{userId}/events
-			api.MapGet("/users/{userId}/events", async (HttpContext context, string userId) =>
-			{
-				startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
-
-				var token = context.Request.Cookies["jwt"];
+                var token = context.Request.Cookies["jwt"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-				{
-					startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Unauthorized();
+                {
+                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Unauthorized();
+                }
+
+                List<UserTeamsWithCountModel> teams = new List<UserTeamsWithCountModel>();
+                try
+                {
+                    teams = await hackArenaService.GetUserTeamsWithCountAsync(ObjectId.Parse(userId));
+                }
+                catch (Exception ex)
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
+                }
+
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok(teams);
+            });
+
+            // GET: /users/{userId}/events
+            api.MapGet("/users/{userId}/events", async (HttpContext context, string userId) =>
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+
+                var token = context.Request.Cookies["jwt"];
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                {
+                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Unauthorized();
                 }
 
                 IncomingAndEndedEvents events = new IncomingAndEndedEvents();
@@ -145,25 +153,25 @@ namespace InIT_backend_02.HackArena
                     events = await hackArenaService.GetUserIncomingAndEndedEventsAsync(ObjectId.Parse(userId));
                 }
                 catch (Exception ex)
-				{
-					startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Problem(ex.Message);
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
                 }
 
-				startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-				return Results.Ok(events);
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok(events);
             });
 
             // GET: /users/{userId}/teams/{teamId}
             app.MapGet("/users/{userId}/teams/{teamId}", async (HttpContext context, string userId, string teamId) =>
-			{
-				startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
-				var token = context.Request.Cookies["jwt"];
+                var token = context.Request.Cookies["jwt"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-				{
-					startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Unauthorized();
+                {
+                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Unauthorized();
                 }
 
                 var requesterId = tokenValidator.UserId;
@@ -174,25 +182,25 @@ namespace InIT_backend_02.HackArena
                     team = await hackArenaService.GetTeamWithMemberDetailsAsync(ObjectId.Parse(userId), ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
-				{
-					startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Problem(ex.Message);
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
                 }
 
-				startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-				return Results.Ok(team);
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok(team);
             });
 
             // POST: /teams + body {JSON} 
             api.MapPost("/teams", async (HttpContext context, CreateTeamModel createTeamModel) =>
-			{
-				startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
-				var token = context.Request.Cookies["jwt"];
+                var token = context.Request.Cookies["jwt"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-				{
-					startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Unauthorized();
+                {
+                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Unauthorized();
                 }
 
                 var requesterId = tokenValidator.UserId;
@@ -201,27 +209,27 @@ namespace InIT_backend_02.HackArena
                 try
                 {
                     await hackArenaService.CreateTeamAsync(createTeamModel, requesterEmail, ObjectId.Parse(requesterId), token);
-                } 
+                }
                 catch (Exception ex)
-				{
-					startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Problem(ex.Message);
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
                 }
 
-				startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-				return Results.Ok("Team created.");
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok("Team created.");
             });
 
             // DELETE: /teams/{id}
             api.MapDelete("/teams/{teamId}", async (HttpContext context, string teamId) =>
-			{
-				startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
-				var token = context.Request.Cookies["jwt"];
+                var token = context.Request.Cookies["jwt"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-				{
-					startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Unauthorized();
+                {
+                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Unauthorized();
                 }
 
                 var requesterId = tokenValidator.UserId;
@@ -231,25 +239,25 @@ namespace InIT_backend_02.HackArena
                     await hackArenaService.DeleteTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
-				{
-					startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Problem(ex.Message);
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
                 }
 
-				startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-				return Results.Ok("Team deleted.");
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok("Team deleted.");
             });
 
             // PATCH: /teams/{id}/members/{userId}/accept-invite
             api.MapPatch("/teams/{teamId}/members/{userId}/accept-invite", async (HttpContext context, string teamId, string userId) =>
-			{
-				startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
-				var token = context.Request.Cookies["jwt"];
+                var token = context.Request.Cookies["jwt"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-				{
-					startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Unauthorized();
+                {
+                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Unauthorized();
                 }
 
                 var requesterId = tokenValidator.UserId;
@@ -259,25 +267,25 @@ namespace InIT_backend_02.HackArena
                     await hackArenaService.AcceptInviteAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
-				{
-					startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Problem(ex.Message);
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
                 }
 
-				startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-				return Results.Ok("Invitation accepted.");
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok("Invitation accepted.");
             });
 
             // PATCH: /teams/{id}/members/{userId}/decline-invite
             api.MapPatch("/teams/{teamId}/members/{userId}/decline-invite", async (HttpContext context, string teamId, string userId) =>
-			{
-				startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
-				var token = context.Request.Cookies["jwt"];
+                var token = context.Request.Cookies["jwt"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-				{
-					startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Unauthorized();
+                {
+                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Unauthorized();
                 }
 
                 var requesterId = tokenValidator.UserId;
@@ -287,26 +295,26 @@ namespace InIT_backend_02.HackArena
                     await hackArenaService.DeclineTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
-				{
-					startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Problem(ex.Message);
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
                 }
 
-				startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-				return Results.Ok("Invitation declined.");
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok("Invitation declined.");
             });
 
 
             // PATCH: /teams/{id}/members/{userId}/leave-team
             api.MapPatch("/teams/{teamId}/members/{userId}/leave-team", async (HttpContext context, string teamId, string userId) =>
-			{
-				startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
-				var token = context.Request.Cookies["jwt"];
+                var token = context.Request.Cookies["jwt"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-				{
-					startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Unauthorized();
+                {
+                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Unauthorized();
                 }
 
                 var requesterId = tokenValidator.UserId;
@@ -316,26 +324,26 @@ namespace InIT_backend_02.HackArena
                     await hackArenaService.DeclineTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
-				{
-					startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Problem(ex.Message);
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
                 }
 
-				startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-				return Results.Ok("Team left.");
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok("Team left.");
             });
 
 
             // PATCH: /teams/{id}/members/{userId}/remove-user
             api.MapPatch("/teams/{teamId}/members/{userId}/remove-user", async (HttpContext context, string teamId, string userId) =>
-			{
-				startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
-				var token = context.Request.Cookies["jwt"];
+                var token = context.Request.Cookies["jwt"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-				{
-					startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Unauthorized();
+                {
+                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Unauthorized();
                 }
 
                 var requesterId = tokenValidator.UserId;
@@ -345,25 +353,25 @@ namespace InIT_backend_02.HackArena
                     await hackArenaService.RemoveUserFromTeamAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
-				{
-					startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Problem(ex.Message);
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
                 }
 
-				startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-				return Results.Ok("User removed.");
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok("User removed.");
             });
 
             // PATCH: /teams/{id}/members/{userId}/add-user + body {JSON}
             api.MapPatch("/teams/{teamId}/add-user", async (HttpContext context, AddUserModel addUserModel, string teamId) =>
-			{
-				startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
-				var token = context.Request.Cookies["jwt"];
+                var token = context.Request.Cookies["jwt"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-				{
-					startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Unauthorized();
+                {
+                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Unauthorized();
                 }
 
                 var requesterId = tokenValidator.UserId;
@@ -373,25 +381,25 @@ namespace InIT_backend_02.HackArena
                     await hackArenaService.AddUserAsync(ObjectId.Parse(teamId), addUserModel.Email, ObjectId.Parse(requesterId), token);
                 }
                 catch (Exception ex)
-				{
-					startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Problem(ex.Message);
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
                 }
 
-				startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-				return Results.Ok("User added.");
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok("User added.");
             });
 
             // PATCH: /teams/{id}/members/{userId}/change-leader
             api.MapPatch("/teams/{teamId}/members/{userId}/change-leader", async (HttpContext context, string teamId, string userId) =>
-			{
-				startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
-				var token = context.Request.Cookies["jwt"];
+                var token = context.Request.Cookies["jwt"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-				{
-					startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Unauthorized();
+                {
+                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Unauthorized();
                 }
 
                 var requesterId = tokenValidator.UserId;
@@ -401,25 +409,25 @@ namespace InIT_backend_02.HackArena
                     await hackArenaService.ChangeLeaderAsync(ObjectId.Parse(teamId), ObjectId.Parse(userId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
-				{
-					startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Problem(ex.Message);
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
                 }
 
-				startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-				return Results.Ok("Team leader changed.");
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok("Team leader changed.");
             });
 
             // PATCH: /teams/{teamId}/events/{eventId}/assign-to-event
             api.MapPatch("/teams/{teamId}/events/{eventId}/assign-to-event", async (HttpContext context, string teamId, string eventId) =>
-			{
-				startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
-				var token = context.Request.Cookies["jwt"];
+                var token = context.Request.Cookies["jwt"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-				{
-					startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Unauthorized();
+                {
+                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Unauthorized();
                 }
                 var requesterId = tokenValidator.UserId;
 
@@ -428,16 +436,16 @@ namespace InIT_backend_02.HackArena
                     await hackArenaService.AssignTeamToEventAsync(ObjectId.Parse(teamId), ObjectId.Parse(eventId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
-				{
-					startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
-					return Results.Problem(ex.Message);
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
                 }
 
-				startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-				return Results.Ok("Event assigned to team.");
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok("Event assigned to team.");
             });
 
             app.Run();
-		}
-	}
+        }
+    }
 }
