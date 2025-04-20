@@ -45,14 +45,11 @@ namespace InIT_backend_02.HackArena
 			MongoDbClient mongoDbClient = new MongoDbClient(mongoDbConnectionString);
 
             string registerApiUrl = configuration.GetSection("RegisterApiConfig")["Url"];
-            HttpClient httpClient = new HttpClient();
 
             var config = new MapperConfiguration(cfg =>
             {
                 cfg.AddProfile<MapperConfig>();
             });
-
-            IMapper mapper = config.CreateMapper();
 
 			ILoggerFactory loggerFactory = builder.Services
 	        .BuildServiceProvider()
@@ -63,7 +60,7 @@ namespace InIT_backend_02.HackArena
 					mongoDbClient.GetTeamsCollection(),
 					loggerFactory.CreateLogger<TeamRepository>(),
 					new RegisterApiService(
-						httpClient,
+						new HttpClient(),
 						registerApiUrl,
 						loggerFactory.CreateLogger<RegisterApiService>()
 					)
@@ -71,14 +68,14 @@ namespace InIT_backend_02.HackArena
 				new EventRepository(
 					mongoDbClient.GetEventsCollection(),
 					loggerFactory.CreateLogger<EventRepository>(),
-					mapper
+					config.CreateMapper()
 				),
 				new UserRepository(
 					mongoDbClient.GetUsersCollection(),
 					loggerFactory.CreateLogger<UserRepository>()
 				),
 				loggerFactory.CreateLogger<HackArenaService>(),
-				mapper
+				config.CreateMapper()
 );
 
 			var startupLogger = loggerFactory.CreateLogger<Program>();
