@@ -20,9 +20,6 @@ namespace InIT_backend_02.HackArena
     {
         public static async Task Main(string[] args)
         {
-
-            // ============================= BUILDER =============================
-
             var builder = WebApplication.CreateSlimBuilder(args);
 
             builder.Services.ConfigureHttpJsonOptions(options =>
@@ -30,16 +27,15 @@ namespace InIT_backend_02.HackArena
                 options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default);
             });
 
-            var app = builder.Build();
-
-			// ============================= SERVICES =============================
-
-
 			var configuration = new ConfigurationBuilder()
 				.SetBasePath(Directory.GetCurrentDirectory())
 				.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
 				.AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json", optional: true)
 				.Build();
+
+			builder.Logging.ClearProviders();
+			builder.Logging.AddConsole();
+			builder.Logging.SetMinimumLevel(LogLevel.Information);
 
 			string jwtSecretKey = configuration.GetSection("JwtConfig")["SecretKey"];
 			TokenValidationService tokenValidator = new TokenValidationService(jwtSecretKey);
@@ -57,18 +53,23 @@ namespace InIT_backend_02.HackArena
 
             IMapper mapper = config.CreateMapper();
 
-			ILoggerFactory loggerFactory = LoggerFactory.Create(builder => { builder.AddConsole().SetMinimumLevel(LogLevel.Information); });
+			ILoggerFactory loggerFactory = builder.Services
+	        .BuildServiceProvider()
+	        .GetRequiredService<ILoggerFactory>();
 
-            IHackArenaService hackArenaService = new HackArenaService(
+			IHackArenaService hackArenaService = new HackArenaService(
                 new TeamRepository(mongoDbClient.GetTeamsCollection(), loggerFactory.CreateLogger<TeamRepository>(), new RegisterApiService(httpClient, registerApiUrl)),
                 new EventRepository(mongoDbClient.GetEventsCollection(), loggerFactory.CreateLogger<EventRepository>(), mapper),
                 new UserRepository(mongoDbClient.GetUsersCollection(), loggerFactory.CreateLogger<UserRepository>()),
                 loggerFactory.CreateLogger<HackArenaService>(),
                 mapper);
 
-            // ============================= ENDPOINTS =============================
+			var startupLogger = loggerFactory.CreateLogger<Program>();
 
-            var api = app.MapGroup("/");
+			var app = builder.Build();
+			// ============================= ENDPOINTS =============================
+
+			var api = app.MapGroup("/");
 
             // GET: /users/{userId}/teams
             app.MapGet("/users/{userId}/teams", async (HttpContext context, string userId) =>
@@ -141,7 +142,7 @@ namespace InIT_backend_02.HackArena
             // POST: /teams + body {JSON} 
             api.MapPost("/teams", async (HttpContext context, CreateTeamModel createTeamModel) =>
             {
-                var token = context.Request.Cookies["jwt"];
+				var token = context.Request.Cookies["jwt"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
                 {
                     return Results.Unauthorized();
