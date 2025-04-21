@@ -15,10 +15,10 @@ namespace InIT_backend_02.HackArena.Services
         private readonly ILogger<HackArenaService> logger;
         private readonly IMapper mapper;
 
-		public HackArenaService(ITeamRepository teamRepository, 
-            IEventRepository eventRepository, 
-            IUserRepository userRepository, 
-            ILogger<HackArenaService> logger, 
+        public HackArenaService(ITeamRepository teamRepository,
+            IEventRepository eventRepository,
+            IUserRepository userRepository,
+            ILogger<HackArenaService> logger,
             IMapper mapper)
         {
             this.teamRepository = teamRepository;
@@ -26,7 +26,7 @@ namespace InIT_backend_02.HackArena.Services
             this.userRepository = userRepository;
             this.logger = logger;
             this.mapper = mapper;
-		}
+        }
 
         // =============================== GET ALL USER TEAMS WITH MEMBER COUNT ==================================
         public async Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId)
@@ -83,16 +83,16 @@ namespace InIT_backend_02.HackArena.Services
             }
 
             await teamRepository.CreateTeamAsync(createTeamModel, leaderEmail, token);
-		}
+        }
 
-		// =============================== CREATE TEAM SIGNED OUT ==================================
-		public async Task CreateTeamSignedOutAsync(CreateTeamModel createTeamModel)
-		{
-			await teamRepository.CreateTeamSignedOutAsync(createTeamModel);
-		}
+        // =============================== CREATE TEAM SIGNED OUT ==================================
+        public async Task CreateTeamSignedOutAsync(CreateTeamModel createTeamModel)
+        {
+            await teamRepository.CreateTeamSignedOutAsync(createTeamModel);
+        }
 
-		// ============================== DELETE TEAM ==============================
-		public async Task DeleteTeamAsync(ObjectId teamId, ObjectId requesterId)
+        // ============================== DELETE TEAM ==============================
+        public async Task DeleteTeamAsync(ObjectId teamId, ObjectId requesterId)
         {
             if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
             {
@@ -214,7 +214,11 @@ namespace InIT_backend_02.HackArena.Services
             for (int i = 0; i < events.Count; i++)
             {
                 EventsWithDetails eventWithDetails = mapper.Map<EventsWithDetails>(events[i]);
-                eventWithDetails.Name = events[i].Name.Text;
+                eventWithDetails.Name = new NameDataModel()
+                {
+                    Text = events[i].Name.Text,
+                    Url = events[i].Name.Url
+                };
                 eventWithDetails.Date = events[i].TimeDate.Start.ToString("dd.MM.yyyy") + "-" + events[i].TimeDate.End.ToString("dd.MM.yyyy");
                 teamWithMemberDetailsModel.Events.Add(eventWithDetails);
 
@@ -222,5 +226,5 @@ namespace InIT_backend_02.HackArena.Services
 
             return teamWithMemberDetailsModel;
         }
-	}
+    }
 }

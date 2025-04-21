@@ -49,7 +49,7 @@ namespace InIT_backend_02.HackArena.Models
         public string? Id { get; set; }
 
         [JsonPropertyName("name")]
-        public string? Name { get; set; }
+        public NameDataModel? Name { get; set; } = new NameDataModel();
 
         [JsonPropertyName("thumbnail")]
         public string? Thumbnail { get; set; }
