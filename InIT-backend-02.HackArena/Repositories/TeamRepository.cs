@@ -145,9 +145,9 @@ namespace InIT_backend_02.HackArena.Repositories
                     team.Members[i].Status = Statuses.Accepted;
 
                     break;
-                    await UpdateTeamAsync(team);
                 }
             }
+            await UpdateTeamAsync(team);
         }
 
         // ============================== DECLINE/DELETE/LEAVE INVITED USER ==============================
