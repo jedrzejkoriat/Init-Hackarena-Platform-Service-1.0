@@ -12,14 +12,14 @@ namespace InIT_backend_02.HackArena.Repositories
     {
         private readonly IMongoCollection<BsonDocument> teamsCollection;
         private readonly ILogger<TeamRepository> logger;
-		private readonly IRegisterApiService registerApiService;
+        private readonly IRegisterApiService registerApiService;
 
-		public TeamRepository(IMongoCollection<BsonDocument> teamsCollection, ILogger<TeamRepository> logger, IRegisterApiService registerApiService)
+        public TeamRepository(IMongoCollection<BsonDocument> teamsCollection, ILogger<TeamRepository> logger, IRegisterApiService registerApiService)
         {
             this.teamsCollection = teamsCollection;
             this.logger = logger;
-			this.registerApiService = registerApiService;
-		}
+            this.registerApiService = registerApiService;
+        }
 
         // =============================== GET ALL TEAMS OF USER WITH MEMBER COUNT ==================================
         public async Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId)
@@ -61,9 +61,9 @@ namespace InIT_backend_02.HackArena.Repositories
             if (createTeamModel.EventTag != null)
             {
                 newTeam.EventTags.Add(createTeamModel.EventTag);
-            } 
+            }
 
-            newTeam.Members.Add(await CreateNewMember(true, leaderEmail, newTeam.Id, createTeamModel.TeamName));
+            newTeam.Members.Add(await CreateNewMember(true, leaderEmail, newTeam.Id, createTeamModel.TeamName, true));
 
             for (int i = 0; i < createTeamModel.Emails.Count; i++)
             {
@@ -74,60 +74,60 @@ namespace InIT_backend_02.HackArena.Repositories
                     continue;
                 }
                 else
-				{
-					newTeam.Members.Add(newMember);
-				}
-			}
+                {
+                    newTeam.Members.Add(newMember);
+                }
+            }
 
-			if (newTeam.Members.Count > 3)
-			{
-				throw new Exception("Team size has been exceeded.");
-			}
+            if (newTeam.Members.Count > 3)
+            {
+                throw new Exception("Team size has been exceeded.");
+            }
 
-			await this.teamsCollection.InsertOneAsync(newTeam.ToBsonDocument());
-		}
+            await this.teamsCollection.InsertOneAsync(newTeam.ToBsonDocument());
+        }
 
-		// =============================== CREATE TEAM SIGNED OUT ==================================
-		public async Task CreateTeamSignedOutAsync(CreateTeamModel createTeamModel)
-		{
-			Team newTeam = new Team { Id = ObjectId.GenerateNewId(), Name = createTeamModel.TeamName, Members = new List<Member>(), EventTags = new List<string>() };
+        // =============================== CREATE TEAM SIGNED OUT ==================================
+        public async Task CreateTeamSignedOutAsync(CreateTeamModel createTeamModel)
+        {
+            Team newTeam = new Team { Id = ObjectId.GenerateNewId(), Name = createTeamModel.TeamName, Members = new List<Member>(), EventTags = new List<string>() };
 
-			for (int i = 0; i < createTeamModel.Emails.Count; i++)
-			{
+            for (int i = 0; i < createTeamModel.Emails.Count; i++)
+            {
                 Member newMember;
-				if (i == 0)
-				{
-					newMember = await CreateNewMember(true, createTeamModel.Emails[i], newTeam.Id, createTeamModel.TeamName);
+                if (i == 0)
+                {
+                    newMember = await CreateNewMember(true, createTeamModel.Emails[i], newTeam.Id, createTeamModel.TeamName);
                     if (await UserAcceptedInAnyTeamAsync(newMember.Id))
-					{
-						throw new Exception("User trying to create the team is already in another team.");
-					}
-				}
+                    {
+                        throw new Exception("User trying to create the team is already in another team.");
+                    }
+                }
                 else
                 {
-					newMember = await CreateNewMember(false, createTeamModel.Emails[i], newTeam.Id, createTeamModel.TeamName);
-				}
+                    newMember = await CreateNewMember(false, createTeamModel.Emails[i], newTeam.Id, createTeamModel.TeamName);
+                }
 
-				if (newTeam.Members.Any(m => m.Id == newMember.Id))
-				{
-					continue;
-				}
-				else
-				{
-					newTeam.Members.Add(newMember);
-				}
-			}
+                if (newTeam.Members.Any(m => m.Id == newMember.Id))
+                {
+                    continue;
+                }
+                else
+                {
+                    newTeam.Members.Add(newMember);
+                }
+            }
 
-			if (newTeam.Members.Count > 3)
-			{
-				throw new Exception("Team size has been exceeded.");
-			}
+            if (newTeam.Members.Count > 3)
+            {
+                throw new Exception("Team size has been exceeded.");
+            }
 
-			await this.teamsCollection.InsertOneAsync(newTeam.ToBsonDocument());
-		}
+            await this.teamsCollection.InsertOneAsync(newTeam.ToBsonDocument());
+        }
 
-		// ============================== DELETE TEAM ==============================
-		public async Task DeleteTeamAsync(ObjectId teamId)
+        // ============================== DELETE TEAM ==============================
+        public async Task DeleteTeamAsync(ObjectId teamId)
         {
             Team team = await GetTeamAsync(teamId);
             FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", team.Id);
@@ -178,20 +178,20 @@ namespace InIT_backend_02.HackArena.Repositories
             Team team = await GetTeamAsync(teamId);
 
             Member newMember = await CreateNewMember(false, email, team.Id, team.Name);
-			if (team.Members.Any(m => m.Id == newMember.Id))
-			{
+            if (team.Members.Any(m => m.Id == newMember.Id))
+            {
                 throw new Exception("This user is already added to team");
-			}
-			else
-			{
-				team.Members.Add(newMember);
-			}
+            }
+            else
+            {
+                team.Members.Add(newMember);
+            }
 
             if (team.Members.Count > 3)
             {
                 throw new Exception("Team size has been exceeded.");
             }
-			await UpdateTeamAsync(team);
+            await UpdateTeamAsync(team);
         }
 
         // ============================== CHANGE LEADER ==============================
@@ -295,18 +295,18 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // ============================== CREATE NEW MEMBER ==============================
-        private async Task<Member> CreateNewMember(bool isLeader, string email, ObjectId teamId, string teamName)
+        private async Task<Member> CreateNewMember(bool isLeader, string email, ObjectId teamId, string teamName, bool isAccepted = false)
         {
             ObjectId? userId = await this.registerApiService.CreateNewUserAsync(email, teamId, teamName);
 
-			Member member = new Member
+            Member member = new Member
             {
                 Id = userId.Value,
                 IsLeader = isLeader,
-                Status = isLeader ? Statuses.Accepted : Statuses.Invited
+                Status = isAccepted ? Statuses.Accepted : Statuses.Invited
             };
             return member;
         }
 
-	}
+    }
 }
