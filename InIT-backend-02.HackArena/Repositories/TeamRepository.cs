@@ -65,11 +65,14 @@ namespace InIT_backend_02.HackArena.Repositories
                 newTeam.EventTags.Add(createTeamModel.EventTag);
             }
 
-            newTeam.Members.Add(await CreateNewMember(true, leaderEmail, newTeam.Id, createTeamModel.TeamName, true));
+            Member leader = await CreateNewMember(true, leaderEmail, newTeam.Id, createTeamModel.TeamName, true);
+            newTeam.Members.Add(leader);
 
-            for (int i = 0; i < createTeamModel.Emails.Count; i++)
+            var usersWithoutLeader = createTeamModel.Emails.Where(email => email != leaderEmail).ToList();
+
+            for (int i = 0; i < usersWithoutLeader.Count(); i++)
             {
-                Member newMember = await CreateNewMember(false, createTeamModel.Emails[i], newTeam.Id, createTeamModel.TeamName);
+                Member newMember = await CreateNewMember(false, usersWithoutLeader[i], newTeam.Id, createTeamModel.TeamName);
 
                 if (newTeam.Members.Any(m => m.Id == newMember.Id))
                 {
