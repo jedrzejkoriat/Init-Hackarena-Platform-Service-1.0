@@ -83,6 +83,11 @@ namespace InIT_backend_02.HackArena
             .BuildServiceProvider()
             .GetRequiredService<ILoggerFactory>();
 
+            UserRepository userRespository = new UserRepository(
+                    mongoDbClient.GetUsersCollection(),
+                    loggerFactory.CreateLogger<UserRepository>()
+                );
+
             IHackArenaService hackArenaService = new HackArenaService(
                 new TeamRepository(
                     mongoDbClient.GetTeamsCollection(),
@@ -92,17 +97,15 @@ namespace InIT_backend_02.HackArena
                         registerApiUrl,
                         loggerFactory.CreateLogger<RegisterApiService>(),
                         apiKey
-                    )
+                    ),
+                    userRespository
                 ),
                 new EventRepository(
                     mongoDbClient.GetEventsCollection(),
                     loggerFactory.CreateLogger<EventRepository>(),
                     config.CreateMapper()
                 ),
-                new UserRepository(
-                    mongoDbClient.GetUsersCollection(),
-                    loggerFactory.CreateLogger<UserRepository>()
-                ),
+                userRespository,
                 loggerFactory.CreateLogger<HackArenaService>(),
                 config.CreateMapper()
 );

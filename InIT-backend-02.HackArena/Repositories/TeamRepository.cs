@@ -13,12 +13,14 @@ namespace InIT_backend_02.HackArena.Repositories
         private readonly IMongoCollection<BsonDocument> teamsCollection;
         private readonly ILogger<TeamRepository> logger;
         private readonly IRegisterApiService registerApiService;
+        private readonly UserRepository userRepository;
 
-        public TeamRepository(IMongoCollection<BsonDocument> teamsCollection, ILogger<TeamRepository> logger, IRegisterApiService registerApiService)
+        public TeamRepository(IMongoCollection<BsonDocument> teamsCollection, ILogger<TeamRepository> logger, IRegisterApiService registerApiService, UserRepository userRespository)
         {
             this.teamsCollection = teamsCollection;
             this.logger = logger;
             this.registerApiService = registerApiService;
+            this.userRepository = userRespository;
         }
 
         // =============================== GET ALL TEAMS OF USER WITH MEMBER COUNT ==================================
@@ -92,6 +94,11 @@ namespace InIT_backend_02.HackArena.Repositories
         {
             Team newTeam = new Team { Id = ObjectId.GenerateNewId(), Name = createTeamModel.TeamName, Members = new List<Member>(), EventTags = new List<string>() };
 
+            if (createTeamModel.EventTag != null)
+            {
+                newTeam.EventTags.Add(createTeamModel.EventTag);
+            }
+
             for (int i = 0; i < createTeamModel.Emails.Count; i++)
             {
                 Member newMember;
@@ -143,6 +150,7 @@ namespace InIT_backend_02.HackArena.Repositories
                 if (team.Members[i].Id == userId)
                 {
                     team.Members[i].Status = Statuses.Accepted;
+                    this.userRepository.AddUserEventTagAsync(userId, "ha_2.5");
 
                     break;
                 }
