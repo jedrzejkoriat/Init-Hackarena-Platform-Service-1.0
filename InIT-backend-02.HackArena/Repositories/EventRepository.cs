@@ -34,11 +34,11 @@ namespace InIT_backend_02.HackArena.Repositories
         // ========================= GET INCOMING AND ENDED EVENTS ASSIGNED TO USER ==================================
         public async Task<IncomingAndEndedEvents> GetIncomingAndEndedEventsAsync(List<string> eventTags)
         {
-            IncomingAndEndedEvents eventsByDateModel = new IncomingAndEndedEvents ();
+            IncomingAndEndedEvents eventsByDateModel = new IncomingAndEndedEvents();
 
             for (int i = 0; i < eventTags.Count; i++)
             {
-                if (eventTags[i].StartsWith("ha"))
+                if (eventTags[i].StartsWith("ha_"))
                 {
                     Event result = await GetEventByTagAsync(eventTags[i]);
 
