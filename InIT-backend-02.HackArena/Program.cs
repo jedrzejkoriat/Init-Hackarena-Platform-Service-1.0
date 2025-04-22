@@ -47,6 +47,17 @@ namespace InIT_backend_02.HackArena
             builder.Logging.AddConsole();
             builder.Logging.SetMinimumLevel(LogLevel.Information);
 
+            string[] allowedOrigins = Environment.GetEnvironmentVariable("ALLOWED_ORIGINS")?.Split(",") ?? new string[] { "http://localhost:8080", "http://localhost:3000" };
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("CorsPolicy", policy =>
+                {
+                    policy.WithOrigins(allowedOrigins)
+                          .AllowAnyHeader()
+                          .AllowAnyMethod()
+                          .AllowCredentials();
+                });
+            });
 
             string jwtSecretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
             if (jwtSecretKey.IsNullOrEmpty())
@@ -114,6 +125,11 @@ namespace InIT_backend_02.HackArena
             var startupLogger = loggerFactory.CreateLogger<Program>();
 
             var app = builder.Build();
+
+            if (app.Environment.IsDevelopment())
+            {
+                app.UseCors("CorsPolicy");
+            }
             // ============================= ENDPOINTS =============================
 
             var api = app.MapGroup("/");
@@ -208,39 +224,39 @@ namespace InIT_backend_02.HackArena
 
                 var token = context.Request.Cookies["jwt"];
                 if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-				{
-					startupLogger.LogWarning("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-					try
-					{
-						await hackArenaService.CreateTeamSignedOutAsync(createTeamModel);
-					}
-					catch (Exception ex)
-					{
-						startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
-						return Results.Problem(ex.Message);
-					}
-				}
+                {
+                    startupLogger.LogWarning("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    try
+                    {
+                        await hackArenaService.CreateTeamSignedOutAsync(createTeamModel);
+                    }
+                    catch (Exception ex)
+                    {
+                        startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                        return Results.Problem(ex.Message);
+                    }
+                }
                 else
-				{
-					var requesterId = tokenValidator.UserId;
-					var requesterEmail = tokenValidator.Email;
-					try
-					{
-						await hackArenaService.CreateTeamAsync(createTeamModel, requesterEmail, ObjectId.Parse(requesterId), token);
-					}
-					catch (Exception ex)
-					{
-						startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
-						return Results.Problem(ex.Message);
-					}
-				}
+                {
+                    var requesterId = tokenValidator.UserId;
+                    var requesterEmail = tokenValidator.Email;
+                    try
+                    {
+                        await hackArenaService.CreateTeamAsync(createTeamModel, requesterEmail, ObjectId.Parse(requesterId), token);
+                    }
+                    catch (Exception ex)
+                    {
+                        startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                        return Results.Problem(ex.Message);
+                    }
+                }
 
                 startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
                 return Results.Ok("Team created.");
             });
 
-			// DELETE: /teams/{id}
-			api.MapDelete("/teams/{teamId}", async (HttpContext context, string teamId) =>
+            // DELETE: /teams/{id}
+            api.MapDelete("/teams/{teamId}", async (HttpContext context, string teamId) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
