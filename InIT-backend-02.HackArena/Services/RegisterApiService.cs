@@ -37,14 +37,14 @@ namespace InIT_backend_02.HackArena.Services
 			return ObjectId.Parse(json.UserId);
 		}
 
-		public async Task<ObjectId> CreateNewUserAsync(string email, ObjectId teamId, string teamName)
-		  {
+		public async Task<ObjectId> CreateNewUserAsync(string email, ObjectId teamId, string teamName, bool isLeader = false)
+		{
 			var request = new HttpRequestMessage(HttpMethod.Post, this.registerApiUrl + "/register/team/invitation");
 
 			request.Headers.Add("INIT-API-KEY", this.apiKey);
 
 
-			CreateNewUserModel model = new CreateNewUserModel { Email = email, TeamId = teamId.ToString(), TeamName = teamName };
+			CreateNewUserModel model = new CreateNewUserModel { Email = email, TeamId = teamId.ToString(), TeamName = teamName, IsLeader = isLeader };
 			var json = JsonSerializer.Serialize(model, AppJsonContext.Default.CreateNewUserModel);
 
 			request.Content = new StringContent(json, Encoding.UTF8, "application/json");

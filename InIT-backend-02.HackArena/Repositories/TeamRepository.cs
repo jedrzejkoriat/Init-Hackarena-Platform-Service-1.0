@@ -308,7 +308,7 @@ namespace InIT_backend_02.HackArena.Repositories
         // ============================== CREATE NEW MEMBER ==============================
         private async Task<Member> CreateNewMember(bool isLeader, string email, ObjectId teamId, string teamName, bool isAccepted = false)
         {
-            ObjectId? userId = await this.registerApiService.CreateNewUserAsync(email, teamId, teamName);
+            ObjectId? userId = await this.registerApiService.CreateNewUserAsync(email, teamId, teamName, isLeader);
 
             Member member = new Member
             {

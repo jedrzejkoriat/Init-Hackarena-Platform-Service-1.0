@@ -10,5 +10,8 @@ namespace InIT_backend_02.HackArena.Models
 		public string? TeamId { get; set; }
 		[JsonPropertyName("teamName")]
 		public string? TeamName { get; set; }
+
+		[JsonPropertyName("isLeader")]
+		public bool IsLeader { get; set; } = false;
 	}
 }
