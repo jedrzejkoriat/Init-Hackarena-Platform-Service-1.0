@@ -47,7 +47,7 @@ namespace InIT_backend_02.HackArena
             builder.Logging.AddConsole();
             builder.Logging.SetMinimumLevel(LogLevel.Information);
 
-            string[] allowedOrigins = Environment.GetEnvironmentVariable("ALLOWED_ORIGINS")?.Split(",") ?? new string[] { "http://localhost:8080", "http://localhost:3000" };
+            string[] allowedOrigins = Environment.GetEnvironmentVariable("ALLOWED_ORIGINS")?.Split(",") ?? new string[] { "http://localhost:5000", "http://localhost:5001" };
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("CorsPolicy", policy =>
