@@ -11,7 +11,7 @@ namespace InIT_backend_02.HackArena.Models
 		[JsonPropertyName("teamName")]
 		public string? TeamName { get; set; }
 
-		[JsonPropertyName("isLeader")]
-		public bool IsLeader { get; set; } = false;
+		[JsonPropertyName("addNotification")]
+		public bool AddNotification { get; set; } = true;
 	}
 }
