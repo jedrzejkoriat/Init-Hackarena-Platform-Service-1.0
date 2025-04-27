@@ -7,5 +7,6 @@ namespace InIT_backend_02.HackArena.Contracts
     {
         Task<User> GetUserAsync(ObjectId userId);
         Task<List<string>> GetUserEventTagsAsync(ObjectId userId);
+        Task AddUserEventTagAsync(ObjectId userId, string eventTag);
     }
 }

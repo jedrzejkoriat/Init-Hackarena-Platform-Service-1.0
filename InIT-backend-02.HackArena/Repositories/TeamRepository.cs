@@ -13,14 +13,12 @@ namespace InIT_backend_02.HackArena.Repositories
         private readonly IMongoCollection<BsonDocument> teamsCollection;
         private readonly ILogger<TeamRepository> logger;
         private readonly IRegisterApiService registerApiService;
-        private readonly UserRepository userRepository;
 
-        public TeamRepository(IMongoCollection<BsonDocument> teamsCollection, ILogger<TeamRepository> logger, IRegisterApiService registerApiService, UserRepository userRespository)
+        public TeamRepository(IMongoCollection<BsonDocument> teamsCollection, ILogger<TeamRepository> logger, IRegisterApiService registerApiService)
         {
             this.teamsCollection = teamsCollection;
             this.logger = logger;
             this.registerApiService = registerApiService;
-            this.userRepository = userRespository;
         }
 
         // =============================== GET ALL TEAMS OF USER WITH MEMBER COUNT ==================================
@@ -145,20 +143,21 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // ============================== ACCEPT INVITED USER ==============================
-        public async Task AcceptUserAsync(ObjectId teamId, ObjectId userId)
+        public async Task<bool> AcceptUserAsync(ObjectId teamId, ObjectId userId)
         {
+            bool success = false;
             Team team = await GetTeamAsync(teamId);
             for (int i = 0; i < team.Members.Count; i++)
             {
                 if (team.Members[i].Id == userId)
                 {
                     team.Members[i].Status = Statuses.Accepted;
-                    this.userRepository.AddUserEventTagAsync(userId, "ha_2.5");
-
+                    success = true;
                     break;
                 }
             }
             await UpdateTeamAsync(team);
+            return success;
         }
 
         // ============================== DECLINE/DELETE/LEAVE INVITED USER ==============================

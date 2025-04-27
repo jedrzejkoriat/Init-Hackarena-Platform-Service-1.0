@@ -115,7 +115,10 @@ namespace InIT_backend_02.HackArena.Services
                 throw new Exception("User trying to accept is already accepted in another team.");
             }
 
-            await teamRepository.AcceptUserAsync(teamId, userId);
+            if (await teamRepository.AcceptUserAsync(teamId, userId))
+            {
+                await this.userRepository.AddUserEventTagAsync(userId, "ha_2.5");
+            }
         }
 
         // =============================== DECLINE INVITE / LEAVE TEAM ==================================

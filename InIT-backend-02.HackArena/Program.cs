@@ -108,8 +108,7 @@ namespace InIT_backend_02.HackArena
                         registerApiUrl,
                         loggerFactory.CreateLogger<RegisterApiService>(),
                         apiKey
-                    ),
-                    userRespository
+                    )
                 ),
                 new EventRepository(
                     mongoDbClient.GetEventsCollection(),

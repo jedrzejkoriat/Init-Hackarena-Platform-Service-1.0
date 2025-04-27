@@ -31,7 +31,8 @@ namespace InIT_backend_02.HackArena.Repositories
             return (await GetUserAsync(userId)).EventTags;
         }
 
-        public async void AddUserEventTagAsync(ObjectId userId, string eventTag)
+        // =============================== ADD EVENT TAG ==================================
+        public async Task AddUserEventTagAsync(ObjectId userId, string eventTag)
         {
             FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", userId);
             UpdateDefinition<BsonDocument> update = Builders<BsonDocument>.Update.AddToSet("events", eventTag);

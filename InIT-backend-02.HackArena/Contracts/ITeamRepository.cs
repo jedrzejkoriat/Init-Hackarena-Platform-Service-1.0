@@ -8,7 +8,7 @@ namespace InIT_backend_02.HackArena.Contracts
     {
         Task CreateTeamAsync(CreateTeamModel newTeam, string leaderEmail, string token);
         Task ChangeLeaderAsync(ObjectId teamId, ObjectId newLeaderId);
-        Task AcceptUserAsync(ObjectId teamId, ObjectId userId);
+        Task<bool> AcceptUserAsync(ObjectId teamId, ObjectId userId);
         Task RemoveUserAsync(ObjectId teamId, ObjectId userId);
         Task AddUserAsync(ObjectId teamId, string email, string token);
         Task DeleteTeamAsync(ObjectId teamId);
