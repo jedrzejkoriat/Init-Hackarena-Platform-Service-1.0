@@ -43,6 +43,7 @@ namespace InIT_backend_02.HackArena
     {
         public static async Task Main(string[] args)
         {
+            // ============================= CONFIGURE BUILDER =============================
             DotNetEnv.Env.Load();
 
             var builder = WebApplication.CreateSlimBuilder(args);
@@ -52,21 +53,13 @@ namespace InIT_backend_02.HackArena
                 options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default);
             });
 
-            var configuration = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory())
-                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}.json", optional: true)
-            .Build();
+            // ============================= GET ENVIRONMENT VARIABLES =============================
 
             string port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
             builder.WebHost.UseKestrel(options =>
             {
                 options.ListenAnyIP(int.Parse(port));
             });
-
-            builder.Logging.ClearProviders();
-            builder.Logging.AddConsole();
-            builder.Logging.SetMinimumLevel(LogLevel.Information);
 
             string[] allowedOrigins = Environment.GetEnvironmentVariable("ALLOWED_ORIGINS")?.Split(",") ?? new string[] { "http://localhost:5000", "http://localhost:5001" };
             builder.Services.AddCors(options =>
@@ -106,19 +99,19 @@ namespace InIT_backend_02.HackArena
                 throw new Exception("INIT_API_KEY is not set.");
             }
 
-            var config = new MapperConfiguration(cfg =>
-            {
-                cfg.AddProfile<MapperConfig>();
-            });
+            // ============================= LOGGER =============================
+
+            builder.Logging.ClearProviders();
+            builder.Logging.AddConsole();
+            builder.Logging.SetMinimumLevel(LogLevel.Information);
 
             ILoggerFactory loggerFactory = builder.Services
             .BuildServiceProvider()
             .GetRequiredService<ILoggerFactory>();
 
-            UserRepository userRespository = new UserRepository(
-                    mongoDbClient.GetUsersCollection(),
-                    loggerFactory.CreateLogger<UserRepository>()
-                );
+            var startupLogger = loggerFactory.CreateLogger<Program>();
+
+            // ============================= INITIALIZE HACK ARENA SERVICE =============================
 
             IHackArenaService hackArenaService = new HackArenaService(
                 new TeamRepository(
@@ -134,15 +127,23 @@ namespace InIT_backend_02.HackArena
                 new EventRepository(
                     mongoDbClient.GetEventsCollection(),
                     loggerFactory.CreateLogger<EventRepository>(),
-                    config.CreateMapper()
+                    new MapperConfiguration(cfg =>
+                    {
+                        cfg.AddProfile<MapperConfig>();
+                    }).CreateMapper()
+                ), 
+                new UserRepository(
+                    mongoDbClient.GetUsersCollection(),
+                    loggerFactory.CreateLogger<UserRepository>()
                 ),
-                userRespository,
                 loggerFactory.CreateLogger<HackArenaService>(),
-                config.CreateMapper()
-);
+                    new MapperConfiguration(cfg =>
+                    {
+                        cfg.AddProfile<MapperConfig>();
+                    }).CreateMapper()
+                );
 
-
-            var startupLogger = loggerFactory.CreateLogger<Program>();
+            // ============================= BUILD =============================
 
             var app = builder.Build();
 
@@ -150,6 +151,7 @@ namespace InIT_backend_02.HackArena
             {
                 app.UseCors("CorsPolicy");
             }
+
             // ============================= ENDPOINTS =============================
 
             var api = app.MapGroup("/");
