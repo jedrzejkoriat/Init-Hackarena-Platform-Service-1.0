@@ -1,7 +1,6 @@
 using InIT_backend_02.HackArena.Configuration;
 using InIT_backend_02.HackArena.Contracts;
 using InIT_backend_02.HackArena.Data;
-using InIT_backend_02.HackArena.Data.Configuration;
 using InIT_backend_02.HackArena.Models;
 using InIT_backend_02.HackArena.Repositories;
 using Microsoft.IdentityModel.Tokens;
@@ -24,7 +23,7 @@ namespace InIT_backend_02.HackArena
     // BODY: string teamId, string taskId, string answer
     // SAVE: ObjectId teamId, ObjectId taskId, int score, string date, string answer
     // COLLECTION: TaskAnswers
-    // REPONSE: Ok
+    // REPONSE: Ok/Unauthorized/Problem
 
     // SAVE TASK:
     // ENDPOINT: POST /tasks
@@ -32,13 +31,13 @@ namespace InIT_backend_02.HackArena
     // BODY: string taskContent, string taskName
     // SAVE: ObejctId id, string name, string taskContent
     // COLLECTION: Tasks
-    // REPONSE: Ok
+    // REPONSE: Ok/Unauthorized/Problem
 
     // GET TASK: ObjectId, string name- string taskContent - Tasks Collection
     // ENDPOINT: GET /tasks/{taskId}
     // JWT: userId
     // COLLECTION: TaskAnswers
-    // RESPONSE: Ok(download task.md file)
+    // RESPONSE: Ok(download task.md file)/Unauthorized/Problem
 
     public class Program
     {
@@ -86,7 +85,7 @@ namespace InIT_backend_02.HackArena
             {
                 throw new Exception("JWT_SECRET_KEY is not set.");
             }
-            TokenValidationService tokenValidator = new TokenValidationService(jwtSecretKey);
+            JwtService tokenValidator = new JwtService(jwtSecretKey);
 
             string mongoDbConnectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING");
             if (mongoDbConnectionString.IsNullOrEmpty())

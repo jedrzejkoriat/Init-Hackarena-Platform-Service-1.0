@@ -4,12 +4,12 @@ using System.Text;
 
 namespace InIT_backend_02.HackArena.Services
 {
-    public class TokenValidationService
+    public class JwtService
     {
 		private readonly string secretKey;
 		public string? UserId { get; set; } = null;
         public string? Email { get; set; } = null;
-        public TokenValidationService (string secretKey)
+        public JwtService (string secretKey)
         {
 			this.secretKey = secretKey;
 		}

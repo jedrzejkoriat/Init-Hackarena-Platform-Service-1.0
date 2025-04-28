@@ -1,7 +1,7 @@
 ﻿using MongoDB.Bson;
 using MongoDB.Driver;
 
-namespace InIT_backend_02.HackArena.Data.Configuration
+namespace InIT_backend_02.HackArena.Configuration
 {
     public class MongoDbClient
     {
