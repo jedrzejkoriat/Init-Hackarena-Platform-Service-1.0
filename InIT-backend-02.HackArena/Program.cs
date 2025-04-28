@@ -1,19 +1,9 @@
 using InIT_backend_02.HackArena.Configuration;
 using InIT_backend_02.HackArena.Contracts;
-using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Models;
 using InIT_backend_02.HackArena.Repositories;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using System.Text;
-using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using InIT_backend_02.HackArena.Services;
 using MongoDB.Bson;
-using Microsoft.AspNetCore.Builder;
-using AutoMapper;
-using Microsoft.Extensions.Logging;
-using System.Reflection.PortableExecutable;
 
 namespace InIT_backend_02.HackArena
 {
@@ -43,7 +33,6 @@ namespace InIT_backend_02.HackArena
     {
         public static async Task Main(string[] args)
         {
-            // ============================= CONFIGURE BUILDER =============================
             DotNetEnv.Env.Load();
 
             var builder = WebApplication.CreateSlimBuilder(args);
@@ -53,7 +42,9 @@ namespace InIT_backend_02.HackArena
                 options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default);
             });
 
-            // ============================= GET ENVIRONMENT VARIABLES =============================
+            builder.Logging.ClearProviders();
+            builder.Logging.AddConsole();
+            builder.Logging.SetMinimumLevel(LogLevel.Information);
 
             string port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
             builder.WebHost.UseKestrel(options =>
@@ -73,78 +64,18 @@ namespace InIT_backend_02.HackArena
                 });
             });
 
-            string jwtSecretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
-            if (jwtSecretKey.IsNullOrEmpty())
-            {
-                throw new Exception("JWT_SECRET_KEY is not set.");
-            }
-            JwtService tokenValidator = new JwtService(jwtSecretKey);
+            // ============================= DEPENDENCIES =============================
+            builder.Services.AddScoped<ITeamRepository, TeamRepository>();
+            builder.Services.AddScoped<IEventRepository, EventRepository>();
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
 
-            string mongoDbConnectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING");
-            if (mongoDbConnectionString.IsNullOrEmpty())
-            {
-                throw new Exception("DB_CONNECTION_STRING is not set.");
-            }
-            MongoDbClient mongoDbClient = new MongoDbClient(mongoDbConnectionString);
+            builder.Services.AddScoped<IHackArenaService, HackArenaService>();
+            builder.Services.AddScoped<IRegisterApiService, RegisterApiService>();
+            builder.Services.AddScoped<IMongoDbClientService, MongoDbClientService>();
 
-            string registerApiUrl = Environment.GetEnvironmentVariable("INIT_REGISTER_API_URL");
-            if (registerApiUrl.IsNullOrEmpty())
-            {
-                throw new Exception("INIT_REGISTER_API_URL is not set.");
-            }
-
-            string apiKey = Environment.GetEnvironmentVariable("INIT_API_KEY");
-            if (apiKey.IsNullOrEmpty())
-            {
-                throw new Exception("INIT_API_KEY is not set.");
-            }
-
-            // ============================= LOGGER =============================
-
-            builder.Logging.ClearProviders();
-            builder.Logging.AddConsole();
-            builder.Logging.SetMinimumLevel(LogLevel.Information);
-
-            ILoggerFactory loggerFactory = builder.Services
-            .BuildServiceProvider()
-            .GetRequiredService<ILoggerFactory>();
-
-            var startupLogger = loggerFactory.CreateLogger<Program>();
-
-            // ============================= INITIALIZE HACK ARENA SERVICE =============================
-
-            IHackArenaService hackArenaService = new HackArenaService(
-                new TeamRepository(
-                    mongoDbClient.GetTeamsCollection(),
-                    loggerFactory.CreateLogger<TeamRepository>(),
-                    new RegisterApiService(
-                        new HttpClient(),
-                        registerApiUrl,
-                        loggerFactory.CreateLogger<RegisterApiService>(),
-                        apiKey
-                    )
-                ),
-                new EventRepository(
-                    mongoDbClient.GetEventsCollection(),
-                    loggerFactory.CreateLogger<EventRepository>(),
-                    new MapperConfiguration(cfg =>
-                    {
-                        cfg.AddProfile<MapperConfig>();
-                    }).CreateMapper()
-                ), 
-                new UserRepository(
-                    mongoDbClient.GetUsersCollection(),
-                    loggerFactory.CreateLogger<UserRepository>()
-                ),
-                loggerFactory.CreateLogger<HackArenaService>(),
-                    new MapperConfiguration(cfg =>
-                    {
-                        cfg.AddProfile<MapperConfig>();
-                    }).CreateMapper()
-                );
+            builder.Services.AddAutoMapper(typeof(MapperConfig));
 
             // ============================= BUILD =============================
-
             var app = builder.Build();
 
             if (app.Environment.IsDevelopment())
@@ -152,12 +83,11 @@ namespace InIT_backend_02.HackArena
                 app.UseCors("CorsPolicy");
             }
 
-            // ============================= ENDPOINTS =============================
-
+            JwtService tokenValidator = new JwtService();
             var api = app.MapGroup("/");
-
+            // ============================= ENDPOINTS =============================
             // GET: /users/{userId}/teams
-            app.MapGet("/users/{userId}/teams", async (HttpContext context, string userId) =>
+            app.MapGet("/users/{userId}/teams", async (HttpContext context, string userId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
@@ -184,7 +114,7 @@ namespace InIT_backend_02.HackArena
             });
 
             // GET: /users/{userId}/events
-            api.MapGet("/users/{userId}/events", async (HttpContext context, string userId) =>
+            api.MapGet("/users/{userId}/events", async (HttpContext context, string userId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
@@ -211,7 +141,7 @@ namespace InIT_backend_02.HackArena
             });
 
             // GET: /users/{userId}/teams/{teamId}
-            app.MapGet("/users/{userId}/teams/{teamId}", async (HttpContext context, string userId, string teamId) =>
+            app.MapGet("/users/{userId}/teams/{teamId}", async (HttpContext context, string userId, string teamId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
@@ -240,7 +170,7 @@ namespace InIT_backend_02.HackArena
             });
 
             // POST: /teams + body {JSON} 
-            api.MapPost("/teams", async (HttpContext context, CreateTeamModel createTeamModel) =>
+            api.MapPost("/teams", async (HttpContext context, CreateTeamModel createTeamModel, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
@@ -278,7 +208,7 @@ namespace InIT_backend_02.HackArena
             });
 
             // DELETE: /teams/{id}
-            api.MapDelete("/teams/{teamId}", async (HttpContext context, string teamId) =>
+            api.MapDelete("/teams/{teamId}", async (HttpContext context, string teamId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
@@ -306,7 +236,7 @@ namespace InIT_backend_02.HackArena
             });
 
             // PATCH: /teams/{id}/members/{userId}/accept-invite
-            api.MapPatch("/teams/{teamId}/members/{userId}/accept-invite", async (HttpContext context, string teamId, string userId) =>
+            api.MapPatch("/teams/{teamId}/members/{userId}/accept-invite", async (HttpContext context, string teamId, string userId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
@@ -334,7 +264,7 @@ namespace InIT_backend_02.HackArena
             });
 
             // PATCH: /teams/{id}/members/{userId}/decline-invite
-            api.MapPatch("/teams/{teamId}/members/{userId}/decline-invite", async (HttpContext context, string teamId, string userId) =>
+            api.MapPatch("/teams/{teamId}/members/{userId}/decline-invite", async (HttpContext context, string teamId, string userId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
@@ -363,7 +293,7 @@ namespace InIT_backend_02.HackArena
 
 
             // PATCH: /teams/{id}/members/{userId}/leave-team
-            api.MapPatch("/teams/{teamId}/members/{userId}/leave-team", async (HttpContext context, string teamId, string userId) =>
+            api.MapPatch("/teams/{teamId}/members/{userId}/leave-team", async (HttpContext context, string teamId, string userId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
@@ -392,7 +322,7 @@ namespace InIT_backend_02.HackArena
 
 
             // PATCH: /teams/{id}/members/{userId}/remove-user
-            api.MapPatch("/teams/{teamId}/members/{userId}/remove-user", async (HttpContext context, string teamId, string userId) =>
+            api.MapPatch("/teams/{teamId}/members/{userId}/remove-user", async (HttpContext context, string teamId, string userId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
@@ -420,7 +350,7 @@ namespace InIT_backend_02.HackArena
             });
 
             // PATCH: /teams/{id}/members/{userId}/add-user + body {JSON}
-            api.MapPatch("/teams/{teamId}/add-user", async (HttpContext context, AddUserModel addUserModel, string teamId) =>
+            api.MapPatch("/teams/{teamId}/add-user", async (HttpContext context, AddUserModel addUserModel, string teamId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
@@ -448,7 +378,7 @@ namespace InIT_backend_02.HackArena
             });
 
             // PATCH: /teams/{id}/members/{userId}/change-leader
-            api.MapPatch("/teams/{teamId}/members/{userId}/change-leader", async (HttpContext context, string teamId, string userId) =>
+            api.MapPatch("/teams/{teamId}/members/{userId}/change-leader", async (HttpContext context, string teamId, string userId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
@@ -476,7 +406,7 @@ namespace InIT_backend_02.HackArena
             });
 
             // PATCH: /teams/{teamId}/events/{eventId}/assign-to-event
-            api.MapPatch("/teams/{teamId}/events/{eventId}/assign-to-event", async (HttpContext context, string teamId, string eventId) =>
+            api.MapPatch("/teams/{teamId}/events/{eventId}/assign-to-event", async (HttpContext context, string teamId, string eventId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 

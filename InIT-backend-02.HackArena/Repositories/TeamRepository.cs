@@ -14,9 +14,9 @@ namespace InIT_backend_02.HackArena.Repositories
         private readonly ILogger<TeamRepository> logger;
         private readonly IRegisterApiService registerApiService;
 
-        public TeamRepository(IMongoCollection<BsonDocument> teamsCollection, ILogger<TeamRepository> logger, IRegisterApiService registerApiService)
+        public TeamRepository(IMongoDbClientService mongoDbClientService, ILogger<TeamRepository> logger, IRegisterApiService registerApiService)
         {
-            this.teamsCollection = teamsCollection;
+            this.teamsCollection = mongoDbClientService.GetTeamsCollection();
             this.logger = logger;
             this.registerApiService = registerApiService;
         }

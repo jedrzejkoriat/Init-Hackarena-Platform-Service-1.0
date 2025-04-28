@@ -14,9 +14,9 @@ namespace InIT_backend_02.HackArena.Repositories
         private readonly ILogger<EventRepository> logger;
         private readonly IMapper mapper;
 
-        public EventRepository(IMongoCollection<BsonDocument> eventsCollection, ILogger<EventRepository> logger, IMapper mapper)
+        public EventRepository(IMongoDbClientService mongoDbClientService, ILogger<EventRepository> logger, IMapper mapper)
         {
-            this.eventsCollection = eventsCollection;
+            this.eventsCollection = mongoDbClientService.GetEventsCollection();
             this.logger = logger;
             this.mapper = mapper;
         }

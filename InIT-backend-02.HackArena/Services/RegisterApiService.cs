@@ -1,6 +1,7 @@
 ﻿using InIT_backend_02.HackArena.Configuration;
 using InIT_backend_02.HackArena.Contracts;
 using InIT_backend_02.HackArena.Models;
+using Microsoft.IdentityModel.Tokens;
 using MongoDB.Bson;
 using System.Text;
 using System.Text.Json;
@@ -15,13 +16,33 @@ namespace InIT_backend_02.HackArena.Services
 		private readonly ILogger<RegisterApiService> logger;
 		private readonly string apiKey;
 
-		public RegisterApiService(HttpClient httpClient, string registerApiUrl, ILogger<RegisterApiService> logger, string apiKey)
+		public RegisterApiService(ILogger<RegisterApiService> logger)
 		{
-			this.httpClient = httpClient;
-			this.registerApiUrl = registerApiUrl;
+			this.httpClient = new HttpClient();
+			this.registerApiUrl = GetRegisterApiUrl();
 			this.logger = logger;
-			this.apiKey = apiKey;
+			this.apiKey = GetApiKey();
 		}
+
+		private string GetApiKey()
+        {
+            string apiKey = Environment.GetEnvironmentVariable("INIT_API_KEY");
+            if (apiKey.IsNullOrEmpty())
+            {
+                throw new Exception("INIT_API_KEY is not set.");
+            }
+			return apiKey;
+        }
+
+		private string GetRegisterApiUrl()
+        {
+            string registerApiUrl = Environment.GetEnvironmentVariable("INIT_REGISTER_API_URL");
+            if (registerApiUrl.IsNullOrEmpty())
+            {
+                throw new Exception("INIT_REGISTER_API_URL is not set.");
+            }
+			return registerApiUrl;
+        }
 
 		public async Task<ObjectId> GetUserIdByEmailAsync(string email, string token)
 		{

@@ -9,10 +9,20 @@ namespace InIT_backend_02.HackArena.Services
 		private readonly string secretKey;
 		public string? UserId { get; set; } = null;
         public string? Email { get; set; } = null;
-        public JwtService (string secretKey)
+        public JwtService ()
         {
-			this.secretKey = secretKey;
+            this.secretKey = GetConnectionString();
 		}
+
+        private string GetConnectionString()
+        {
+            string jwtSecretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
+            if (jwtSecretKey.IsNullOrEmpty())
+            {
+                throw new Exception("JWT_SECRET_KEY is not set.");
+            }
+            return jwtSecretKey;
+        }
 
         public bool ValidateToken(string token)
         {

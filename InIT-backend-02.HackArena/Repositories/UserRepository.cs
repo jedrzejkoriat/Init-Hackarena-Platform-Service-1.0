@@ -11,9 +11,9 @@ namespace InIT_backend_02.HackArena.Repositories
         private readonly IMongoCollection<BsonDocument> usersCollection;
         private readonly ILogger<UserRepository> logger;
 
-        public UserRepository(IMongoCollection<BsonDocument> usersCollection, ILogger<UserRepository> logger)
+        public UserRepository(IMongoDbClientService mongoDbClientService, ILogger<UserRepository> logger)
         {
-            this.usersCollection = usersCollection;
+            this.usersCollection = mongoDbClientService.GetUsersCollection();
             this.logger = logger;
         }
 
