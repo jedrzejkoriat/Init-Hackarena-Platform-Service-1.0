@@ -66,5 +66,6 @@ namespace InIT_backend_02.HackArena.Repositories
             return BsonSerializer.Deserialize<Event>(result);
         }
 
+        // ========================= GET EVENT BY TAG ==================================
     }
 }

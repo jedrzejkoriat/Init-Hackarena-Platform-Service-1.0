@@ -18,6 +18,28 @@ using System.Reflection.PortableExecutable;
 
 namespace InIT_backend_02.HackArena
 {
+    // ADD TASK ANSWER
+    // ENDPOINT: POST /taskAnswers/{taskId}
+    // JWT: userId
+    // BODY: string teamId, string taskId, string answer
+    // SAVE: ObjectId teamId, ObjectId taskId, int score, string date, string answer
+    // COLLECTION: TaskAnswers
+    // REPONSE: Ok
+
+    // SAVE TASK:
+    // ENDPOINT: POST /tasks
+    // JWT: userId
+    // BODY: string taskContent, string taskName
+    // SAVE: ObejctId id, string name, string taskContent
+    // COLLECTION: Tasks
+    // REPONSE: Ok
+
+    // GET TASK: ObjectId, string name- string taskContent - Tasks Collection
+    // ENDPOINT: GET /tasks/{taskId}
+    // JWT: userId
+    // COLLECTION: TaskAnswers
+    // RESPONSE: Ok(download task.md file)
+
     public class Program
     {
         public static async Task Main(string[] args)
