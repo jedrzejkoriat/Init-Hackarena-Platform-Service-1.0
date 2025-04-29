@@ -16,6 +16,9 @@ namespace InIT_backend_02.HackArena.Configuration
     [JsonSerializable(typeof(User))]
     [JsonSerializable(typeof(List<User>))]
 
+    [JsonSerializable(typeof(TaskAssignment))]
+    [JsonSerializable(typeof(List<TaskAssignment>))]
+
     [JsonSerializable(typeof(CreateTeamModel))]
     [JsonSerializable(typeof(AddUserModel))]
     [JsonSerializable(typeof(IncomingAndEndedEvents))]
@@ -28,6 +31,7 @@ namespace InIT_backend_02.HackArena.Configuration
 	[JsonSerializable(typeof(GetUserModel))]
 	[JsonSerializable(typeof(List<GetUserModel>))]
 	[JsonSerializable(typeof(ProblemDetails))]
+    [JsonSerializable(typeof(AddTaskAssigmentModel))]
 	public partial class AppJsonContext : JsonSerializerContext
     {
     }

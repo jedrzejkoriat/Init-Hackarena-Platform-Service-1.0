@@ -12,21 +12,26 @@ namespace InIT_backend_02.HackArena.Services
 
         private readonly IMongoDatabase eventsDatabase;
         private readonly IMongoCollection<BsonDocument> eventsCollection;
+        private readonly IMongoCollection<BsonDocument> tasksCollection;
+        private readonly IMongoCollection<BsonDocument> taskSubmissionsCollection;
 
         private readonly IMongoDatabase usersDatabase;
         private readonly IMongoCollection<BsonDocument> usersCollection;
 
+
 		public MongoDbClientService()
         {
             MongoClient client = new MongoClient(GetConnectionString());
-            teamsDatabase = client.GetDatabase("INIT-HackArena");
-            teamsCollection = teamsDatabase.GetCollection<BsonDocument>("Teams");
+            this.teamsDatabase = client.GetDatabase("INIT-HackArena");
+            this.teamsCollection = this.teamsDatabase.GetCollection<BsonDocument>("Teams");
 
-            eventsDatabase = client.GetDatabase("INIT-Events");
-            eventsCollection = eventsDatabase.GetCollection<BsonDocument>("Events");
+            this.eventsDatabase = client.GetDatabase("INIT-Events");
+            this.eventsCollection = this.eventsDatabase.GetCollection<BsonDocument>("Events");
+            this.tasksCollection = this.eventsDatabase.GetCollection<BsonDocument>("Tasks");
+            this.taskSubmissionsCollection = this.eventsDatabase.GetCollection<BsonDocument>("TaskSubmissions");
 
-            usersDatabase = client.GetDatabase("INIT-Register");
-            usersCollection = usersDatabase.GetCollection<BsonDocument>("Users");
+            this.usersDatabase = client.GetDatabase("INIT-Register");
+            this.usersCollection = this.usersDatabase.GetCollection<BsonDocument>("Users");
         }
 
         private string GetConnectionString()
@@ -39,8 +44,10 @@ namespace InIT_backend_02.HackArena.Services
             return mongoDbConnectionString;
         }
 
-        public IMongoCollection<BsonDocument> GetTeamsCollection() => teamsCollection;
-        public IMongoCollection<BsonDocument> GetEventsCollection() => eventsCollection;
-        public IMongoCollection<BsonDocument> GetUsersCollection() => usersCollection;
+        public IMongoCollection<BsonDocument> GetTeamsCollection() => this.teamsCollection;
+        public IMongoCollection<BsonDocument> GetEventsCollection() => this.eventsCollection;
+        public IMongoCollection<BsonDocument> GetUsersCollection() => this.usersCollection;
+        public IMongoCollection<BsonDocument> GetTaskAssigmentsCollection() => this.tasksCollection;
+        public IMongoCollection<BsonDocument> GetTaskSubmissionsCollection() => this.taskSubmissionsCollection;
     }
 }

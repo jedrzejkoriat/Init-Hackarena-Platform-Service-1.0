@@ -12,6 +12,7 @@ namespace InIT_backend_02.HackArena
     // JWT: userId
     // BODY: string teamId, string taskId, string answer
     // SAVE: ObjectId teamId, ObjectId taskId, int score, string date, string answer
+    // DATABASE: Events
     // COLLECTION: TaskAnswers
     // REPONSE: Ok/Unauthorized/Problem
 
@@ -20,6 +21,7 @@ namespace InIT_backend_02.HackArena
     // JWT: userId
     // BODY: string taskContent, string taskName
     // SAVE: ObejctId id, string name, string taskContent
+    // DATABASE: Events
     // COLLECTION: Tasks
     // REPONSE: Ok/Unauthorized/Problem
 
@@ -27,6 +29,7 @@ namespace InIT_backend_02.HackArena
     // ENDPOINT: GET /tasks/{taskId}
     // JWT: userId
     // COLLECTION: TaskAnswers
+    // DATABASE: Events
     // RESPONSE: Ok(download task.md file)/Unauthorized/Problem
 
     public class Program
@@ -64,18 +67,14 @@ namespace InIT_backend_02.HackArena
                 });
             });
 
-            // ============================= DEPENDENCIES =============================
             builder.Services.AddScoped<ITeamRepository, TeamRepository>();
             builder.Services.AddScoped<IEventRepository, EventRepository>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
-
             builder.Services.AddScoped<IHackArenaService, HackArenaService>();
             builder.Services.AddScoped<IRegisterApiService, RegisterApiService>();
             builder.Services.AddScoped<IMongoDbClientService, MongoDbClientService>();
-
             builder.Services.AddAutoMapper(typeof(MapperConfig));
 
-            // ============================= BUILD =============================
             var app = builder.Build();
 
             if (app.Environment.IsDevelopment())
@@ -85,7 +84,7 @@ namespace InIT_backend_02.HackArena
 
             JwtService tokenValidator = new JwtService();
             var api = app.MapGroup("/");
-            // ============================= ENDPOINTS =============================
+
             // GET: /users/{userId}/teams
             app.MapGet("/users/{userId}/teams", async (HttpContext context, string userId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {

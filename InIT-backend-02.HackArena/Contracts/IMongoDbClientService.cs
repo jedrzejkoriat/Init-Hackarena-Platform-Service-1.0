@@ -8,5 +8,7 @@ namespace InIT_backend_02.HackArena.Contracts
         IMongoCollection<BsonDocument> GetTeamsCollection();
         IMongoCollection<BsonDocument> GetEventsCollection();
         IMongoCollection<BsonDocument> GetUsersCollection();
+        IMongoCollection<BsonDocument> GetTaskSubmissionsCollection();
+        IMongoCollection<BsonDocument> GetTaskAssigmentsCollection();
     }
 }
