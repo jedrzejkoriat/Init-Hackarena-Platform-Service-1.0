@@ -7,24 +7,24 @@ using MongoDB.Driver;
 
 namespace InIT_backend_02.HackArena.Repositories
 {
-    public class TaskAssignmentsRepository : ITaskAssignmentRepository
+    public class TaskAssignmentRepository : ITaskAssignmentRepository
     {
         private readonly IMongoCollection<BsonDocument> taskAssignmentsCollection;
-        private readonly ILogger<TaskAssignmentsRepository> logger;
+        private readonly ILogger<TaskAssignmentRepository> logger;
 
-        public TaskAssignmentsRepository(IMongoDbClientService mongoDbClientService, ILogger<TaskAssignmentsRepository> logger)
+        public TaskAssignmentRepository(IMongoDbClientService mongoDbClientService, ILogger<TaskAssignmentRepository> logger)
         {
             this.taskAssignmentsCollection = mongoDbClientService.GetTaskAssigmentsCollection();
             this.logger = logger;
         }
 
-        public async Task AddTaskAssignmentAsync(AddTaskAssigmentModel addTaskAssigmentModel)
+        public async Task AddTaskAssignmentAsync(AddTaskAssignmentModel addTaskAssigmentModel)
         {
             TaskAssignment newTaskAssignment = new TaskAssignment
             {
-                Id = new ObjectId(),
-                Name = addTaskAssigmentModel.Name,
-                Content = addTaskAssigmentModel.Content
+                Id = ObjectId.GenerateNewId(),
+                TaskName = addTaskAssigmentModel.TaskName,
+                TaskContent = addTaskAssigmentModel.TaskContent
             };
 
             await this.taskAssignmentsCollection.InsertOneAsync(newTaskAssignment.ToBsonDocument());

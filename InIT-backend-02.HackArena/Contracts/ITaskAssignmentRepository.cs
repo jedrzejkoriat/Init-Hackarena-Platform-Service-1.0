@@ -6,7 +6,7 @@ namespace InIT_backend_02.HackArena.Contracts
 {
     public interface ITaskAssignmentRepository
     {
-        Task AddTaskAssignmentAsync(AddTaskAssigmentModel addTaskAssigmentModel);
+        Task AddTaskAssignmentAsync(AddTaskAssignmentModel addTaskAssigmentModel);
         Task<TaskAssignment> GetTaskAssignmentAsync(ObjectId taskAssignmentId);
     }
 }

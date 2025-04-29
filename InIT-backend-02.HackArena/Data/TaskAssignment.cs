@@ -11,12 +11,12 @@ namespace InIT_backend_02.HackArena.Data
         [BsonElement("_id")]
         public ObjectId Id { get; set; }
 
-        [BsonElement("name")]
-        [JsonPropertyName("name")]
-        public string? Name { get; set; }
+        [BsonElement("taskName")]
+        [JsonPropertyName("taskName")]
+        public string? TaskName { get; set; }
 
-        [BsonElement("content")]
-        [JsonPropertyName("content")]
-        public string? Content { get; set; }
+        [BsonElement("taskContent")]
+        [JsonPropertyName("taskContent")]
+        public string? TaskContent { get; set; }
     }
 }

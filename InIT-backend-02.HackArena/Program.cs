@@ -8,9 +8,9 @@ using MongoDB.Bson;
 namespace InIT_backend_02.HackArena
 {
     // ADD TASK ANSWER
-    // ENDPOINT: POST /taskAnswers/{taskId}
+    // ENDPOINT: POST /taskAnswers/{taskId}/teams/{teamId}
     // JWT: userId
-    // BODY: string teamId, string taskId, string answer
+    // BODY: string answer
     // SAVE: ObjectId teamId, ObjectId taskId, int score, string date, string answer
     // DATABASE: Events
     // COLLECTION: TaskAnswers
@@ -25,7 +25,7 @@ namespace InIT_backend_02.HackArena
     // COLLECTION: Tasks
     // REPONSE: Ok/Unauthorized/Problem
 
-    // GET TASK: ObjectId, string name- string taskContent - Tasks Collection
+    // GET TASK: ObjectId, string taskName, string taskContent
     // ENDPOINT: GET /tasks/{taskId}
     // JWT: userId
     // COLLECTION: TaskAnswers
@@ -70,6 +70,8 @@ namespace InIT_backend_02.HackArena
             builder.Services.AddScoped<ITeamRepository, TeamRepository>();
             builder.Services.AddScoped<IEventRepository, EventRepository>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<ITaskSubmissionRepository, TaskSubmissionRepository>();
+            builder.Services.AddScoped<ITaskAssignmentRepository, TaskAssignmentRepository>();
             builder.Services.AddScoped<IHackArenaService, HackArenaService>();
             builder.Services.AddScoped<IRegisterApiService, RegisterApiService>();
             builder.Services.AddScoped<IMongoDbClientService, MongoDbClientService>();

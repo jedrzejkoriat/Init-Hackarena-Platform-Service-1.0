@@ -19,5 +19,8 @@ namespace InIT_backend_02.HackArena.Contracts
         Task<IncomingAndEndedEvents> GetUserIncomingAndEndedEventsAsync(ObjectId userId);
         Task<TeamWithMemberDetailsModel> GetTeamWithMemberDetailsAsync(ObjectId userId, ObjectId teamId, ObjectId requesterId);
         Task CreateTeamSignedOutAsync(CreateTeamModel createTeamModel);
+        Task AddTaskAssignmentAsync(AddTaskAssignmentModel model, ObjectId userId);
+        Task<TaskAssignment> GetTaskAssignmentAsync(ObjectId taskId);
+
     }
 }

@@ -14,18 +14,24 @@ namespace InIT_backend_02.HackArena.Services
         private readonly IUserRepository userRepository;
         private readonly ILogger<HackArenaService> logger;
         private readonly IMapper mapper;
+        private readonly ITaskAssignmentRepository taskAssignmentRepository;
+        private readonly ITaskSubmissionRepository taskSubmissionRepository;
 
         public HackArenaService(ITeamRepository teamRepository,
             IEventRepository eventRepository,
             IUserRepository userRepository,
             ILogger<HackArenaService> logger,
-            IMapper mapper)
+            IMapper mapper,
+            ITaskAssignmentRepository taskAssignmentRepository,
+            ITaskSubmissionRepository taskSubmissionRepository)
         {
             this.teamRepository = teamRepository;
             this.eventRepository = eventRepository;
             this.userRepository = userRepository;
             this.logger = logger;
             this.mapper = mapper;
+            this.taskAssignmentRepository = taskAssignmentRepository;
+            this.taskSubmissionRepository = taskSubmissionRepository;
         }
 
         // =============================== GET ALL USER TEAMS WITH MEMBER COUNT ==================================
@@ -191,6 +197,25 @@ namespace InIT_backend_02.HackArena.Services
             }
 
             await teamRepository.AssignTeamToEventAsync(teamId, await eventRepository.GetEventTagAsync(eventId));
+        }
+
+        // =============================== ADD TASK CONTENT ==================================
+        public async Task AddTaskAssignmentAsync(AddTaskAssignmentModel model, ObjectId userId)
+        {
+            // TODO: Check if user is admin
+            await taskAssignmentRepository.AddTaskAssignmentAsync(model);
+        }
+
+        // =============================== GET TASK ==================================
+        public async Task<TaskAssignment> GetTaskAssignmentAsync(ObjectId taskId)
+        {
+            return await taskAssignmentRepository.GetTaskAssignmentAsync(taskId);
+        }
+
+        // =============================== ADD TASK SUBMISSION ==================================
+        public async Task AddTaskSubmissionAsync(AddTaskSubmissionModel model, ObjectId teamId, ObjectId taskId)
+        {
+            await taskSubmissionRepository.AddTaskSubbmissionAsync(model, teamId, taskId);
         }
 
         // ================================== PRIVATE METHODS BELOW ==================================

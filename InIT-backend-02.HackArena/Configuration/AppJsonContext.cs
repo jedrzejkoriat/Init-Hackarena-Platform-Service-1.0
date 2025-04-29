@@ -19,6 +19,9 @@ namespace InIT_backend_02.HackArena.Configuration
     [JsonSerializable(typeof(TaskAssignment))]
     [JsonSerializable(typeof(List<TaskAssignment>))]
 
+    [JsonSerializable(typeof(TaskSubmission))]
+    [JsonSerializable(typeof(List<TaskSubmission>))]
+
     [JsonSerializable(typeof(CreateTeamModel))]
     [JsonSerializable(typeof(AddUserModel))]
     [JsonSerializable(typeof(IncomingAndEndedEvents))]
@@ -26,13 +29,14 @@ namespace InIT_backend_02.HackArena.Configuration
     [JsonSerializable(typeof(List<UserTeamsWithCountModel>))]
     [JsonSerializable(typeof(TeamWithMemberDetailsModel))]
     [JsonSerializable(typeof(List<TeamWithMemberDetailsModel>))]
-	[JsonSerializable(typeof(CreateNewUserModel))]
-	[JsonSerializable(typeof(List<CreateNewUserModel>))]
-	[JsonSerializable(typeof(GetUserModel))]
-	[JsonSerializable(typeof(List<GetUserModel>))]
-	[JsonSerializable(typeof(ProblemDetails))]
-    [JsonSerializable(typeof(AddTaskAssigmentModel))]
-	public partial class AppJsonContext : JsonSerializerContext
+    [JsonSerializable(typeof(CreateNewUserModel))]
+    [JsonSerializable(typeof(List<CreateNewUserModel>))]
+    [JsonSerializable(typeof(GetUserModel))]
+    [JsonSerializable(typeof(List<GetUserModel>))]
+    [JsonSerializable(typeof(ProblemDetails))]
+    [JsonSerializable(typeof(AddTaskAssignmentModel))]
+    [JsonSerializable(typeof(AddTaskSubmissionModel))]
+    public partial class AppJsonContext : JsonSerializerContext
     {
     }
 }
