@@ -220,8 +220,13 @@ namespace InIT_backend_02.HackArena.Services
         }
 
         // =============================== ADD TASK SUBMISSION ==================================
-        public async Task AddTaskSubmissionAsync(AddTaskSubmissionModel model, ObjectId teamId, ObjectId taskId)
+        public async Task AddTaskSubmissionAsync(AddTaskSubmissionModel model, ObjectId teamId, ObjectId taskId, ObjectId requesterId)
         {
+            if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
+            {
+                throw new Exception("Only team leader can add task submission.");
+            }
+
             await taskSubmissionRepository.AddTaskSubbmissionAsync(model, teamId, taskId);
         }
 

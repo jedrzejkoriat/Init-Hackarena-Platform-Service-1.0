@@ -8,21 +8,21 @@ using MongoDB.Bson;
 namespace InIT_backend_02.HackArena
 {
     // ADD TASK ANSWER
-    // ENDPOINT: POST /taskAnswers/{taskId}/teams/{teamId}
+    // ENDPOINT: POST /taskSubmissions/{taskId}/teams/{teamId}
     // JWT: userId
     // BODY: string answer
     // SAVE: ObjectId teamId, ObjectId taskId, int score, string date, string answer
     // DATABASE: Events
-    // COLLECTION: TaskAnswers
+    // COLLECTION: TaskSubmissions
     // REPONSE: Ok/Unauthorized/Problem
-    // VALIDATION: check if userId is in teamId
+    // VALIDATION: check if userId is leader in teamId
 
     // GET TASK: ObjectId, string taskName, string taskContent
     // ENDPOINT: GET /tasks/{taskId}
     // JWT: userId
-    // COLLECTION: TaskAnswers
+    // COLLECTION: Tasks
     // DATABASE: Events
-    // RESPONSE: Ok(download task.md file)/Unauthorized/Problem
+    // RESPONSE: Ok()/Unauthorized/Problem
 
     public class Program
     {
@@ -80,8 +80,36 @@ namespace InIT_backend_02.HackArena
             JwtService tokenValidator = new JwtService();
             var api = app.MapGroup("/");
 
+            // POST: /taskSubmissions/{taskId}/teams/{teamId} + body {JSON}
+            app.MapPost("/taskSubmissions/{taskId}/teams/{teamId}", async (HttpContext context, string taskId, string teamId, AddTaskSubmissionModel addTaskSubmissionModel, ILogger<Program> startupLogger, IHackArenaService hackArenaService) =>
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+
+                var token = context.Request.Cookies["jwt-init-admin"];
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                {
+                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Unauthorized();
+                }
+
+                var requesterId = tokenValidator.UserId;
+
+                try
+                {
+                    await hackArenaService.AddTaskSubmissionAsync(addTaskSubmissionModel, ObjectId.Parse(teamId), ObjectId.Parse(taskId), ObjectId.Parse(requesterId));
+                }
+                catch (Exception ex)
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
+                }
+
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok("Task submission added.");
+            });
+
             // POST: /tasks + body {JSON}
-            app.MapGet("/tasks", async (HttpContext context, IHackArenaService hackArenaService, AddTaskAssignmentModel addTaskAssignmentModel, ILogger<Program> startupLogger) =>
+            app.MapPost("/tasks", async (HttpContext context, IHackArenaService hackArenaService, AddTaskAssignmentModel addTaskAssignmentModel, ILogger<Program> startupLogger) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
