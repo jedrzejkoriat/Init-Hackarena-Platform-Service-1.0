@@ -10,5 +10,6 @@ namespace InIT_backend_02.HackArena.Contracts
         IMongoCollection<BsonDocument> GetUsersCollection();
         IMongoCollection<BsonDocument> GetTaskSubmissionsCollection();
         IMongoCollection<BsonDocument> GetTaskAssigmentsCollection();
+        IMongoCollection<BsonDocument> GetAdminsCollection();
     }
 }

@@ -16,6 +16,7 @@ namespace InIT_backend_02.HackArena.Services
         private readonly IMapper mapper;
         private readonly ITaskAssignmentRepository taskAssignmentRepository;
         private readonly ITaskSubmissionRepository taskSubmissionRepository;
+        private readonly IAdminRepository adminRepository;
 
         public HackArenaService(ITeamRepository teamRepository,
             IEventRepository eventRepository,
@@ -23,7 +24,8 @@ namespace InIT_backend_02.HackArena.Services
             ILogger<HackArenaService> logger,
             IMapper mapper,
             ITaskAssignmentRepository taskAssignmentRepository,
-            ITaskSubmissionRepository taskSubmissionRepository)
+            ITaskSubmissionRepository taskSubmissionRepository,
+            IAdminRepository adminRepository)
         {
             this.teamRepository = teamRepository;
             this.eventRepository = eventRepository;
@@ -32,6 +34,7 @@ namespace InIT_backend_02.HackArena.Services
             this.mapper = mapper;
             this.taskAssignmentRepository = taskAssignmentRepository;
             this.taskSubmissionRepository = taskSubmissionRepository;
+            this.adminRepository = adminRepository;
         }
 
         // =============================== GET ALL USER TEAMS WITH MEMBER COUNT ==================================
@@ -200,10 +203,14 @@ namespace InIT_backend_02.HackArena.Services
         }
 
         // =============================== ADD TASK CONTENT ==================================
-        public async Task AddTaskAssignmentAsync(AddTaskAssignmentModel model, ObjectId userId)
+        public async Task AddTaskAssignmentAsync(AddTaskAssignmentModel model, ObjectId adminId)
         {
-            // TODO: Check if user is admin
-            await taskAssignmentRepository.AddTaskAssignmentAsync(model);
+            if (!await adminRepository.IsAdminAsync(adminId))
+            {
+                throw new Exception("Only admin can add task assignment.");
+            }
+            ObjectId taskId = await taskAssignmentRepository.AddTaskAssignmentAsync(model);
+            await eventRepository.AddTaskToEventAsync(model.EventTag, taskId, model.TaskStartDate, model.TaskEndDate);
         }
 
         // =============================== GET TASK ==================================

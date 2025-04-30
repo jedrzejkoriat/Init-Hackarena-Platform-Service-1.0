@@ -15,15 +15,7 @@ namespace InIT_backend_02.HackArena
     // DATABASE: Events
     // COLLECTION: TaskAnswers
     // REPONSE: Ok/Unauthorized/Problem
-
-    // SAVE TASK:
-    // ENDPOINT: POST /tasks
-    // JWT: userId
-    // BODY: string taskContent, string taskName
-    // SAVE: ObejctId id, string name, string taskContent
-    // DATABASE: Events
-    // COLLECTION: Tasks
-    // REPONSE: Ok/Unauthorized/Problem
+    // VALIDATION: check if userId is in teamId
 
     // GET TASK: ObjectId, string taskName, string taskContent
     // ENDPOINT: GET /tasks/{taskId}
@@ -72,6 +64,7 @@ namespace InIT_backend_02.HackArena
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<ITaskSubmissionRepository, TaskSubmissionRepository>();
             builder.Services.AddScoped<ITaskAssignmentRepository, TaskAssignmentRepository>();
+            builder.Services.AddScoped<IAdminRepository, AdminRepository>();
             builder.Services.AddScoped<IHackArenaService, HackArenaService>();
             builder.Services.AddScoped<IRegisterApiService, RegisterApiService>();
             builder.Services.AddScoped<IMongoDbClientService, MongoDbClientService>();
@@ -86,6 +79,35 @@ namespace InIT_backend_02.HackArena
 
             JwtService tokenValidator = new JwtService();
             var api = app.MapGroup("/");
+
+            // POST: /tasks + body {JSON}
+            app.MapGet("/tasks", async (HttpContext context, IHackArenaService hackArenaService, AddTaskAssignmentModel addTaskAssignmentModel, ILogger<Program> startupLogger) =>
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+
+                var token = context.Request.Cookies["jwt-init-admin"];
+                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                {
+                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Unauthorized();
+                }
+
+                var requesterId = tokenValidator.UserId;
+
+                try
+                {
+                    await hackArenaService.AddTaskAssignmentAsync(addTaskAssignmentModel, ObjectId.Parse(requesterId));
+                }
+                catch (Exception ex)
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
+                }
+
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok("Task created.");
+            });
+
 
             // GET: /users/{userId}/teams
             app.MapGet("/users/{userId}/teams", async (HttpContext context, string userId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>

@@ -22,6 +22,9 @@ namespace InIT_backend_02.HackArena.Configuration
     [JsonSerializable(typeof(TaskSubmission))]
     [JsonSerializable(typeof(List<TaskSubmission>))]
 
+    [JsonSerializable(typeof(Admin))]
+    [JsonSerializable(typeof(List<Admin>))]
+
     [JsonSerializable(typeof(CreateTeamModel))]
     [JsonSerializable(typeof(AddUserModel))]
     [JsonSerializable(typeof(IncomingAndEndedEvents))]

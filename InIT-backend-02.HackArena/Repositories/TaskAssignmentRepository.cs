@@ -18,7 +18,7 @@ namespace InIT_backend_02.HackArena.Repositories
             this.logger = logger;
         }
 
-        public async Task AddTaskAssignmentAsync(AddTaskAssignmentModel addTaskAssigmentModel)
+        public async Task<ObjectId> AddTaskAssignmentAsync(AddTaskAssignmentModel addTaskAssigmentModel)
         {
             TaskAssignment newTaskAssignment = new TaskAssignment
             {
@@ -28,6 +28,7 @@ namespace InIT_backend_02.HackArena.Repositories
             };
 
             await this.taskAssignmentsCollection.InsertOneAsync(newTaskAssignment.ToBsonDocument());
+            return newTaskAssignment.Id;
         }
 
         public async Task<TaskAssignment> GetTaskAssignmentAsync(ObjectId taskAssignmentId)

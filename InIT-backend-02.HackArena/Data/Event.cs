@@ -15,6 +15,7 @@ namespace InIT_backend_02.HackArena.Data
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         [BsonElement("_id")]
+        [JsonPropertyName("_id")]
         public ObjectId Id { get; set; }
 
         [BsonElement("eventTag")]
@@ -48,6 +49,10 @@ namespace InIT_backend_02.HackArena.Data
         [BsonElement("timeDate")]
         [JsonPropertyName("timeDate")]
         public TimeData TimeDate { get; set; } = new TimeData();
+
+        [BsonElement("task")]
+        [JsonPropertyName("task")]
+        public TaskData? Task { get; set; }
     }
 
     public class NameData
@@ -92,6 +97,23 @@ namespace InIT_backend_02.HackArena.Data
         [BsonElement("end")]
         [JsonPropertyName("end")]
         public DateTime End { get; set; }
+    }
+
+    public class TaskData
+    {
+        [BsonElement("taskId")]
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        [JsonPropertyName("_id")]
+        public ObjectId TaskId { get; set; }
+
+        [BsonElement("taskStartDate")]
+        [JsonPropertyName("taskStartDate")]
+        public string? TaskStartDate { get; set; }
+
+        [BsonElement("taskEndDate")]
+        [JsonPropertyName("taskEndDate")]
+        public string? TaskEndDate { get; set; }
     }
 
 }

@@ -66,6 +66,26 @@ namespace InIT_backend_02.HackArena.Repositories
             return BsonSerializer.Deserialize<Event>(result);
         }
 
-        // ========================= GET EVENT BY TAG ==================================
+        // ========================= ADD TASK TO EVENT ==================================
+        public async Task AddTaskToEventAsync(string eventTag, ObjectId taskId, string startDate, string endDate)
+        {
+            Event entity = await GetEventByTagAsync(eventTag);
+            entity.Task = new TaskData
+            {
+                TaskId = taskId,
+                TaskStartDate = startDate,
+                TaskEndDate = endDate
+            };
+
+            await UpdateTeamAsync(entity);
+        }
+
+        // ========================= UPDATE EVENT ==================================
+        private async Task UpdateTeamAsync(Event model)
+        {
+            BsonDocument bson = model.ToBsonDocument();
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", model.Id);
+            await this.eventsCollection.ReplaceOneAsync(filter, bson);
+        }
     }
 }
