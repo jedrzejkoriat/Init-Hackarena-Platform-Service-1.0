@@ -35,7 +35,7 @@ namespace InIT_backend_02.HackArena.Repositories
                 TaskId = taskId,
                 SubmissionDate = DateTime.Now.ToString("o"),
                 Answer = addTaskSubmissionModel.Answer,
-                Distance = distance,
+                Score = distance,
                 IsValid = isValid
             };
 
