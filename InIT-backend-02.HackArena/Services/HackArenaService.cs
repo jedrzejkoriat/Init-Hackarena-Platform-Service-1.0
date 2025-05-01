@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using System.Threading.Tasks;
+using AutoMapper;
 using InIT_backend_02.HackArena.Contracts;
 using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Models;
@@ -214,9 +215,29 @@ namespace InIT_backend_02.HackArena.Services
         }
 
         // =============================== GET TASK ==================================
-        public async Task<TaskAssignment> GetTaskAssignmentAsync(ObjectId taskId)
+        public async Task<TaskAssignment> GetTaskAssignmentAsync(ObjectId eventId)
         {
-            return await taskAssignmentRepository.GetTaskAssignmentAsync(taskId);
+            Event entity = await eventRepository.GetEventAsync(eventId);
+
+            if (entity.Task != null)
+            {
+                if (DateTime.Parse(entity.Task.TaskStartDate) > DateTime.Now)
+                {
+                    throw new Exception("Task is not yet available.");
+                }
+                else if (DateTime.Parse(entity.Task.TaskEndDate) < DateTime.Now)
+                {
+                    throw new Exception("Task has already ended.");
+                }
+                else
+                {
+                    return await taskAssignmentRepository.GetTaskAssignmentAsync(entity.Task.TaskId);
+                }
+            }
+            else
+            {
+                throw new Exception("Unexpected error occurred.");
+            }
         }
 
         // =============================== ADD TASK SUBMISSION ==================================

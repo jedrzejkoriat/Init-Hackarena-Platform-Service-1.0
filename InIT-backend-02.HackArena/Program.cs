@@ -1,5 +1,7 @@
+using System.Threading.Tasks;
 using InIT_backend_02.HackArena.Configuration;
 using InIT_backend_02.HackArena.Contracts;
+using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Models;
 using InIT_backend_02.HackArena.Repositories;
 using InIT_backend_02.HackArena.Services;
@@ -7,23 +9,6 @@ using MongoDB.Bson;
 
 namespace InIT_backend_02.HackArena
 {
-    // ADD TASK ANSWER
-    // ENDPOINT: POST /taskSubmissions/{taskId}/teams/{teamId}
-    // JWT: userId
-    // BODY: string answer
-    // SAVE: ObjectId teamId, ObjectId taskId, int score, string date, string answer
-    // DATABASE: Events
-    // COLLECTION: TaskSubmissions
-    // REPONSE: Ok/Unauthorized/Problem
-    // VALIDATION: check if userId is leader in teamId
-
-    // GET TASK: ObjectId, string taskName, string taskContent
-    // ENDPOINT: GET /tasks/{taskId}
-    // JWT: userId
-    // COLLECTION: Tasks
-    // DATABASE: Events
-    // RESPONSE: Ok()/Unauthorized/Problem
-
     public class Program
     {
         public static async Task Main(string[] args)
@@ -79,6 +64,32 @@ namespace InIT_backend_02.HackArena
 
             JwtService tokenValidator = new JwtService();
             var api = app.MapGroup("/");
+
+            // GET TASK: ObjectId, string taskName, string taskContent
+            // ENDPOINT: GET /tasks/{taskId}
+            // JWT: userId
+            // RESPONSE: Ok()/Unauthorized/Problem
+
+            // GET: /events/{eventId}/tasks
+            app.MapGet("/events/{eventId}/tasks", async (HttpContext context, string eventId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+
+                TaskAssignment taskAssignment = new TaskAssignment();
+                try
+                {
+                    taskAssignment = await hackArenaService.GetTaskAssignmentAsync(ObjectId.Parse(eventId));
+                }
+                catch (Exception ex)
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
+                }
+
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok(taskAssignment);
+
+            });
 
             // POST: /taskSubmissions/{taskId}/teams/{teamId} + body {JSON}
             app.MapPost("/taskSubmissions/{taskId}/teams/{teamId}", async (HttpContext context, string taskId, string teamId, AddTaskSubmissionModel addTaskSubmissionModel, ILogger<Program> startupLogger, IHackArenaService hackArenaService) =>

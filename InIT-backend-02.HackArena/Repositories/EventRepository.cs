@@ -42,7 +42,7 @@ namespace InIT_backend_02.HackArena.Repositories
                 {
                     Event result = await GetEventByTagAsync(eventTags[i]);
 
-                    if (result.TimeDate.End > DateTime.UtcNow)
+                    if (result.TimeDate.End > DateTime.Now)
                     {
                         EventsModel model = mapper.Map<EventsModel>(result);
                         eventsByDateModel.Incoming.Add(model);
@@ -62,6 +62,14 @@ namespace InIT_backend_02.HackArena.Repositories
         public async Task<Event> GetEventByTagAsync(string eventTag)
         {
             FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("eventTag", eventTag);
+            BsonDocument result = await this.eventsCollection.Find(filter).FirstOrDefaultAsync();
+            return BsonSerializer.Deserialize<Event>(result);
+        }
+
+        // ========================= GET ALL EVENTS ==================================
+        public async Task<Event> GetEventAsync(ObjectId eventId)
+        {
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", eventId);
             BsonDocument result = await this.eventsCollection.Find(filter).FirstOrDefaultAsync();
             return BsonSerializer.Deserialize<Event>(result);
         }
