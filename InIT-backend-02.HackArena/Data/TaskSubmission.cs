@@ -32,8 +32,12 @@ namespace InIT_backend_02.HackArena.Data
         [JsonPropertyName("answer")]
         public string? Answer {  get; set; }
 
-        [BsonElement("score")]
-        [JsonPropertyName("score")]
-        public int Score { get; set; }
+        [BsonElement("distance")]
+        [JsonPropertyName("distance")]
+        public long Distance { get; set; }
+
+        [BsonElement("isValid")]
+        [JsonPropertyName("isValid")]
+        public bool IsValid { get; set; }
     }
 }

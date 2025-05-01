@@ -65,11 +65,6 @@ namespace InIT_backend_02.HackArena
             JwtService tokenValidator = new JwtService();
             var api = app.MapGroup("/");
 
-            // GET TASK: ObjectId, string taskName, string taskContent
-            // ENDPOINT: GET /tasks/{taskId}
-            // JWT: userId
-            // RESPONSE: Ok()/Unauthorized/Problem
-
             // GET: /events/{eventId}/tasks
             app.MapGet("/events/{eventId}/tasks", async (HttpContext context, string eventId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {
@@ -88,7 +83,6 @@ namespace InIT_backend_02.HackArena
 
                 startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
                 return Results.Ok(taskAssignment);
-
             });
 
             // POST: /taskSubmissions/{taskId}/teams/{teamId} + body {JSON}

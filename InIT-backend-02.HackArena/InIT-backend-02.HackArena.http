@@ -1,0 +1,5 @@
+﻿@InIT-backend-02.HackArena_HostAddress = http://localhost:5276
+
+GET {{InIT-backend-02.HackArena_HostAddress}}/events/{eventId}/tasks
+
+###
