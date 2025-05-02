@@ -157,9 +157,10 @@ namespace InIT_backend_02.HackArena
 
                 var requesterId = tokenValidator.UserId;
 
+                TaskModel taskModel = new TaskModel();
                 try
                 {
-                    await hackArenaService.AddTaskSubmissionAsync(addTaskSubmissionModel, ObjectId.Parse(teamId), ObjectId.Parse(taskId), ObjectId.Parse(requesterId));
+                    taskModel = await hackArenaService.AddTaskSubmissionAsync(addTaskSubmissionModel, ObjectId.Parse(teamId), ObjectId.Parse(taskId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -168,7 +169,7 @@ namespace InIT_backend_02.HackArena
                 }
 
                 startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-                return Results.Ok("Task submission added.");
+                return Results.Ok(taskModel);
             });
 
             // POST: /tasks + body {JSON}

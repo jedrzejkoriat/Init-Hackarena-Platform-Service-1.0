@@ -242,14 +242,14 @@ namespace InIT_backend_02.HackArena.Services
         }
 
         // =============================== ADD TASK SUBMISSION ==================================
-        public async Task AddTaskSubmissionAsync(AddTaskSubmissionModel model, ObjectId teamId, ObjectId taskId, ObjectId requesterId)
+        public async Task<TaskModel> AddTaskSubmissionAsync(AddTaskSubmissionModel model, ObjectId teamId, ObjectId taskId, ObjectId requesterId)
         {
             if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
             {
                 throw new Exception("Only team leader can add task submission.");
             }
             Event eventResult = await eventRepository.GetEventByTaskIdAsync(taskId);
-            await taskSubmissionRepository.AddTaskSubbmissionAsync(model, teamId, taskId, eventResult.EventTag);
+            return await taskSubmissionRepository.AddTaskSubbmissionAsync(model, teamId, taskId, eventResult.EventTag);
         }
 
         // =============================== GET BEST TASK SUBMISSION ==================================

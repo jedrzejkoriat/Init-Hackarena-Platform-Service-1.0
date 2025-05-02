@@ -20,7 +20,7 @@ namespace InIT_backend_02.HackArena.Repositories
             this.logger = logger;
         }
 
-        public async Task AddTaskSubbmissionAsync(AddTaskSubmissionModel addTaskSubmissionModel, ObjectId teamId, ObjectId taskId, string eventTag)
+        public async Task<TaskModel> AddTaskSubbmissionAsync(AddTaskSubmissionModel addTaskSubmissionModel, ObjectId teamId, ObjectId taskId, string eventTag)
         {
             if ((await GetTaskSubmissionsAsync(teamId)).Any(x => DateTime.Parse(x.SubmissionDate).AddHours(1) > DateTime.Now))
             {
@@ -42,6 +42,7 @@ namespace InIT_backend_02.HackArena.Repositories
             };
 
             await this.taskSubmissionsCollection.InsertOneAsync(newTaskSubmission.ToBsonDocument());
+            return taskModel;
         }
 
         public async Task<TaskSubmission?> GetBestTaskSubmissionAsync(ObjectId teamId, ObjectId taskId, bool isHigherBetter)

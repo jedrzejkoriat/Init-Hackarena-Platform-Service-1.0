@@ -21,7 +21,7 @@ namespace InIT_backend_02.HackArena.Contracts
         Task CreateTeamSignedOutAsync(CreateTeamModel createTeamModel);
         Task AddTaskAssignmentAsync(AddTaskAssignmentModel model, ObjectId userId);
         Task<TaskAssignment> GetTaskAssignmentAsync(ObjectId eventId);
-        Task AddTaskSubmissionAsync(AddTaskSubmissionModel model, ObjectId teamId, ObjectId taskId, ObjectId requesterId);
+        Task<TaskModel> AddTaskSubmissionAsync(AddTaskSubmissionModel model, ObjectId teamId, ObjectId taskId, ObjectId requesterId);
         Task<TaskSubmission?> GetBestTaskSubmissionAsync(ObjectId teamId, ObjectId taskId);
         Task<List<TaskSubmission>> GetBestTaskSubmissionOfEachTeamAsync(ObjectId taskId);
 
