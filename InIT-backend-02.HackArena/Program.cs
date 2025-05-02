@@ -65,6 +65,64 @@ namespace InIT_backend_02.HackArena
             JwtService tokenValidator = new JwtService();
             var api = app.MapGroup("/");
 
+            // GET: /tasks/{taskId}/teams/{teamId}
+            app.MapGet("/tasks/{taskId}/teams/{teamId}", async(HttpContext context, string taskId, string teamId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) => {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+
+                /*                var token = context.Request.Cookies["jwt"];
+                                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                                {
+                                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                                    return Results.Unauthorized();
+                                }
+
+                                var requesterId = tokenValidator.UserId;*/
+
+                TaskSubmission? taskSubmission = new TaskSubmission();
+                try
+                {
+                    taskSubmission = await hackArenaService.GetBestTaskSubmissionAsync(ObjectId.Parse(teamId), ObjectId.Parse(taskId));
+                }
+                catch (Exception ex)
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
+                }
+
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok(taskSubmission);
+
+            }) ;
+
+            // GET: /tasks/{taskId}
+            app.MapGet("/tasks/{taskId}", async (HttpContext context, string taskId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
+            {
+                startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
+
+                /*                var token = context.Request.Cookies["jwt"];
+                                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
+                                {
+                                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
+                                    return Results.Unauthorized();
+                                }
+
+                                var requesterId = tokenValidator.UserId;*/
+
+                List<TaskSubmission> taskSubmissions = new List<TaskSubmission>();
+                try
+                {
+                    taskSubmissions = await hackArenaService.GetBestTaskSubmissionOfEachTeamAsync(ObjectId.Parse(taskId));
+                }
+                catch (Exception ex)
+                {
+                    startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
+                    return Results.Problem(ex.Message);
+                }
+
+                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                return Results.Ok(taskSubmissions);
+            });
+
             // GET: /events/{eventId}/tasks
             app.MapGet("/events/{eventId}/tasks", async (HttpContext context, string eventId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {
