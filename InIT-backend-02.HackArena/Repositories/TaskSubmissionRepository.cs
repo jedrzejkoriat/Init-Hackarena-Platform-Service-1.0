@@ -47,10 +47,20 @@ namespace InIT_backend_02.HackArena.Repositories
 
         public async Task<TaskSubmission?> GetBestTaskSubmissionAsync(ObjectId teamId, ObjectId taskId, bool isHigherBetter)
         {
-            return (await GetTaskSubmissionsAsync(teamId))
-                .Where(x => x.TaskId == taskId && x.Score > 0)
-                .OrderByDescending(x => x.Score)
-                .FirstOrDefault();
+            if (isHigherBetter)
+            {
+                return (await GetTaskSubmissionsAsync(teamId))
+                    .Where(x => x.TaskId == taskId && x.Score > 0)
+                    .OrderByDescending(x => x.Score)
+                    .FirstOrDefault();
+            }
+            else
+            {
+                return (await GetTaskSubmissionsAsync(teamId))
+                    .Where(x => x.TaskId == taskId && x.Score > 0)
+                    .OrderBy(x => x.Score)
+                    .FirstOrDefault();
+            }
         }
 
         private async Task<List<TaskSubmission>> GetTaskSubmissionsAsync(ObjectId teamId)
