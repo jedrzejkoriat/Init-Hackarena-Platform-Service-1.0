@@ -1,4 +1,5 @@
-﻿using InIT_backend_02.HackArena.Contracts;
+﻿using InIT_backend_02.HackArena.Configuration;
+using InIT_backend_02.HackArena.Contracts;
 using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Models;
 using InIT_backend_02.HackArena.Tasks;
@@ -19,14 +20,14 @@ namespace InIT_backend_02.HackArena.Repositories
             this.logger = logger;
         }
 
-        public async Task AddTaskSubbmissionAsync(AddTaskSubmissionModel addTaskSubmissionModel, ObjectId teamId, ObjectId taskId)
+        public async Task AddTaskSubbmissionAsync(AddTaskSubmissionModel addTaskSubmissionModel, ObjectId teamId, ObjectId taskId, string eventTag)
         {
             if ((await GetTaskSubmissionsAsync(teamId)).Any(x => DateTime.Parse(x.SubmissionDate).AddHours(1) > DateTime.Now))
             {
                 throw new Exception("Less than an hour passed from last submission.");
             }
 
-            TaskModel taskModel = HackArena25Task.CheckPath(addTaskSubmissionModel.Answer);
+            TaskModel taskModel = TaskChecker.CheckAnswer(addTaskSubmissionModel.Answer, eventTag);
 
             TaskSubmission newTaskSubmission = new TaskSubmission
             {

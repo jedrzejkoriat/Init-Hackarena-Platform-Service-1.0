@@ -247,8 +247,8 @@ namespace InIT_backend_02.HackArena.Services
             {
                 throw new Exception("Only team leader can add task submission.");
             }
-
-            await taskSubmissionRepository.AddTaskSubbmissionAsync(model, teamId, taskId);
+            Event eventResult = await eventRepository.GetEventAsync(taskId);
+            await taskSubmissionRepository.AddTaskSubbmissionAsync(model, teamId, taskId, eventResult.EventTag);
         }
 
         // ================================== PRIVATE METHODS BELOW ==================================
