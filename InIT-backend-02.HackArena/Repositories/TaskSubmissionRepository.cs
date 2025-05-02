@@ -27,7 +27,7 @@ namespace InIT_backend_02.HackArena.Repositories
                 throw new Exception("Less than an hour passed from last submission.");
             }
 
-            TaskModel taskModel = TaskChecker.CheckAnswer(addTaskSubmissionModel.Answer, eventTag);
+            TaskModel taskModel = TaskConfig.CheckAnswer(addTaskSubmissionModel.Answer, eventTag);
 
             TaskSubmission newTaskSubmission = new TaskSubmission
             {
@@ -42,6 +42,14 @@ namespace InIT_backend_02.HackArena.Repositories
             };
 
             await this.taskSubmissionsCollection.InsertOneAsync(newTaskSubmission.ToBsonDocument());
+        }
+
+        public async Task<TaskSubmission?> GetBestTaskSubmissionAsync(ObjectId teamId, ObjectId taskId, bool isHigherBetter)
+        {
+            return (await GetTaskSubmissionsAsync(teamId))
+                .Where(x => x.TaskId == taskId && x.Score > 0)
+                .OrderByDescending(x => x.Score)
+                .FirstOrDefault();
         }
 
         private async Task<List<TaskSubmission>> GetTaskSubmissionsAsync(ObjectId teamId)

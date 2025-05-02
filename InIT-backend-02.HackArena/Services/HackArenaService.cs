@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 using AutoMapper;
+using InIT_backend_02.HackArena.Configuration;
 using InIT_backend_02.HackArena.Contracts;
 using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Models;
@@ -219,19 +220,19 @@ namespace InIT_backend_02.HackArena.Services
         {
             Event entity = await eventRepository.GetEventAsync(eventId);
 
-            if (entity.Task != null)
+            if (entity.TaskData != null)
             {
-                if (DateTime.Parse(entity.Task.TaskStartDate) > DateTime.Now)
+                if (DateTime.Parse(entity.TaskData.TaskStartDate) > DateTime.Now)
                 {
                     throw new Exception("Task is not yet available.");
                 }
-                else if (DateTime.Parse(entity.Task.TaskEndDate) < DateTime.Now)
+                else if (DateTime.Parse(entity.TaskData.TaskEndDate) < DateTime.Now)
                 {
                     throw new Exception("Task has already ended.");
                 }
                 else
                 {
-                    return await taskAssignmentRepository.GetTaskAssignmentAsync(entity.Task.TaskId);
+                    return await taskAssignmentRepository.GetTaskAssignmentAsync(entity.TaskData.TaskId);
                 }
             }
             else
@@ -247,8 +248,39 @@ namespace InIT_backend_02.HackArena.Services
             {
                 throw new Exception("Only team leader can add task submission.");
             }
-            Event eventResult = await eventRepository.GetEventAsync(taskId);
+            Event eventResult = await eventRepository.GetEventByTaskIdAsync(taskId);
             await taskSubmissionRepository.AddTaskSubbmissionAsync(model, teamId, taskId, eventResult.EventTag);
+        }
+
+        // =============================== GET BEST TASK SUBMISSION ==================================
+        public async Task<TaskSubmission?> GetBestTaskSubmissionAsync(ObjectId teamId, ObjectId taskId)
+        {
+            Event eventResult = await eventRepository.GetEventByTaskIdAsync(taskId);
+            bool isHigherBetter = TaskConfig.IsHigherBetter(eventResult.EventTag);
+            return await taskSubmissionRepository.GetBestTaskSubmissionAsync(teamId, taskId, isHigherBetter);
+        }
+
+        // =============================== GET BEST TASK SUBMISSION OF EACH TEAM ==================================
+        public async Task<List<TaskSubmission>> GetBestTaskSubmissionOfEachTeamAsync(ObjectId taskId)
+        {
+            Event eventResult = await eventRepository.GetEventByTaskIdAsync(taskId);
+            bool isHigherBetter = TaskConfig.IsHigherBetter(eventResult.EventTag);
+
+            List<Team> teams = await teamRepository.GetTeamsWithEventTag(eventResult.EventTag);
+
+            List<TaskSubmission> bestTaskSubmissions = new List<TaskSubmission>();
+
+            for (int i = 0; i < teams.Count; i++)
+            {
+                TaskSubmission? taskSubmission = await taskSubmissionRepository.GetBestTaskSubmissionAsync(teams[i].Id, taskId, isHigherBetter);
+
+                if (taskSubmission != null)
+                {
+                    bestTaskSubmissions.Add(taskSubmission);
+                }
+            }
+
+            return bestTaskSubmissions;
         }
 
         // ================================== PRIVATE METHODS BELOW ==================================

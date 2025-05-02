@@ -11,5 +11,6 @@ namespace InIT_backend_02.HackArena.Contracts
         Task<IncomingAndEndedEvents> GetIncomingAndEndedEventsAsync(List<string> eventTags);
         Task AddTaskToEventAsync(string eventTag, ObjectId taskId, string startDate, string endDate);
         Task<Event> GetEventAsync(ObjectId eventId);
+        Task<Event> GetEventByTaskIdAsync(ObjectId taskId);
     }
 }

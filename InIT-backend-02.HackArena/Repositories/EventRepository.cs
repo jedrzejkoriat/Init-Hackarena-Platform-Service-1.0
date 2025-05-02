@@ -78,7 +78,7 @@ namespace InIT_backend_02.HackArena.Repositories
         public async Task AddTaskToEventAsync(string eventTag, ObjectId taskId, string startDate, string endDate)
         {
             Event entity = await GetEventByTagAsync(eventTag);
-            entity.Task = new TaskData
+            entity.TaskData = new TaskData
             {
                 TaskId = taskId,
                 TaskStartDate = startDate,
@@ -86,6 +86,13 @@ namespace InIT_backend_02.HackArena.Repositories
             };
 
             await UpdateTeamAsync(entity);
+        }
+
+        public async Task<Event> GetEventByTaskIdAsync(ObjectId taskId)
+        {
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("taskData.taskId", taskId);
+            BsonDocument result = await this.eventsCollection.Find(filter).FirstOrDefaultAsync();
+            return BsonSerializer.Deserialize<Event>(result);
         }
 
         // ========================= UPDATE EVENT ==================================

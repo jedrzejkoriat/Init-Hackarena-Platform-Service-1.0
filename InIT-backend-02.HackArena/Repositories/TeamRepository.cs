@@ -294,6 +294,13 @@ namespace InIT_backend_02.HackArena.Repositories
             return false;
         }
 
+        public async Task<List<Team>> GetTeamsWithEventTag(string eventTag)
+        {
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.AnyEq("events", eventTag);
+            List<BsonDocument> documents = await this.teamsCollection.Find(filter).ToListAsync();
+            return documents.Select(doc => BsonSerializer.Deserialize<Team>(doc)).ToList();
+        }
+
         // ============================== PRIVATE METHODS BELOW ==============================
 
         // ============================== UPDATE TEAM ==============================
@@ -317,6 +324,5 @@ namespace InIT_backend_02.HackArena.Repositories
             };
             return member;
         }
-
     }
 }

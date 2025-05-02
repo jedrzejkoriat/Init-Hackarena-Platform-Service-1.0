@@ -50,9 +50,9 @@ namespace InIT_backend_02.HackArena.Data
         [JsonPropertyName("timeDate")]
         public TimeData TimeDate { get; set; } = new TimeData();
 
-        [BsonElement("task")]
-        [JsonPropertyName("task")]
-        public TaskData? Task { get; set; }
+        [BsonElement("taskData")]
+        [JsonPropertyName("taskData")]
+        public TaskData? TaskData { get; set; }
     }
 
     public class NameData
