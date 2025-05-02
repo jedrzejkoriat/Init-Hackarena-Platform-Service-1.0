@@ -1,7 +1,7 @@
 ﻿using InIT_backend_02.HackArena.Contracts;
 using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Models;
-using InIT_backend_02.HackArena.Services;
+using InIT_backend_02.HackArena.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
@@ -26,7 +26,7 @@ namespace InIT_backend_02.HackArena.Repositories
                 throw new Exception("Less than an hour passed from last submission.");
             }
 
-            (bool isValid, long distance) = HackArena25TaskService.CheckPath(addTaskSubmissionModel.Answer);
+            TaskModel taskModel = HackArena25Task.CheckPath(addTaskSubmissionModel.Answer);
 
             TaskSubmission newTaskSubmission = new TaskSubmission
             {
@@ -35,8 +35,9 @@ namespace InIT_backend_02.HackArena.Repositories
                 TaskId = taskId,
                 SubmissionDate = DateTime.Now.ToString("o"),
                 Answer = addTaskSubmissionModel.Answer,
-                Score = distance,
-                IsValid = isValid
+                Score = taskModel.Score,
+                IsValid = taskModel.IsValid,
+                Message = taskModel.Message
             };
 
             await this.taskSubmissionsCollection.InsertOneAsync(newTaskSubmission.ToBsonDocument());

@@ -34,10 +34,14 @@ namespace InIT_backend_02.HackArena.Data
 
         [BsonElement("score")]
         [JsonPropertyName("score")]
-        public long Score { get; set; }
+        public long? Score { get; set; }
 
         [BsonElement("isValid")]
         [JsonPropertyName("isValid")]
         public bool IsValid { get; set; }
+
+        [BsonElement("message")]
+        [JsonPropertyName("message")]
+        public string? Message { get; set; }
     }
 }

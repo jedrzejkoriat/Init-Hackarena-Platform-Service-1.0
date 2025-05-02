@@ -1,9 +1,18 @@
 ﻿using System.Numerics;
+using InIT_backend_02.HackArena.Models;
 
-namespace InIT_backend_02.HackArena.Services
+namespace InIT_backend_02.HackArena.Tasks
 {
-    public class HackArena25TaskService
+    public class HackArena25Task
     {
+        public static TaskModel CheckPath(string path)
+        {
+            List<Planet> planets = SGGWUtils.ParsePlanets(PlanetData);
+            SGGWChecker checker = new SGGWChecker(planets);
+            (bool isValid, long distance, string message) = checker.CheckPath(path);
+            return new TaskModel { Message = message, Score = distance, IsValid = isValid };
+        }
+
         private const string PlanetData = @"
             Coruscant,12,34,56,1
             Naboo,23,45,67,3
@@ -45,14 +54,6 @@ namespace InIT_backend_02.HackArena.Services
             Eadu,13,24,35,3
             Wobani,44,22,33,1
             Lahmu,55,33,44,5";
-
-        public static (bool isValid, long distance) CheckPath(string path)
-        {
-            List<Planet> planets = SGGWUtils.ParsePlanets(PlanetData);
-            SGGWChecker checker = new SGGWChecker(planets);
-            (bool isValid, long distance, string message) = checker.CheckPath(path);
-            return (isValid, distance);
-        }
     }
 
 
@@ -107,7 +108,7 @@ namespace InIT_backend_02.HackArena.Services
         public static long CalculateDistance(Point3D p1, Point3D p2)
         {
             // Using long to prevent potential overflow, although unlikely with typical coordinates.
-            return (long)Math.Abs(p1.X - p2.X) + (long)Math.Abs(p1.Y - p2.Y) + (long)Math.Abs(p1.Z - p2.Z);
+            return Math.Abs(p1.X - p2.X) + (long)Math.Abs(p1.Y - p2.Y) + Math.Abs(p1.Z - p2.Z);
         }
 
         /// <summary>
@@ -245,7 +246,7 @@ namespace InIT_backend_02.HackArena.Services
                     // Check if we are stuck: If we haven't visited any planet in this segment yet,
                     // and even the direct trip to the *next* planet and back exceeds the limit,
                     // then the route is impossible with the current constraints.
-                    if (currentSegmentVisitedPlanets.Count == 0 && (distanceToNext + distanceNextToDeathStar > SGGWUtils.FuelLimit))
+                    if (currentSegmentVisitedPlanets.Count == 0 && distanceToNext + distanceNextToDeathStar > SGGWUtils.FuelLimit)
                     {
                         Console.WriteLine($"[Solver Error] Impossible step: Cannot travel from current location {currentLocation} to {nextPlanetToVisit.Name} (Dist: {distanceToNext}) and guarantee return (Return Dist: {distanceNextToDeathStar}) within fuel limit {SGGWUtils.FuelLimit}. Aborting.");
                         return ("Error: Impossible Route", -1);
