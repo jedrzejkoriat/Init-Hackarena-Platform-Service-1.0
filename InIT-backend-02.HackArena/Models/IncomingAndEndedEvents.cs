@@ -29,5 +29,11 @@ namespace InIT_backend_02.HackArena.Models
         public NameDataModel Name { get; set; } = new NameDataModel();
         [JsonPropertyName("thumbnail")]
         public string? Thumbnail { get; set; }
+        [JsonPropertyName("isLive")]
+        public bool IsLive { get; set; } = false;
+        [JsonPropertyName("isTaskActive")]
+        public bool IsTaskActive { get; set; } = false;
+        [JsonPropertyName("taskId")]
+        public string? taskId { get; set; } = null;
     }
 }

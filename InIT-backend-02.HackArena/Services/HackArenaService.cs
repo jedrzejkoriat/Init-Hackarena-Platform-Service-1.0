@@ -211,8 +211,13 @@ namespace InIT_backend_02.HackArena.Services
             {
                 throw new Exception("Only admin can add task assignment.");
             }
+            if (model.TaskStartDate == null || model.TaskEndDate == null)
+            {
+                throw new ArgumentException("Task start date and end date cannot be null.");
+            }
             ObjectId taskId = await taskAssignmentRepository.AddTaskAssignmentAsync(model);
-            await eventRepository.AddTaskToEventAsync(model.EventTag, taskId, model.TaskStartDate, model.TaskEndDate);
+
+            await eventRepository.AddTaskToEventAsync(model.EventTag, taskId, model.TaskStartDate.Value, model.TaskEndDate.Value);
         }
 
         // =============================== GET TASK ==================================
@@ -222,11 +227,11 @@ namespace InIT_backend_02.HackArena.Services
 
             if (entity.TaskData != null)
             {
-                if (DateTime.Parse(entity.TaskData.TaskStartDate) > DateTime.Now)
+                if (entity.TaskData.TaskStartDate > DateTime.Now)
                 {
                     throw new Exception("Task is not yet available.");
                 }
-                else if (DateTime.Parse(entity.TaskData.TaskEndDate) < DateTime.Now)
+                else if (entity.TaskData.TaskEndDate < DateTime.Now)
                 {
                     throw new Exception("Task has already ended.");
                 }
@@ -244,10 +249,10 @@ namespace InIT_backend_02.HackArena.Services
         // =============================== ADD TASK SUBMISSION ==================================
         public async Task<TaskModel> AddTaskSubmissionAsync(AddTaskSubmissionModel model, ObjectId teamId, ObjectId taskId, ObjectId requesterId)
         {
-            if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
-            {
-                throw new Exception("Only team leader can add task submission.");
-            }
+            // if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
+            // {
+            //     throw new Exception("Only team leader can add task submission.");
+            // }
             Event eventResult = await eventRepository.GetEventByTaskIdAsync(taskId);
             return await taskSubmissionRepository.AddTaskSubbmissionAsync(model, teamId, taskId, eventResult.EventTag);
         }

@@ -41,15 +41,21 @@ namespace InIT_backend_02.HackArena.Repositories
                 if (eventTags[i].StartsWith("ha_"))
                 {
                     Event result = await GetEventByTagAsync(eventTags[i]);
+                    bool isLive = result.TimeDate.Start < DateTime.Now && result.TimeDate.End > DateTime.Now;
+                    bool isTaskActive = result.TaskData != null && result.TaskData.TaskStartDate < DateTime.Now && result.TaskData.TaskEndDate > DateTime.Now;
+
+                    EventsModel model = mapper.Map<EventsModel>(result);
+                    model.IsLive = isLive;
+                    model.IsTaskActive = isTaskActive;
+
+                    model.taskId = result.TaskData?.TaskId.ToString() ?? null;
 
                     if (result.TimeDate.End > DateTime.Now)
                     {
-                        EventsModel model = mapper.Map<EventsModel>(result);
                         eventsByDateModel.Incoming.Add(model);
                     }
                     else
                     {
-                        EventsModel model = mapper.Map<EventsModel>(result);
                         eventsByDateModel.Ended.Add(model);
                     }
 
@@ -75,7 +81,7 @@ namespace InIT_backend_02.HackArena.Repositories
         }
 
         // ========================= ADD TASK TO EVENT ==================================
-        public async Task AddTaskToEventAsync(string eventTag, ObjectId taskId, string startDate, string endDate)
+        public async Task AddTaskToEventAsync(string eventTag, ObjectId taskId, DateTime startDate, DateTime endDate)
         {
             Event entity = await GetEventByTagAsync(eventTag);
             entity.TaskData = new TaskData
@@ -90,7 +96,7 @@ namespace InIT_backend_02.HackArena.Repositories
 
         public async Task<Event> GetEventByTaskIdAsync(ObjectId taskId)
         {
-            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("taskData.taskId", taskId);
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("taskData._id", taskId);
             BsonDocument result = await this.eventsCollection.Find(filter).FirstOrDefaultAsync();
             return BsonSerializer.Deserialize<Event>(result);
         }

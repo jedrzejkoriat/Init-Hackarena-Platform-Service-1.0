@@ -109,11 +109,11 @@ namespace InIT_backend_02.HackArena.Data
 
         [BsonElement("taskStartDate")]
         [JsonPropertyName("taskStartDate")]
-        public string? TaskStartDate { get; set; }
+        public DateTime? TaskStartDate { get; set; }
 
         [BsonElement("taskEndDate")]
         [JsonPropertyName("taskEndDate")]
-        public string? TaskEndDate { get; set; }
+        public DateTime? TaskEndDate { get; set; }
     }
 
 }

@@ -24,7 +24,8 @@ namespace InIT_backend_02.HackArena.Repositories
             {
                 Id = ObjectId.GenerateNewId(),
                 TaskName = addTaskAssigmentModel.TaskName,
-                TaskContent = addTaskAssigmentModel.TaskContent
+                TaskContent = addTaskAssigmentModel.TaskContent,
+                TaskRules = addTaskAssigmentModel.TaskRules
             };
 
             await this.taskAssignmentsCollection.InsertOneAsync(newTaskAssignment.ToBsonDocument());

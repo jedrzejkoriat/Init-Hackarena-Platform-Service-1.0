@@ -18,5 +18,9 @@ namespace InIT_backend_02.HackArena.Data
         [BsonElement("taskContent")]
         [JsonPropertyName("taskContent")]
         public string? TaskContent { get; set; }
+
+        [BsonElement("taskRules")]
+        [JsonPropertyName("taskRules")]
+        public string? TaskRules { get; set; }
     }
 }

@@ -47,25 +47,57 @@ namespace InIT_backend_02.HackArena.Repositories
 
         public async Task<TaskSubmission?> GetBestTaskSubmissionAsync(ObjectId teamId, ObjectId taskId, bool isHigherBetter)
         {
+            var taskSubmissions = await GetTaskSubmissionsAsync(teamId);
+
+            var closestSubmission = taskSubmissions
+                .Where(x => x.TaskId == taskId && DateTime.Parse(x.SubmissionDate).AddHours(1) > DateTime.Now)
+                .OrderByDescending(x => DateTime.Parse(x.SubmissionDate))
+                .FirstOrDefault();
+
+            TaskSubmission? bestSubmission;
+
             if (isHigherBetter)
             {
-                return (await GetTaskSubmissionsAsync(teamId))
+                bestSubmission = taskSubmissions
                     .Where(x => x.TaskId == taskId && x.Score > 0)
                     .OrderByDescending(x => x.Score)
                     .FirstOrDefault();
             }
             else
             {
-                return (await GetTaskSubmissionsAsync(teamId))
+                bestSubmission = taskSubmissions
                     .Where(x => x.TaskId == taskId && x.Score > 0)
                     .OrderBy(x => x.Score)
                     .FirstOrDefault();
             }
+
+            if (bestSubmission == null)
+            {
+                bestSubmission = new TaskSubmission
+                {
+                    Id = null,
+                    TeamId = null,
+                    TaskId = null,
+                    SubmissionDate = DateTime.Now.ToString("o"),
+                    Answer = null,
+                    Score = 0,
+                    IsValid = false,
+                    Message = "Brak wcześniejszych rozwiązań",
+                };
+            }
+
+            if (bestSubmission != null && closestSubmission != null)
+            {
+                bestSubmission.SubmissionDate = DateTime.Parse(closestSubmission.SubmissionDate).AddHours(1).ToString("o");
+            }
+
+            return bestSubmission;
         }
+
 
         private async Task<List<TaskSubmission>> GetTaskSubmissionsAsync(ObjectId teamId)
         {
-            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", teamId);
+            FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("teamId", teamId);
             List<BsonDocument> taskSubmissions = await this.taskSubmissionsCollection.Find(filter).ToListAsync();
             return taskSubmissions.Select(bson => BsonSerializer.Deserialize<TaskSubmission>(bson)).ToList();
         }
