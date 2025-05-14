@@ -24,6 +24,10 @@ namespace InIT_backend_02.HackArena.Contracts
         Task<TaskModel> AddTaskSubmissionAsync(AddTaskSubmissionModel model, ObjectId teamId, ObjectId taskId, ObjectId requesterId);
         Task<TaskSubmission?> GetBestTaskSubmissionAsync(ObjectId teamId, ObjectId taskId);
         Task<List<TaskSubmission>> GetBestTaskSubmissionOfEachTeamAsync(ObjectId taskId);
+        Task UploadFileAsync(IFormFile file, ObjectId teamId, ObjectId requesterId);
+        Task<FileInformation> GetFileInfoAsync(ObjectId teamId);
+        Task<IFormFile> GetFileAsync(ObjectId teamId, ObjectId requesterId);
+        Task<List<FileInformation>> GetAllFileInfoAsync(ObjectId requesterId);
 
     }
 }

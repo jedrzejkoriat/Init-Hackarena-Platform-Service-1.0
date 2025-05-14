@@ -81,7 +81,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    // TODO: hackArenaService.UploadFileAsync(file, ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
+                    // TODO: await hackArenaService.UploadFileAsync(file, ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -98,18 +98,9 @@ namespace InIT_backend_02.HackArena
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
-                var token = context.Request.Cookies["jwt"];
-                if (string.IsNullOrEmpty(token) || !tokenValidator.ValidateToken(token))
-                {
-                    startupLogger.LogError("Unauthorized access: {Method} {Path}", context.Request.Method, context.Request.Path);
-                    return Results.Unauthorized();
-                }
-
-                var requesterId = tokenValidator.UserId;
-
                 try
                 {
-                    // TODO: hackArenaService.GetFileInfoAsync(ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
+                    // TODO: await hackArenaService.GetFileInfoAsync(ObjectId.Parse(teamId));
                 }
                 catch (Exception ex)
                 {

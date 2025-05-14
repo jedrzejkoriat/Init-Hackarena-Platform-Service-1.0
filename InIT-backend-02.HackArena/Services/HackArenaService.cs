@@ -39,6 +39,77 @@ namespace InIT_backend_02.HackArena.Services
             this.adminRepository = adminRepository;
         }
 
+
+        // =============================== UPLOAD FILE TO SERVER ==================================
+        public async Task UploadFileAsync(IFormFile file, ObjectId teamId, ObjectId requesterId)
+        {
+            if (file == null || file.Length == 0)
+            {
+                throw new Exception("File is empty.");
+            }
+            
+            var extension = Path.GetExtension(file.FileName);
+            if (extension != ".zip")
+            {
+                throw new Exception("Only .zip files are allowed.");
+            }
+
+            if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
+            {
+                throw new Exception("Only team leader can upload files.");
+            }
+
+            var projectRoot = AppContext.BaseDirectory;
+            var rootPath = Path.GetFullPath(Path.Combine(projectRoot, "../../../.."));
+            var targetPath = Path.Combine(rootPath, "Files", "Ha25");
+            var fullPath = Path.Combine(targetPath, teamId.ToString());
+
+            if (File.Exists(fullPath))
+            {
+                File.Delete(fullPath);
+            }
+
+            using var stream = new FileStream(fullPath, FileMode.Create);
+            await file.CopyToAsync(stream);
+        }
+
+        // =============================== GET FILE INFO ==================================
+        public async Task<FileInformation> GetFileInfoAsync(ObjectId teamId)
+        {
+            var projectRoot = AppContext.BaseDirectory;
+            var rootPath = Path.GetFullPath(Path.Combine(projectRoot, "../../../.."));
+            var targetPath = Path.Combine(rootPath, "Files", "Ha25");
+            var fullPath = Path.Combine(targetPath, teamId.ToString());
+
+            if (!File.Exists(fullPath))
+            {
+                throw new Exception("File not found.");
+            }
+
+            var fileInfo = new FileInfo(fullPath);
+
+            var fileInformation = new FileInformation
+            {
+                FileName = fileInfo.Name,
+                DateCreated = fileInfo.CreationTime,
+                FileSize = fileInfo.Length
+            };
+
+            return fileInformation;
+        }
+
+        // =============================== GET FILE ==================================
+        public async Task<IFormFile> GetFileAsync(ObjectId teamId, ObjectId requesterId)
+        {
+            throw new NotImplementedException();
+        }
+
+        // =============================== GET ALL FILE INFOS ==================================
+        public Task<List<FileInformation>> GetAllFileInfoAsync(ObjectId requesterId)
+        {
+            throw new NotImplementedException();
+        }
+
         // =============================== GET ALL USER TEAMS WITH MEMBER COUNT ==================================
         public async Task<List<UserTeamsWithCountModel>> GetUserTeamsWithCountAsync(ObjectId userId)
         {
