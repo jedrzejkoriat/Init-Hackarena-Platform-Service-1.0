@@ -81,7 +81,7 @@ namespace InIT_backend_02.HackArena
 
                 try
                 {
-                    // TODO: await hackArenaService.UploadFileAsync(file, ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
+                    await hackArenaService.UploadFileAsync(file, ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -98,9 +98,10 @@ namespace InIT_backend_02.HackArena
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 
+                FileInformation fileInfo = new FileInformation();
                 try
                 {
-                    // TODO: await hackArenaService.GetFileInfoAsync(ObjectId.Parse(teamId));
+                    fileInfo = await hackArenaService.GetFileInfoAsync(ObjectId.Parse(teamId));
                 }
                 catch (Exception ex)
                 {
@@ -109,7 +110,7 @@ namespace InIT_backend_02.HackArena
                 }
 
                 startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-                return Results.Ok();
+                return Results.Ok(fileInfo);
             });
 
             // GET: /teams/{teamId}/bot/file
@@ -125,12 +126,16 @@ namespace InIT_backend_02.HackArena
                     if (!string.IsNullOrEmpty(token) && tokenValidator.ValidateToken(token))
                     {
                         var requesterId = tokenValidator.UserId;
-                        // TODO: hackArenaService.GetFileAsync(ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
+                        IResult file = await hackArenaService.GetFileAsync(ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
+                        startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                        return Results.Ok(file);
                     }
                     else if (!string.IsNullOrEmpty(adminToken) && tokenValidator.ValidateToken(adminToken))
                     {
                         var requesterId = tokenValidator.UserId;
-                        // TODO: hackArenaService.GetFileAsync(ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
+                        IResult file = await hackArenaService.GetFileAsync(ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
+                        startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
+                        return Results.Ok(file);
                     }
                     else
                     {
@@ -143,9 +148,6 @@ namespace InIT_backend_02.HackArena
                     startupLogger.LogError(ex, "Error processing request: {Method} {Path}", context.Request.Method, context.Request.Path);
                     return Results.Problem(ex.Message);
                 }
-
-                startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-                return Results.Ok();
             });
 
             // GET: /admin/bots/info
@@ -160,9 +162,12 @@ namespace InIT_backend_02.HackArena
                     return Results.Unauthorized();
                 }
 
+                var requesterId = tokenValidator.UserId;
+
+                List<FileInformation> fileInfos = new List<FileInformation>();
                 try
                 {
-                    // TODO: hackArenaService.GetAllFileInfoAsync();
+                    fileInfos = await hackArenaService.GetAllFileInfoAsync(ObjectId.Parse(requesterId));
                 }
                 catch (Exception ex)
                 {
@@ -171,7 +176,7 @@ namespace InIT_backend_02.HackArena
                 }
 
                 startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-                return Results.Ok();
+                return Results.Ok(fileInfos);
             });
 
             // GET: /tasks/{taskId}/teams/{teamId}
