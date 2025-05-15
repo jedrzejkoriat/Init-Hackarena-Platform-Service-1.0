@@ -4,6 +4,7 @@ using InIT_backend_02.HackArena.Configuration;
 using InIT_backend_02.HackArena.Contracts;
 using InIT_backend_02.HackArena.Data;
 using InIT_backend_02.HackArena.Models;
+using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -37,6 +38,122 @@ namespace InIT_backend_02.HackArena.Services
             this.taskAssignmentRepository = taskAssignmentRepository;
             this.taskSubmissionRepository = taskSubmissionRepository;
             this.adminRepository = adminRepository;
+        }
+
+
+        // =============================== UPLOAD FILE TO SERVER ==================================
+        public async Task UploadFileAsync(IFormFile file, ObjectId teamId, ObjectId requesterId)
+        {
+            if (file == null || file.Length == 0)
+            {
+                throw new Exception("File is empty.");
+            }
+            
+            var extension = Path.GetExtension(file.FileName);
+            if (extension != ".zip")
+            {
+                throw new Exception("Only .zip files are allowed.");
+            }
+
+            if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
+            {
+                throw new Exception("Only team leader can upload files.");
+            }
+
+            var projectRoot = AppContext.BaseDirectory;
+            var rootPath = Path.GetFullPath(Path.Combine(projectRoot, "../../../.."));
+            var targetPath = Path.Combine(rootPath, "Files", "Ha25");
+            var fullPath = Path.Combine(targetPath, teamId.ToString());
+
+            if (File.Exists(fullPath))
+            {
+                File.Delete(fullPath);
+            }
+
+            using var stream = new FileStream(fullPath, FileMode.Create);
+            await file.CopyToAsync(stream);
+        }
+
+        // =============================== GET FILE INFO ==================================
+        public async Task<FileInformation> GetFileInfoAsync(ObjectId teamId)
+        {
+            var projectRoot = AppContext.BaseDirectory;
+            var rootPath = Path.GetFullPath(Path.Combine(projectRoot, "../../../.."));
+            var targetPath = Path.Combine(rootPath, "Files", "Ha25");
+            var fullPath = Path.Combine(targetPath, teamId.ToString());
+
+            if (!File.Exists(fullPath))
+            {
+                throw new Exception("File not found.");
+            }
+
+            var fileInfo = new FileInfo(fullPath);
+
+            var fileInformation = new FileInformation
+            {
+                DateCreated = fileInfo.CreationTime,
+                TeamId = fileInfo.Name,
+                FileSize = fileInfo.Length
+            };
+
+            return fileInformation;
+        }
+
+        // =============================== GET FILE ==================================
+        public async Task<IResult> GetFileAsync(ObjectId teamId, ObjectId requesterId)
+        {
+            if (!await teamRepository.IsUserInTeamAsync(requesterId, teamId) && !await adminRepository.IsAdminAsync(requesterId))
+            {
+                throw new Exception("User is not in the team.");
+            }
+
+            var projectRoot = AppContext.BaseDirectory;
+            var rootPath = Path.GetFullPath(Path.Combine(projectRoot, "../../../.."));
+            var targetPath = Path.Combine(rootPath, "Files", "Ha25");
+            var fullPath = Path.Combine(targetPath, teamId.ToString());
+
+            if (!File.Exists(fullPath))
+            {
+                throw new Exception("File not found.");
+            }
+
+            var fileStream = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
+            var contentType = "application/zip";
+
+            return Results.File(fileStream, contentType, Path.GetFileName(fullPath));
+        }
+
+        // =============================== GET ALL FILE INFOS ==================================
+        public async Task<List<FileInformation>> GetAllFileInfoAsync(ObjectId requesterId)
+        {
+            if (!await adminRepository.IsAdminAsync(requesterId))
+            {
+                throw new Exception("Only admin can get all file information.");
+            }
+
+            var projectRoot = AppContext.BaseDirectory;
+            var rootPath = Path.GetFullPath(Path.Combine(projectRoot, "../../../.."));
+            var targetPath = Path.Combine(rootPath, "Files", "Ha25");
+
+            var files = Directory.GetFiles(targetPath);
+
+            List<FileInformation> fileInfos = new List<FileInformation>();
+
+            foreach (var filePath in files)
+            {
+                var fileInfo = new FileInfo(filePath);
+
+                var fileInformation = new FileInformation
+                {
+                    DateCreated = fileInfo.CreationTime,
+                    TeamId = fileInfo.Name,
+                    FileSize = fileInfo.Length
+                };
+
+                fileInfos.Add(fileInformation);
+            }
+
+            return fileInfos;
         }
 
         // =============================== GET ALL USER TEAMS WITH MEMBER COUNT ==================================

@@ -36,6 +36,12 @@ namespace InIT_backend_02.HackArena.Repositories
             return userTeamsWithCount;
         }
 
+        public async Task<bool> IsUserInTeamAsync(ObjectId userId, ObjectId teamId)
+        {
+            Team team = await GetTeamAsync(teamId);
+            return team.Members.Any(u => u.Id == userId);
+        }
+
         // =============================== GET ALL TEAMS ==================================
         public async Task<List<Team>> GetUserTeamsAsync(ObjectId userId)
         {
