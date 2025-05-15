@@ -54,8 +54,10 @@ namespace InIT_backend_02.HackArena
             builder.Services.AddScoped<IRegisterApiService, RegisterApiService>();
             builder.Services.AddScoped<IMongoDbClientService, MongoDbClientService>();
             builder.Services.AddAutoMapper(typeof(MapperConfig));
+            builder.Services.AddAntiforgery();
 
             var app = builder.Build();
+            app.UseAntiforgery();
 
             if (app.Environment.IsDevelopment())
             {
@@ -91,7 +93,7 @@ namespace InIT_backend_02.HackArena
 
                 startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
                 return Results.Ok();
-            });
+            }).DisableAntiforgery();
 
             // GET: /teams/{teamId}/bot/info
             app.MapGet("teams/{teamId}/bot/info", async (HttpContext context, string teamId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
@@ -151,7 +153,7 @@ namespace InIT_backend_02.HackArena
             });
 
             // GET: /admin/bots/info
-            app.MapGet("teams/bots", async (HttpContext context, string teamId, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
+            app.MapGet("teams/bots", async (HttpContext context, IHackArenaService hackArenaService, ILogger<Program> startupLogger) =>
             {
                 startupLogger.LogInformation("Received request: {Method} {Path}", context.Request.Method, context.Request.Path);
 

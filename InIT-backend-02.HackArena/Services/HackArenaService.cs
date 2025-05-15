@@ -48,22 +48,27 @@ namespace InIT_backend_02.HackArena.Services
             {
                 throw new Exception("File is empty.");
             }
-            
+
             var extension = Path.GetExtension(file.FileName);
             if (extension != ".zip")
             {
                 throw new Exception("Only .zip files are allowed.");
             }
 
-            if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
-            {
-                throw new Exception("Only team leader can upload files.");
-            }
+            // if (!await teamRepository.IsLeaderAsync(teamId, requesterId))
+            // {
+            //     throw new Exception("Only team leader can upload files.");
+            // }
 
             var projectRoot = AppContext.BaseDirectory;
             var rootPath = Path.GetFullPath(Path.Combine(projectRoot, "../../../.."));
             var targetPath = Path.Combine(rootPath, "Files", "Ha25");
-            var fullPath = Path.Combine(targetPath, teamId.ToString());
+            var fullPath = Path.Combine(targetPath, teamId.ToString() + extension);
+
+            if (!Directory.Exists(targetPath))
+            {
+                Directory.CreateDirectory(targetPath);
+            }
 
             if (File.Exists(fullPath))
             {
@@ -80,7 +85,7 @@ namespace InIT_backend_02.HackArena.Services
             var projectRoot = AppContext.BaseDirectory;
             var rootPath = Path.GetFullPath(Path.Combine(projectRoot, "../../../.."));
             var targetPath = Path.Combine(rootPath, "Files", "Ha25");
-            var fullPath = Path.Combine(targetPath, teamId.ToString());
+            var fullPath = Path.Combine(targetPath, teamId.ToString() + ".zip");
 
             if (!File.Exists(fullPath))
             {
@@ -89,10 +94,17 @@ namespace InIT_backend_02.HackArena.Services
 
             var fileInfo = new FileInfo(fullPath);
 
+            var team = await teamRepository.GetTeamAsync(teamId);
+            if (team == null)
+            {
+                throw new Exception("Team not found.");
+            }
+
             var fileInformation = new FileInformation
             {
                 DateCreated = fileInfo.CreationTime,
-                TeamId = fileInfo.Name,
+                TeamName = team.Name,
+                TeamId = teamId.ToString(),
                 FileSize = fileInfo.Length
             };
 
@@ -110,7 +122,7 @@ namespace InIT_backend_02.HackArena.Services
             var projectRoot = AppContext.BaseDirectory;
             var rootPath = Path.GetFullPath(Path.Combine(projectRoot, "../../../.."));
             var targetPath = Path.Combine(rootPath, "Files", "Ha25");
-            var fullPath = Path.Combine(targetPath, teamId.ToString());
+            var fullPath = Path.Combine(targetPath, teamId.ToString() + ".zip");
 
             if (!File.Exists(fullPath))
             {
@@ -136,17 +148,31 @@ namespace InIT_backend_02.HackArena.Services
             var targetPath = Path.Combine(rootPath, "Files", "Ha25");
 
             var files = Directory.GetFiles(targetPath);
+            logger.LogInformation($"Files found: {targetPath}");
 
             List<FileInformation> fileInfos = new List<FileInformation>();
 
             foreach (var filePath in files)
             {
                 var fileInfo = new FileInfo(filePath);
+                var teamId = Path.GetFileNameWithoutExtension(filePath);
+
+                if (!ObjectId.TryParse(teamId, out ObjectId teamIdObj))
+                {
+                    throw new Exception("Invalid team ID.");
+                }
+
+                var team = await teamRepository.GetTeamAsync(teamIdObj);
+                if (team == null)
+                {
+                    throw new Exception("Team not found.");
+                }
 
                 var fileInformation = new FileInformation
                 {
                     DateCreated = fileInfo.CreationTime,
-                    TeamId = fileInfo.Name,
+                    TeamName = team.Name,
+                    TeamId = teamId,
                     FileSize = fileInfo.Length
                 };
 

@@ -7,6 +7,8 @@ namespace InIT_backend_02.HackArena.Models
     {
         [JsonPropertyName("teamId")]
         public string TeamId { get; set; }
+        [JsonPropertyName("teamName")]
+        public string TeamName { get; set; }
         [JsonPropertyName("dateCreated")]
         public DateTime DateCreated { get; set; }
         [JsonPropertyName("fileSize")]
