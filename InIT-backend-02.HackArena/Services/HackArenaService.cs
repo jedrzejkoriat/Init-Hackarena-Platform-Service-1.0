@@ -266,14 +266,14 @@ namespace InIT_backend_02.HackArena.Services
         }
 
         // =============================== GET BEST TASK SUBMISSION OF EACH TEAM ==================================
-        public async Task<List<TaskSubmission>> GetBestTaskSubmissionOfEachTeamAsync(ObjectId taskId)
+        public async Task<List<TaskSubmissionModel>> GetBestTaskSubmissionOfEachTeamAsync(ObjectId taskId)
         {
             Event eventResult = await eventRepository.GetEventByTaskIdAsync(taskId);
             bool isHigherBetter = TaskConfig.IsHigherBetter(eventResult.EventTag);
 
             List<Team> teams = await teamRepository.GetTeamsWithEventTag(eventResult.EventTag);
 
-            List<TaskSubmission> bestTaskSubmissions = new List<TaskSubmission>();
+            List<TaskSubmissionModel> bestTaskSubmissions = new List<TaskSubmissionModel>();
 
             for (int i = 0; i < teams.Count; i++)
             {
@@ -281,7 +281,8 @@ namespace InIT_backend_02.HackArena.Services
 
                 if (taskSubmission != null)
                 {
-                    bestTaskSubmissions.Add(taskSubmission);
+                    TaskSubmissionModel taskSubmissionModel = BuildTaskSubmissionModel(taskSubmission, teams[i]);
+                    bestTaskSubmissions.Add(taskSubmissionModel);
                 }
             }
 
@@ -323,6 +324,23 @@ namespace InIT_backend_02.HackArena.Services
             }
 
             return teamWithMemberDetailsModel;
+        }
+        private TaskSubmissionModel BuildTaskSubmissionModel(TaskSubmission taskSubmission, Team team)
+        {
+            TaskSubmissionModel taskSubmissionModel = new TaskSubmissionModel
+            {
+                Id = taskSubmission.Id?.ToString(),
+                TeamId = taskSubmission.TeamId?.ToString(),
+                TeamName = team.Name,
+                TaskId = taskSubmission.TaskId?.ToString(),
+                SubmissionDate = taskSubmission.SubmissionDate,
+                Answer = taskSubmission.Answer,
+                Score = taskSubmission.Score,
+                IsValid = taskSubmission.IsValid,
+                Message = taskSubmission.Message
+            };
+
+            return taskSubmissionModel;
         }
     }
 }

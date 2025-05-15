@@ -23,7 +23,7 @@ namespace InIT_backend_02.HackArena.Contracts
         Task<TaskAssignment> GetTaskAssignmentAsync(ObjectId eventId);
         Task<TaskModel> AddTaskSubmissionAsync(AddTaskSubmissionModel model, ObjectId teamId, ObjectId taskId, ObjectId requesterId);
         Task<TaskSubmission?> GetBestTaskSubmissionAsync(ObjectId teamId, ObjectId taskId);
-        Task<List<TaskSubmission>> GetBestTaskSubmissionOfEachTeamAsync(ObjectId taskId);
+        Task<List<TaskSubmissionModel>> GetBestTaskSubmissionOfEachTeamAsync(ObjectId taskId);
 
     }
 }

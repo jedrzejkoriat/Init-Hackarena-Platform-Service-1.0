@@ -108,7 +108,7 @@ namespace InIT_backend_02.HackArena
 
                                 var requesterId = tokenValidator.UserId;*/
 
-                List<TaskSubmission> taskSubmissions = new List<TaskSubmission>();
+                List<TaskSubmissionModel> taskSubmissions = new List<TaskSubmissionModel>();
                 try
                 {
                     taskSubmissions = await hackArenaService.GetBestTaskSubmissionOfEachTeamAsync(ObjectId.Parse(taskId));
