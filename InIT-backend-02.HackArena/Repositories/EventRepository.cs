@@ -40,25 +40,32 @@ namespace InIT_backend_02.HackArena.Repositories
             {
                 if (eventTags[i].StartsWith("ha_"))
                 {
-                    Event result = await GetEventByTagAsync(eventTags[i]);
-                    bool isLive = result.TimeDate.Start < DateTime.Now && result.TimeDate.End > DateTime.Now;
-                    bool isTaskActive = result.TaskData != null && result.TaskData.TaskStartDate < DateTime.Now && result.TaskData.TaskEndDate > DateTime.Now;
-
-                    EventsModel model = mapper.Map<EventsModel>(result);
-                    model.IsLive = isLive;
-                    model.IsTaskActive = isTaskActive;
-
-                    model.taskId = result.TaskData?.TaskId.ToString() ?? null;
-
-                    if (result.TimeDate.End > DateTime.Now)
+                    try
                     {
-                        eventsByDateModel.Incoming.Add(model);
-                    }
-                    else
-                    {
-                        eventsByDateModel.Ended.Add(model);
-                    }
+                        Event result = await GetEventByTagAsync(eventTags[i]);
+                        bool isLive = result.TimeDate.Start < DateTime.Now && result.TimeDate.End > DateTime.Now;
+                        bool isTaskActive = result.TaskData != null && result.TaskData.TaskStartDate < DateTime.Now && result.TaskData.TaskEndDate > DateTime.Now;
 
+                        EventsModel model = mapper.Map<EventsModel>(result);
+                        model.IsLive = isLive;
+                        model.IsTaskActive = isTaskActive;
+
+                        model.taskId = result.TaskData?.TaskId.ToString() ?? null;
+
+                        if (result.TimeDate.End > DateTime.Now)
+                        {
+                            eventsByDateModel.Incoming.Add(model);
+                        }
+                        else
+                        {
+                            eventsByDateModel.Ended.Add(model);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogError(ex, "Error while getting event by tag: {EventTag}", eventTags[i]);
+                        continue;
+                    }
                 }
             }
             return eventsByDateModel;
