@@ -128,16 +128,16 @@ namespace InIT_backend_02.HackArena
                     if (!string.IsNullOrEmpty(token) && tokenValidator.ValidateToken(token))
                     {
                         var requesterId = tokenValidator.UserId;
-                        IResult file = await hackArenaService.GetFileAsync(ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
+                        return await hackArenaService.GetFileAsync(ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
                         startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-                        return Results.Ok(file);
+                        // return Results.Ok(file);
                     }
                     else if (!string.IsNullOrEmpty(adminToken) && tokenValidator.ValidateToken(adminToken))
                     {
                         var requesterId = tokenValidator.UserId;
-                        IResult file = await hackArenaService.GetFileAsync(ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
+                        return await hackArenaService.GetFileAsync(ObjectId.Parse(teamId), ObjectId.Parse(requesterId));
                         startupLogger.LogInformation("Sent response: {StatusCode} {Path}", context.Response.StatusCode, context.Request.Path);
-                        return Results.Ok(file);
+                        // return Results.Ok(file);
                     }
                     else
                     {
